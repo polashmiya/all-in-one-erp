@@ -1,15 +1,16 @@
-import { Field, formatMoney, formatNumber, MoneyInput, usePlaceholder, YesNoSwitch } from '@erp/ui';
-import { Form, Input } from 'antd';
+import { formatMoney, formatNumber, MoneyInput, usePlaceholder, YesNoSwitch } from '@erp/ui';
+import { Form } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { QUANTITY_DECIMALS_SHOWN } from '@/common/documents/documents';
+import { textLine, type LineField } from '@/common/documents/line-fields';
 import type { PayFrom } from '@/common/pay-from';
 import { SalesLines } from '../../../components/SalesLines';
 import { emptyLine } from '../../../sales-document';
 import { BATCH_MAX, REMARKS_MAX, SERIAL_MAX, WITHOUT_REFERENCE } from '../constants';
 import { returnTotals, type ReturnLine, type ReturnSource } from '../return-form';
 
-const HALF = 'erp-field-span-3';
-const WIDE = 'erp-field-span-4';
+const HALF = 3;
+const WIDE = 4;
 
 export function ReturnLines({ payFrom }: { payFrom: PayFrom }) {
   const { t } = useTranslation();
@@ -29,21 +30,29 @@ export function ReturnLines({ payFrom }: { payFrom: PayFrom }) {
   payFrom.useClear();
 
   const text = (
-    line: number,
-    key: keyof ReturnLine,
+    key: Extract<keyof ReturnLine, string>,
     label: string,
     maxLength: number,
-    className?: string,
-  ) => (
-    <Field name={[line, key]} label={label} className={className}>
-      <Input maxLength={maxLength} placeholder={placeholder('enter', label)} />
-    </Field>
-  );
+    span?: number,
+  ) => textLine<ReturnLine>(key, label, placeholder('enter', label), maxLength, span);
   const money = (key: string, label: string, value: number) => ({
     key,
     label,
     value: formatMoney(value),
   });
+  const cost: LineField<ReturnLine> = {
+    key: 'costPrice',
+    label: t('salesReturn.lines.costPrice'),
+    align: 'end',
+    input: () => (
+      <MoneyInput
+        compact
+        className="erp-w-full"
+        placeholder={t('salesReturn.lines.costPlaceholder')}
+      />
+    ),
+    view: (line) => formatMoney(line.costPrice),
+  };
 
   return (
     <SalesLines<ReturnLine>
@@ -56,48 +65,34 @@ export function ReturnLines({ payFrom }: { payFrom: PayFrom }) {
         charges: charge,
         reductions: totals.reductions,
       }}
-      columns={
+      info={
         free
           ? []
           : [
               {
                 key: 'remaining',
                 title: t('salesReturn.lines.remaining'),
-                className: 'erp-lines__amount',
-                align: 'end',
-                render: (_, line) => formatNumber(line?.remaining, QUANTITY_DECIMALS_SHOWN),
+                view: (line) => formatNumber(line.remaining, QUANTITY_DECIMALS_SHOWN),
               },
             ]
       }
-      fields={(line) => (
-        <>
-          {free && (
-            <Field name={[line, 'costPrice']} label={t('salesReturn.lines.costPrice')}>
-              <MoneyInput
-                compact
-                className="erp-w-full"
-                placeholder={t('salesReturn.lines.costPlaceholder')}
-              />
-            </Field>
-          )}
-          <Field
-            name={[line, 'isDamaged']}
-            label={t('salesReturn.lines.damaged')}
-            valuePropName="checked"
-          >
-            <YesNoSwitch />
-          </Field>
-          {text(line, 'batch', t('salesReturn.lines.batch'), BATCH_MAX)}
-          {text(
-            line,
-            'itemSerial',
-            t('salesReturn.lines.serial'),
-            SERIAL_MAX,
-            free ? HALF : undefined,
-          )}
-          {text(line, 'remarks', t('salesReturn.lines.remarks'), REMARKS_MAX, free ? HALF : WIDE)}
-        </>
-      )}
+      fields={[
+        ...(free ? [cost] : []),
+        {
+          key: 'isDamaged',
+          label: t('salesReturn.lines.damaged'),
+          checked: true,
+          input: () => <YesNoSwitch />,
+          view: (line) => (line.isDamaged ? t('salesReturn.lines.damagedTag') : '—'),
+        },
+        text('batch', t('salesReturn.lines.batch'), BATCH_MAX),
+        text('itemSerial', t('salesReturn.lines.serial'), SERIAL_MAX, free ? HALF : undefined),
+        {
+          ...text('remarks', t('salesReturn.lines.remarks'), REMARKS_MAX, free ? HALF : WIDE),
+          key: 'lineRemarks',
+          name: 'remarks',
+        },
+      ]}
       settlement={[
         ...(free ? [] : [money('due', t('salesReturn.dueAdjusted'), totals.dueAdjusted)]),
         money('refund', t('salesReturn.refund'), refund),

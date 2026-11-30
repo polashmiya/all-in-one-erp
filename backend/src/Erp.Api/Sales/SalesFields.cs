@@ -107,6 +107,23 @@ internal static class SalesFields
         new("exchangeRate", FieldTypes.Decimal, new("Exchange rate", "বিনিময় হার"), section, order + 1) { Min = 0 },
     ];
 
+    public static SectionDef ItemsSection(int order) => new(LineSection.Key, new("Items", "আইটেম"), order, "general", 4);
+
+    public static IEnumerable<FieldDef> Lines(bool warranty = true, bool shelfLife = true) =>
+    new FieldDef[]
+    {
+        new("itemId", FieldTypes.Number, new("Item", "আইটেম"), LineSection.Key, 10) { Locked = true, ColSpan = 2, ListOrder = 10 },
+        new("quantity", FieldTypes.Decimal, new("Quantity", "পরিমাণ"), LineSection.Key, 20) { Locked = true, Min = 0, ListOrder = 20 },
+        new("price", FieldTypes.Money, new("Price", "দাম"), LineSection.Key, 40) { Min = 0, ListOrder = 30 },
+        new("discount", FieldTypes.Money, new("Discount", "ছাড়"), LineSection.Key, 50) { ListOrder = 40 },
+        new("vatPercentage", FieldTypes.Percent, new("VAT", "ভ্যাট"), LineSection.Key, 60) { Min = 0, Max = 100, ListOrder = 50 },
+        new("sdPercentage", FieldTypes.Percent, new("SD", "এসডি"), LineSection.Key, 70) { Min = 0, Max = 1000 },
+        new("aitPercentage", FieldTypes.Percent, new("AIT", "এআইটি"), LineSection.Key, 80) { Min = 0, Max = 100 },
+        new("warrantyInMonth", FieldTypes.Number, new("Warranty (months)", "ওয়ারেন্টি (মাস)"), LineSection.Key, 90) { Min = 0, Max = 1200 },
+        new("shelfLife", FieldTypes.Text, new("Shelf life", "মেয়াদকাল"), LineSection.Key, 100) { MaxLength = 150 },
+        new("itemDescription", FieldTypes.Text, new("Description", "বিবরণ"), LineSection.Key, 110) { MaxLength = 2000, ColSpan = 2 },
+    }.Where(f => (warranty || f.Key != "warrantyInMonth") && (shelfLife || f.Key != "shelfLife"));
+
     public static FieldDef Remarks(int order) => new("remarks", FieldTypes.TextArea, new("Remarks", "মন্তব্য"), "notes", order)
     {
         MaxLength = 1500,

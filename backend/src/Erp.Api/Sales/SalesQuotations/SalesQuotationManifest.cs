@@ -14,6 +14,7 @@ public sealed class SalesQuotationManifest : IFeatureManifestProvider
             new("contact", new("Billing & shipping", "বিলিং ও শিপিং"), 20, "general"),
             new("pricing", new("Discount & charges", "ছাড় ও চার্জ"), 30, "general"),
             new("letter", new("Quotation letter", "কোটেশন পত্র"), 40, "general"),
+            SalesFields.ItemsSection(50),
         ],
         [
             new("code", FieldTypes.Text, new("Quotation no.", "কোটেশন নম্বর"), "basic", 10)
@@ -87,6 +88,9 @@ public sealed class SalesQuotationManifest : IFeatureManifestProvider
             new("bodyNarration", FieldTypes.TextArea, new("Letter body", "পত্রের মূল অংশ"), "letter", 20) { ColSpan = 2 },
             new("footerNarration", FieldTypes.TextArea, new("Letter footer", "পত্রের শেষাংশ"), "letter", 30) { ColSpan = 2 },
             new("narration", FieldTypes.TextArea, new("Narration", "মন্তব্য"), "letter", 40) { ColSpan = 2 },
+
+            .. SalesFields.Lines(shelfLife: false),
+            new("deliveryDate", FieldTypes.Text, new("Delivery", "ডেলিভারি"), LineSection.Key, 120) { MaxLength = 150, ColSpan = 2 },
         ]),
     ];
 }

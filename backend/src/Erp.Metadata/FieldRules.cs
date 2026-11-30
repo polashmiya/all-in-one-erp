@@ -20,9 +20,9 @@ public static class FieldRules
         var custom = CustomValues(values[CustomFieldData.Property] as JsonObject, saved, rules);
         var errors = new Dictionary<string, string[]>();
 
-        foreach (var (field, visible) in rules)
+        foreach (var (field, visible, line) in rules)
         {
-            if (!field.Custom && !values.ContainsKey(field.Key)) continue;
+            if (line || (!field.Custom && !values.ContainsKey(field.Key))) continue;
             var (target, source) = field.Custom ? (custom, saved) : (values, current);
 
             if (!visible || field.ReadOnly)
@@ -31,8 +31,30 @@ public static class FieldRules
                 errors[field.Custom ? $"{CustomFieldData.Property}.{field.Key}" : field.Key] = [problem];
         }
 
+        ApplyLines(values, current, rules.Where(r => r.Line).ToList(), errors);
+
         if (values.ContainsKey(CustomFieldData.Property)) values[CustomFieldData.Property] = custom;
         return (values.Deserialize<T>(Json)!, errors);
+    }
+
+    private static void ApplyLines(JsonObject values, JsonObject? current, List<FieldRule> rules, Dictionary<string, string[]> errors)
+    {
+        if (rules.Count == 0 || values[LineSection.Key] is not JsonArray lines) return;
+        var saved = current?[LineSection.Key] as JsonArray;
+
+        for (var i = 0; i < lines.Count; i++)
+        {
+            if (lines[i] is not JsonObject line) continue;
+            var before = saved is not null && i < saved.Count ? saved[i] as JsonObject : null;
+            foreach (var (field, visible, _) in rules)
+            {
+                if (!line.ContainsKey(field.Key)) continue;
+                if (!visible || field.ReadOnly)
+                    line[field.Key] = before is null ? DefaultOf(field) : before[field.Key]?.DeepClone();
+                else if (Problem(field, line[field.Key]) is { } problem)
+                    errors[$"{LineSection.Key}[{i}].{field.Key}"] = [problem];
+            }
+        }
     }
 
     private static JsonObject CustomValues(JsonObject? sent, JsonObject? saved, IReadOnlyList<FieldRule> rules)

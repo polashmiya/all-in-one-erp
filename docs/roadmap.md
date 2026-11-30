@@ -691,6 +691,57 @@ Left open, ask the owner: a logo on prints (no logo is stored for an account), p
   form and Item Department modal; drags within a section, to another section, to another tab, sections across tabs
   and tab order.
 
+## Plan: phase 30 — line items: add form, grid and Panel line fields
+
+Chosen by the owner on 2026-11-30 (option F on the line grid design page). Every document screen with item rows
+gets an add form on top and a grid below. The Panel configures the line fields; each user arranges the grid columns.
+
+Who controls what:
+
+- **Manifest (code):** the line fields of each screen, their type, limits and which are locked (Item, Qty). Computed
+  columns (Amount, line VAT, stock) are declared by the screen code, not as fields.
+- **Panel (account, then business unit, same as header fields):** show or hide a line field, required, label
+  EN/বাংলা, default, order in the add form, columns per row and width (span) in the add form, and which fields are
+  grid columns by default and in what order. A hidden field takes its default. A required field can be hidden only
+  when it has a default.
+- **User (`UserTableSettings`, key `{feature}.lines`):** show or hide, order and width of the grid columns, chosen
+  from the fields the Panel left visible. Item, Qty and Amount are locked. The user's choice never changes the add
+  form, so a hidden column keeps its value.
+
+Screen behaviour:
+
+- Picking an item fills rate, UOM and VAT from the item and moves to Qty. Enter in any field adds the line and goes
+  back to Item. A line amount preview and a stock warning show before adding.
+- The grid shows text. Qty, rate and discount are editable in the grid; everything else through ✎, which loads the line
+  back into the form (the button becomes Update). The Action column is frozen on the right with ✎, duplicate and
+  remove, and the column picker in its header (the same `DataTable` pattern as the list pages).
+- The same item twice: a warning and a new line (a different rate or a free line is allowed).
+- Screens whose lines come from a source document (delivery from order, receive, return) hide the form; the grid
+  shows the copied lines and only qty is editable.
+- Server errors are shown on the right line (`lines[2].quantity`).
+
+Steps:
+
+1. Backend: `SectionDef.Lines` marks a line section; line fields are normal `FieldDef`s in it, so Screen settings,
+   business unit overrides, history and the resolved config work unchanged. `ListOrder` on a line field means "grid
+   column by default". `FieldRules` checks each line (required, limits, active lookup value). The layout save rejects
+   moving a field between a line section and a header section. Line fields for the sales and purchase manifests first.
+   API tests, `pnpm gen:api`.
+2. Panel: Screen settings and Layout show the line section like any other section (rename, columns, field order and
+   span, grid column toggle and order). Preview shows the add form and an empty grid.
+3. `@erp/ui`: one shared line component (add form from the config, grid on `DataTable` with `settingsKey`, totals).
+   It replaces `LineGrid` in `apps/erp-web/src/common/documents`.
+4. Move the screens: Sales Order first, then quotation, delivery, return; procurement (requisition, order, receive,
+   return); stock (transfer, adjustment). Payment, collection, journal and VDS/TDS deposit lines last.
+5. E2E: add, edit, duplicate and remove a line; Panel hides a field and changes a label; a user hides, moves and
+   resizes a column and it is kept after reload.
+
+Ask the owner before building:
+
+- Custom line fields per account (a `CustomData` column on each line table)?
+- A barcode scan bar for the stock screens (option E) later, adding to the same line when scanned again?
+- Should the view page and the prints follow the same grid columns, or keep their own fixed layout?
+
 ## Where we are
 
 Last updated 2026-11-30. Phases 0 to 29 are done, plus table column settings per user: account editing, user access (sessions, username and reset codes,
@@ -698,7 +749,7 @@ Panel ERP users, ERP roles, users and employees), drafts on create forms, Partne
 supplier profiles), Procurement (Purchase Requisition, Purchase Order, Purchase Receive, Purchase Return, Purchase
 Payment, Purchase Report), Inventory, Accounting,
 multi-level approval and Sales (Quotation, Order, Delivery, Return, Collection, reports).
-Next: "Still open for later".
+Next: phase 30, line items (plan above), then "Still open for later".
 
 Migrations added after phase 5, all applied automatically by `pnpm dev:api`: `CustomFields`,
 `MasterDataCustomFields`, `ConfigurationHistory`, `AccountTheme`, `UserSessions`, `UsernameAndResetCodes`,

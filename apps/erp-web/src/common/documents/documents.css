@@ -83,3 +83,37 @@
 .erp-lines > .ant-form-item-explain {
   color: var(--erp-tone-danger-fg);
 }
+
+.erp-lines__entry {
+  padding: var(--erp-space-md);
+  border: 1px solid var(--erp-border);
+  border-radius: var(--erp-radius-md);
+  background: var(--erp-panel);
+}
+
+.erp-lines__entry .erp-field-grid {
+  row-gap: var(--erp-space-sm);
+}
+
+.erp-lines__entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--erp-space-sm);
+  margin-top: var(--erp-space-md);
+}
+
+.erp-lines__editing {
+  margin-right: auto;
+  color: var(--erp-text-muted);
+}
+
+.erp-lines .is-editing > td {
+  background: var(--erp-primary-soft);
+}
+
+.erp-lines__summary {
+  display: flex;
+  justify-content: flex-end;
+}

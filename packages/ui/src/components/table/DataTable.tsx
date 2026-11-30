@@ -46,13 +46,13 @@ export interface DataTableProps<T> extends Omit<
   fill?: boolean;
   settingsKey: string;
   defaultHidden?: string[];
+  lockedColumns?: string[];
 }
 
 const columnKey = <T,>(column: ColumnType<T>, index: number) =>
   String(column.key ?? column.dataIndex ?? index);
 
-const customizable = <T,>(column: ColumnType<T>) =>
-  !column.fixed && typeof column.title === 'string';
+const movable = <T,>(column: ColumnType<T>) => !column.fixed && typeof column.title === 'string';
 
 export function DataTable<T extends object>({
   header,
@@ -66,6 +66,7 @@ export function DataTable<T extends object>({
   loading = false,
   settingsKey,
   defaultHidden,
+  lockedColumns = [],
   columns = [],
   locale,
   ...tableProps
@@ -75,6 +76,9 @@ export function DataTable<T extends object>({
   const { settings, customized, update, reset } = useTableSettings(settingsKey, defaultHidden);
   const [resizing, setResizing] = useState<{ key: string; width: number }>();
   const selected = selection?.selectedKeys ?? [];
+
+  const customizable = (column: ColumnType<T>) =>
+    movable(column) && !lockedColumns.includes(String(column.key));
 
   const arranged = arrange(
     (columns as ColumnType<T>[]).map((c, i) => ({ ...c, key: columnKey(c, i) })),

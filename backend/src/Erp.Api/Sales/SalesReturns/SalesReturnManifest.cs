@@ -14,6 +14,7 @@ public sealed class SalesReturnManifest : IFeatureManifestProvider
             new("reference", new("Reference & credit note", "রেফারেন্স ও ক্রেডিট নোট"), 20, "general"),
             new("settlement", new("Deduction & refund", "কর্তন ও টাকা ফেরত"), 30, "general"),
             new("notes", new("Notes", "মন্তব্য"), 40, "general"),
+            SalesFields.ItemsSection(50),
         ],
         [
             new("source", FieldTypes.Lookup, new("Return from", "যেখান থেকে ফেরত"), "basic", 10)
@@ -94,6 +95,13 @@ public sealed class SalesReturnManifest : IFeatureManifestProvider
 
             SalesFields.Remarks(10),
             new("narration", FieldTypes.TextArea, new("Narration", "বিবরণ"), "notes", 20) { MaxLength = 4000, ColSpan = 2 },
+
+            .. SalesFields.Lines(warranty: false, shelfLife: false),
+            new("costPrice", FieldTypes.Money, new("Unit cost", "একক ব্যয়"), LineSection.Key, 5) { Min = 0 },
+            new("isDamaged", FieldTypes.Boolean, new("Damaged, not for stock", "ক্ষতিগ্রস্ত, মজুতের জন্য নয়"), LineSection.Key, 115),
+            new("batch", FieldTypes.Text, new("Batch", "ব্যাচ"), LineSection.Key, 120) { MaxLength = 100 },
+            new("itemSerial", FieldTypes.Text, new("Serial no.", "সিরিয়াল নম্বর"), LineSection.Key, 130) { MaxLength = 500 },
+            new("lineRemarks", FieldTypes.Text, new("Line remarks", "লাইনের মন্তব্য"), LineSection.Key, 140) { MaxLength = 500, ColSpan = 4 },
         ]),
     ];
 }

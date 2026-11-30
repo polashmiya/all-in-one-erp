@@ -13,4 +13,5 @@ export interface ConfigSection {
   label: LocalizedLabel;
   columns: number;
   fields: ConfigField[];
+  lines?: boolean;
 }

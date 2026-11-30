@@ -1,4 +1,13 @@
-export { defaultValues, fieldMap, fieldsOf, useText, type FieldValues } from './config';
+export {
+  defaultValues,
+  defaultsOf,
+  fieldMap,
+  fieldsOf,
+  lineSection,
+  sectionColumns,
+  useText,
+  type FieldValues,
+} from './config';
 export type { FieldBehavior, FieldRenderer, FieldState, FormOptions } from './context';
 export { ConfigFields } from './config-fields';
 export { useFormSections } from './form';

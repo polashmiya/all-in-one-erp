@@ -1,9 +1,10 @@
 import { CURRENCY_SYMBOL, usePlaceholder } from '@erp/ui';
 import { Form, InputNumber, Select, Space } from 'antd';
 import { useTranslation } from 'react-i18next';
+import type { LinePath } from '@/common/documents/line-fields';
 import type { DiscountType } from '../pricing';
 
-export function DiscountInput({ line }: { line: number }) {
+export function DiscountInput({ path }: { path: LinePath }) {
   const { t } = useTranslation();
   const placeholder = usePlaceholder();
   const options: { value: DiscountType; label: string }[] = [
@@ -14,7 +15,7 @@ export function DiscountInput({ line }: { line: number }) {
 
   return (
     <Space.Compact className="erp-w-full">
-      <Form.Item name={[line, 'discount']} noStyle>
+      <Form.Item name={path('discount')} noStyle>
         <InputNumber<number>
           min={0}
           precision={2}
@@ -23,7 +24,7 @@ export function DiscountInput({ line }: { line: number }) {
           placeholder={placeholder('enter', t('document.lines.discount'))}
         />
       </Form.Item>
-      <Form.Item name={[line, 'discountType']} noStyle>
+      <Form.Item name={path('discountType')} noStyle>
         <Select<DiscountType>
           className="erp-sales__discount-type"
           aria-label={t('sales.lines.discountType')}

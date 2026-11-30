@@ -1,6 +1,6 @@
-import { Field } from '@erp/ui';
-import { Form, Input } from 'antd';
+import { Form } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { textLine } from '@/common/documents/line-fields';
 import { SalesLines } from '../../../components/SalesLines';
 import { emptyLine } from '../../../sales-document';
 import { DELIVERY_MAX } from '../constants';
@@ -14,7 +14,6 @@ export function QuotationLines() {
 
   return (
     <SalesLines<QuotationLine>
-      offers={false}
       description={t('quotation.lines.description')}
       newLine={emptyLine}
       header={{
@@ -24,15 +23,15 @@ export function QuotationLines() {
         discountAmount: Form.useWatch('discountAmount', form),
         charges: (deliveryCharge ?? 0) + (extraCharge ?? 0),
       }}
-      fields={(line) => (
-        <Field
-          name={[line, 'deliveryDate']}
-          label={t('quotation.lines.delivery')}
-          className="erp-field-span-2"
-        >
-          <Input maxLength={DELIVERY_MAX} placeholder={t('quotation.lines.deliveryPlaceholder')} />
-        </Field>
-      )}
+      fields={[
+        textLine<QuotationLine>(
+          'deliveryDate',
+          t('quotation.lines.delivery'),
+          t('quotation.lines.deliveryPlaceholder'),
+          DELIVERY_MAX,
+          2,
+        ),
+      ]}
     />
   );
 }

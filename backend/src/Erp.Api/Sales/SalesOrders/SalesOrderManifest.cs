@@ -16,6 +16,7 @@ public sealed class SalesOrderManifest : IFeatureManifestProvider
             new("charges", new("Discount & charges", "ছাড় ও চার্জ"), 50, "general"),
             new("export", new("Export & LC", "রপ্তানি ও এলসি"), 60, "general"),
             new("notes", new("Notes", "মন্তব্য"), 70, "general"),
+            SalesFields.ItemsSection(80),
         ],
         [
             SalesFields.Code(10, new("Order no.", "আদেশ নম্বর")),
@@ -65,6 +66,11 @@ public sealed class SalesOrderManifest : IFeatureManifestProvider
             new("isAllowTransitShipment", FieldTypes.Boolean, new("Transit shipment", "ট্রানজিট শিপমেন্ট"), "export", 70),
 
             SalesFields.Remarks(10),
+
+            .. SalesFields.Lines(),
+            new("demandQuantity", FieldTypes.Decimal, new("Demand quantity", "চাহিদার পরিমাণ"), LineSection.Key, 120) { Min = 0 },
+            new("fobRate", FieldTypes.Money, new("FOB rate", "এফওবি দর"), LineSection.Key, 130) { Min = 0 },
+            new("freightRate", FieldTypes.Money, new("Freight rate", "ফ্রেইট দর"), LineSection.Key, 140) { Min = 0 },
         ]),
     ];
 }

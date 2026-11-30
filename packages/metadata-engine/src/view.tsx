@@ -2,7 +2,7 @@ import type { FeatureConfig } from '@erp/api-client';
 import { DescriptionList, DetailSection, type CsvColumn, type DetailsTab } from '@erp/ui';
 import type { TableColumnsType } from 'antd';
 import type { ReactNode } from 'react';
-import { fieldMap, isNumeric, sectionColumns, useText } from './config';
+import { fieldMap, headerTabs, isNumeric, sectionColumns, useText } from './config';
 import type { LookupSources } from './lookups';
 import { useFieldValue } from './values';
 
@@ -15,7 +15,7 @@ export function useViewTabs<T extends object>(
   const text = useText();
   const value = useFieldValue(lookups);
 
-  return config.tabs
+  return headerTabs(config)
     .map((tab) => ({
       key: tab.key,
       label: text(tab.label),

@@ -180,6 +180,8 @@ public sealed class FeatureConfigurationService(ErpDbContext db, FeatureConfigSe
         var known = tabKeys.All(tabs.ContainsKey) && sectionKeys.All(sections.ContainsKey) && fieldKeys.All(fields.ContainsKey);
         if (!known || Repeats(tabKeys) || Repeats(sectionKeys) || Repeats(fieldKeys))
             return (null, new() { ["tabs"] = ["The layout has unknown or repeated tabs, sections or fields."] });
+        if (layout.Tabs.SelectMany(t => t.Sections).Any(s => s.Fields.Any(f => CrossesLines(scope, fields[f], s.Key))))
+            return (null, new() { ["tabs"] = [LinesMessage] });
 
         var before = LayoutOf(scope);
         Adopt(scope);
@@ -217,6 +219,7 @@ public sealed class FeatureConfigurationService(ErpDbContext db, FeatureConfigSe
             f => f.FeatureId == scope.FeatureId && f.Key == key && (f.AccountId == null || f.AccountId == accountId), ct))
             errors["labelEn"] = ["Another field of this screen already uses this name."];
         if (section is null) errors["sectionKey"] = ["Choose a section of this screen."];
+        else if (section.Key == LineSection.Key) errors["sectionKey"] = ["Custom fields cannot be added to the item lines yet."];
         if (!FieldTypes.Custom.Contains(request.Type)) errors["type"] = ["Choose a field type."];
         if (request.Type == FieldTypes.Lookup && !await db.LookupTypes.AnyAsync(t => t.Key == list && t.IsActive, ct))
             errors["lookup"] = ["Choose a lookup list."];
@@ -529,7 +532,7 @@ public sealed class FeatureConfigurationService(ErpDbContext db, FeatureConfigSe
         field.IsLocked,
         field.AccountId is not null,
         field.IsActive,
-        field.ListOrder is not null,
+        field.ListOrder is not null || scope.Sections[field.SectionId].Key == LineSection.Key,
         field.CanFilter,
         field.MaxLength,
         field.MinValue,
@@ -592,10 +595,11 @@ public sealed class FeatureConfigurationService(ErpDbContext db, FeatureConfigSe
         if (field.IsLocked && values.IsRequired == false) Add("isRequired", "This field is always required.");
         if (field.IsLocked && values.IsReadOnly == true) Add("isReadOnly", "This field cannot be read-only.");
         if (values.SectionKey is { } key && SectionOf(scope, key) is null) Add("sectionKey", "Choose a section of this screen.");
+        else if (values.SectionKey is { } target && CrossesLines(scope, field, target)) Add("sectionKey", LinesMessage);
         if (field.MaxLength is { } cap && values.MaxLength > cap) Add("maxLength", $"Use {cap} or less.");
         if (field.MinValue is { } min && values.MinValue < min) Add("minValue", $"Use {Format(min)} or more.");
         if (field.MaxValue is { } max && values.MaxValue > max) Add("maxValue", $"Use {Format(max)} or less.");
-        if (values.InList == true && field.ListOrder is null) Add("inList", "This field has no list column.");
+        if (values.InList == true && field.ListOrder is null && scope.Sections[field.SectionId].Key != LineSection.Key) Add("inList", "This field has no list column.");
         if (values.InFilter == true && !field.CanFilter) Add("inFilter", "This field cannot be a list filter.");
         if (Trimmed(values.DefaultValue) is { } value && DefaultProblem(scope, field, value) is { } problem) Add("defaultValue", problem);
 
@@ -622,6 +626,11 @@ public sealed class FeatureConfigurationService(ErpDbContext db, FeatureConfigSe
             decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out _) ? null : "Enter a number.",
         _ => field.MaxLength is { } cap && value.Length > cap ? $"Use at most {cap} characters." : null,
     };
+
+    private const string LinesMessage = "A line field stays in the item lines, and other fields stay out of them.";
+
+    private static bool CrossesLines(Scope scope, FeatureField field, string sectionKey) =>
+        (scope.Sections[field.SectionId].Key == LineSection.Key) != (sectionKey == LineSection.Key);
 
     private static FeatureSection? SectionOf(Scope scope, string key) =>
         scope.Sections.Values.FirstOrDefault(s => s.Key == key && s.ParentId is not null);

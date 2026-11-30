@@ -14,4 +14,5 @@ export interface FeatureConfig {
   tabs: ConfigTab[];
   columns: ConfigColumn[];
   filters: string[];
+  lineColumns: string[];
 }

@@ -1,4 +1,4 @@
-import type { ConfigField, FeatureConfig, LocalizedLabel } from '@erp/api-client';
+import type { ConfigField, ConfigSection, FeatureConfig, LocalizedLabel } from '@erp/api-client';
 import { localize, useLanguageStore, type FieldColumns } from '@erp/ui';
 import { useCallback } from 'react';
 
@@ -15,8 +15,17 @@ export const CUSTOM_DATA = 'customData';
 export const namePath = (field: ConfigField) =>
   field.custom ? [CUSTOM_DATA, field.key] : field.key;
 
+export const headerTabs = (config: FeatureConfig) =>
+  config.tabs.map((tab) => ({
+    ...tab,
+    sections: tab.sections.filter((section) => !section.lines),
+  }));
+
+export const lineSection = (config: FeatureConfig): ConfigSection | undefined =>
+  config.tabs.flatMap((tab) => tab.sections).find((section) => section.lines);
+
 export const fieldsOf = (config: FeatureConfig) =>
-  config.tabs.flatMap((tab) => tab.sections.flatMap((section) => section.fields));
+  headerTabs(config).flatMap((tab) => tab.sections.flatMap((section) => section.fields));
 
 export const fieldMap = (config: FeatureConfig) =>
   new Map(fieldsOf(config).map((field) => [field.key, field]));
@@ -32,10 +41,10 @@ export const columnsOf = (count: number): FieldColumns =>
 export const sectionColumns = (count: number): FieldColumns | undefined =>
   count > 0 ? columnsOf(count) : undefined;
 
-export function defaultValues(config: FeatureConfig): FieldValues {
+export function defaultsOf(fields: ConfigField[]): FieldValues {
   const values: FieldValues = {};
   const custom: FieldValues = {};
-  for (const field of fieldsOf(config)) {
+  for (const field of fields) {
     const target = field.custom ? custom : values;
     if (field.type === 'boolean') target[field.key] = field.defaultValue === 'true';
     else if (field.defaultValue != null)
@@ -44,6 +53,8 @@ export function defaultValues(config: FeatureConfig): FieldValues {
   if (Object.keys(custom).length > 0) values[CUSTOM_DATA] = custom;
   return values;
 }
+
+export const defaultValues = (config: FeatureConfig) => defaultsOf(fieldsOf(config));
 
 export function useText() {
   const language = useLanguageStore((s) => s.language);

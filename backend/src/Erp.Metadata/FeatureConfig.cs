@@ -8,11 +8,12 @@ public sealed record FeatureConfig(
     int Version,
     IReadOnlyList<ConfigTab> Tabs,
     IReadOnlyList<ConfigColumn> Columns,
-    IReadOnlyList<string> Filters);
+    IReadOnlyList<string> Filters,
+    IReadOnlyList<string> LineColumns);
 
 public sealed record ConfigTab(string Key, LocalizedLabel Label, IReadOnlyList<ConfigSection> Sections);
 
-public sealed record ConfigSection(string Key, LocalizedLabel Label, int Columns, IReadOnlyList<ConfigField> Fields);
+public sealed record ConfigSection(string Key, LocalizedLabel Label, int Columns, IReadOnlyList<ConfigField> Fields, bool Lines = false);
 
 public sealed record ConfigField(
     string Key,
@@ -34,7 +35,7 @@ public sealed record ConfigField(
 
 public sealed record ConfigColumn(string Key, bool Sortable);
 
-public sealed record FieldRule(ConfigField Field, bool Visible);
+public sealed record FieldRule(ConfigField Field, bool Visible, bool Line = false);
 
 public sealed record ResolvedFeature(FeatureConfig Config, IReadOnlyList<FieldRule> Rules);
 
@@ -94,24 +95,32 @@ public static class FeatureConfigBuilder
                         section.Key.Key,
                         Label(section.Key, sectionSetting.GetValueOrDefault(section.Key.Id)),
                         sectionSetting.GetValueOrDefault(section.Key.Id)?.Columns ?? section.Key.Columns,
-                        section.Select(x => x.Config).ToList()))
+                        section.Select(x => x.Config).ToList(),
+                        section.Key.Key == LineSection.Key))
                     .ToList()))
             .ToList();
 
-        var columns = shown
+        var header = shown.Where(x => x.Section.Key != LineSection.Key).ToList();
+        var lineColumns = shown
+            .Where(x => x.Section.Key == LineSection.Key && (x.Setting?.InList ?? x.Field.ListOrder is not null))
+            .OrderBy(x => x.Setting?.ListOrder ?? x.Field.ListOrder ?? x.Field.SortOrder)
+            .Select(x => x.Field.Key)
+            .ToList();
+
+        var columns = header
             .Where(x => x.Field.ListOrder is not null && x.Setting?.InList != false)
             .OrderBy(x => x.Setting?.ListOrder ?? x.Field.ListOrder)
             .Select(x => new ConfigColumn(x.Field.Key, x.Field.CanSort))
             .ToList();
 
-        var filters = shown
+        var filters = header
             .Where(x => x.Field.CanFilter && x.Setting?.InFilter != false)
             .Select(x => x.Field.Key)
             .ToList();
 
         return new ResolvedFeature(
-            new FeatureConfig(feature, version, layout, columns, filters),
-            placed.Select(x => new FieldRule(x.Config, x.Visible)).ToList());
+            new FeatureConfig(feature, version, layout, columns, filters, lineColumns),
+            placed.Select(x => new FieldRule(x.Config, x.Visible, x.Section.Key == LineSection.Key)).ToList());
     }
 
     private static LocalizedLabel Label(FeatureSection section, AccountSectionSetting? setting) =>

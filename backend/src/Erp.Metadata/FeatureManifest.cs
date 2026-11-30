@@ -29,6 +29,11 @@ public static class LayoutLimits
     public static readonly IReadOnlyList<int> SectionColumns = [AutoColumns, 1, 2, 3, 4, 6];
 }
 
+public static class LineSection
+{
+    public const string Key = "lines";
+}
+
 public sealed record SectionDef(
     string Key, MenuText Label, int Order, string? Tab = null, int Columns = LayoutLimits.AutoColumns);
 

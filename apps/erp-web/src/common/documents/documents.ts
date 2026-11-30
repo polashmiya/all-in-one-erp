@@ -48,6 +48,10 @@ export const STATUS_TONES: Record<string, StatusTone> = {
 };
 
 export const QUANTITY_DECIMALS_SHOWN = 2;
+export const LINES = 'lines';
+export const LINE_ITEM = 'itemId';
+export const LINE_QUANTITY = 'quantity';
+export const LINE_AMOUNT = 'amount';
 export const VAT_MAX = 100;
 
 export const statusParam = (view?: ApprovalView) => (view && view !== 'all' ? view : undefined);

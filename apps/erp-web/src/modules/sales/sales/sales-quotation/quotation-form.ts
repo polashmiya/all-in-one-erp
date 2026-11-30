@@ -22,7 +22,7 @@ import type { ApprovalCalls } from '@/common/documents/useApprovalActions';
 import { useLookupLists } from '@/common/hooks/useLookupLists';
 import { trimmed, useUnitKey } from '@/common/master-data';
 import { discountFields, discountOf } from '../../pricing';
-import { emptyLine, type SalesLineValue } from '../../sales-document';
+import type { SalesLineValue } from '../../sales-document';
 import {
   FIRST_VERSION,
   QUOTATION_LOOKUP_LISTS,
@@ -76,7 +76,7 @@ export function newQuotation(): Partial<QuotationValues> {
     validityDate: dayjs().add(VALIDITY_DAYS, 'day').format(API_DATE_FORMAT),
     version: FIRST_VERSION,
     versionDate: today,
-    lines: [emptyLine()],
+    lines: [],
   };
 }
 

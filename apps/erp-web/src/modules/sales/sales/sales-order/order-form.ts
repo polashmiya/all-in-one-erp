@@ -22,7 +22,6 @@ import { discountOf } from '../../pricing';
 import {
   discountBehaviors,
   documentRequest,
-  emptyLine,
   keepVisible,
   lineRequest,
   lineValue,
@@ -71,7 +70,7 @@ export const orderBehaviors = (
 
 export function newOrder(): Partial<OrderValues> {
   const today = formatDate(new Date(), API_DATE_FORMAT);
-  return { orderDate: today, deliveryDate: today, lines: [emptyLine()] };
+  return { orderDate: today, deliveryDate: today, lines: [] };
 }
 
 export function fromQuotation(quotation: OrderQuotationOption): Partial<OrderValues> {

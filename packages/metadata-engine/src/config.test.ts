@@ -1,5 +1,5 @@
 import type { ConfigField, FeatureConfig } from '@erp/api-client';
-import { defaultValues, displayKey, fieldsOf, namePath } from './config';
+import { defaultsOf, defaultValues, displayKey, fieldsOf, lineSection, namePath } from './config';
 import { childSelectOptions, localized, selectOptions, type LookupItem } from './lookups';
 
 const field = (key: string, type: string, defaultValue: string | null = null): ConfigField => ({
@@ -25,6 +25,7 @@ const config: FeatureConfig = {
   version: 1,
   columns: [],
   filters: [],
+  lineColumns: [],
   tabs: [
     {
       key: 'main',
@@ -80,6 +81,25 @@ describe('metadata-engine config', () => {
     expect(defaultValues(custom)).toEqual({ customData: { warranty: 12 } });
     expect(namePath(warranty)).toEqual(['customData', 'warranty']);
     expect(namePath(field('name', 'text'))).toBe('name');
+  });
+
+  it('keeps line fields out of the header fields and defaults', () => {
+    const lines = {
+      key: 'lines',
+      label: { en: 'Items', bn: null },
+      columns: 4,
+      lines: true,
+      fields: [field('quantity', 'decimal', '1'), field('shelfLife', 'text', '6 months')],
+    };
+    const withLines = {
+      ...config,
+      tabs: [{ ...config.tabs[0]!, sections: [...config.tabs[0]!.sections, lines] }],
+    };
+
+    expect(fieldsOf(withLines).map((f) => f.key)).not.toContain('quantity');
+    expect(defaultValues(withLines)).toEqual(defaultValues(config));
+    expect(lineSection(withLines)?.key).toBe('lines');
+    expect(defaultsOf(lines.fields)).toEqual({ quantity: 1, shelfLife: '6 months' });
   });
 
   it('flattens fields and reads lookup names from the matching Name property', () => {

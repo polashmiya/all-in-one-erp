@@ -17,6 +17,7 @@ public sealed class SalesDeliveryManifest : IFeatureManifestProvider
             new("charges", new("Discount & charges", "ছাড় ও চার্জ"), 50, "general"),
             new("export", new("Commission & currency", "কমিশন ও মুদ্রা"), 60, "general"),
             new("notes", new("Notes", "মন্তব্য"), 70, "general"),
+            SalesFields.ItemsSection(80),
         ],
         [
             new("type", FieldTypes.Lookup, new("Delivery type", "ডেলিভারির ধরন"), "basic", 10)
@@ -86,6 +87,13 @@ public sealed class SalesDeliveryManifest : IFeatureManifestProvider
 
             SalesFields.Remarks(10),
             new("narration", FieldTypes.TextArea, new("Narration", "বিবরণ"), "notes", 20) { MaxLength = 4000, ColSpan = 2 },
+
+            .. SalesFields.Lines(),
+            new("batch", FieldTypes.Text, new("Batch", "ব্যাচ"), LineSection.Key, 120) { MaxLength = 100 },
+            new("itemSerial", FieldTypes.Text, new("Serial no.", "সিরিয়াল নম্বর"), LineSection.Key, 130) { MaxLength = 500 },
+            new("packQuantity", FieldTypes.Text, new("Pack quantity", "প্যাক পরিমাণ"), LineSection.Key, 140) { MaxLength = 100 },
+            new("warrantyExpiredDate", FieldTypes.Date, new("Warranty until", "ওয়ারেন্টি শেষ"), LineSection.Key, 150),
+            new("warrantyDescription", FieldTypes.Text, new("Warranty details", "ওয়ারেন্টির বিবরণ"), LineSection.Key, 160) { MaxLength = 500, ColSpan = 3 },
         ]),
     ];
 }

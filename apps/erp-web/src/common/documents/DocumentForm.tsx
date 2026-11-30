@@ -12,7 +12,8 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { useCustomLookups } from '@/common/hooks/useCustomLookups';
-import { STATUS_TONES, useRefreshDocuments, type DocumentPaths } from './documents';
+import { LINES, STATUS_TONES, useRefreshDocuments, type DocumentPaths } from './documents';
+import { LineConfig } from './line-fields';
 
 type Saved = { id: number; code: string };
 
@@ -104,7 +105,14 @@ export function DocumentForm<T extends object>({
         },
         { key: 'save', label: texts.save, icon: <SaveOutlined />, variant: 'primary' },
       ]}
-      sections={[...sections, { key: 'lines', fields: ['lines'], content: lines }]}
+      sections={[
+        ...sections,
+        {
+          key: LINES,
+          fields: [LINES],
+          content: <LineConfig.Provider value={config}>{lines}</LineConfig.Provider>,
+        },
+      ]}
     />
   );
 }
