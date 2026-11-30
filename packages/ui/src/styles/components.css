@@ -1308,7 +1308,7 @@ html[data-content-width='boxed'] .erp-page {
     auto-fill,
     minmax(
       max(
-        min(100%, var(--erp-field-min-w)),
+        min(100%, var(--erp-field-min-w-set)),
         (100% - (var(--erp-field-cols) - 1) * var(--erp-field-gap)) / var(--erp-field-cols)
       ),
       1fr
@@ -1339,6 +1339,12 @@ html[data-content-width='boxed'] .erp-page {
 
 /* widths where only two, then one, --erp-field-min-w column fits */
 @container (max-width: 631.98px) {
+  .erp-field-grid:not(.erp-field-grid--4, .erp-field-grid--6) > .erp-field-span-3 {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 451.98px) {
   .erp-field-span-3 {
     grid-column: 1 / -1;
   }
@@ -1627,6 +1633,7 @@ html[data-content-width='boxed'] .erp-page {
   width: var(--erp-space-sm);
   cursor: col-resize;
   touch-action: none;
+  user-select: none;
 }
 
 .erp-table__resizer:hover {

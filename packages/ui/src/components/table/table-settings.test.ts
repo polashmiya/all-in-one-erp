@@ -1,4 +1,5 @@
-import { arrange } from './table-settings';
+import { COLUMN_MAX_WIDTH, COLUMN_MIN_WIDTH } from './constants';
+import { arrange, clampWidth } from './table-settings';
 
 const columns = ['select', 'name', 'code', 'status', 'actions'].map((key) => ({ key }));
 const movable = (c: { key: string }) => !['select', 'actions'].includes(c.key);
@@ -27,5 +28,19 @@ describe('arrange', () => {
       'status',
       'actions',
     ]);
+  });
+});
+
+describe('clampWidth', () => {
+  it('keeps a width inside the limits', () => {
+    expect(clampWidth(180)).toBe(180);
+  });
+
+  it('raises a too small width to the minimum', () => {
+    expect(clampWidth(COLUMN_MIN_WIDTH - 10)).toBe(COLUMN_MIN_WIDTH);
+  });
+
+  it('lowers a too large width to the maximum', () => {
+    expect(clampWidth(COLUMN_MAX_WIDTH + 10)).toBe(COLUMN_MAX_WIDTH);
   });
 });

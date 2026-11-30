@@ -68,6 +68,21 @@ describe('layout model', () => {
     expect(shape(appended!)[1]!.sections[0]!.fields).toEqual(['code']);
   });
 
+  it('places a field anywhere in another section by entering it, then sorting inside it', () => {
+    const entered = moveNode(
+      buildLayout(editor),
+      nodeId('field', 'code'),
+      nodeId('field', 'salesPrice'),
+    );
+    expect(shape(entered!)[0]!.sections[1]!.fields).toEqual(['code', 'salesPrice', 'rate']);
+
+    const last = moveNode(entered!, nodeId('field', 'code'), nodeId('field', 'rate'));
+    expect(shape(last!)[0]!.sections.map((s) => s.fields)).toEqual([
+      ['name'],
+      ['salesPrice', 'rate', 'code'],
+    ]);
+  });
+
   it('moves sections between tabs and reorders tabs', () => {
     const tabs = buildLayout(editor);
 

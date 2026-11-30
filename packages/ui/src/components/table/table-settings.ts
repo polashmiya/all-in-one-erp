@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { COLUMN_MAX_WIDTH, COLUMN_MIN_WIDTH } from './constants';
 
 export interface TableSettings {
   hidden: string[];
@@ -57,3 +58,6 @@ export function arrange<T extends { key: string }>(
   let next = 0;
   return items.map((item) => (movable(item) ? sorted[next++]! : item));
 }
+
+export const clampWidth = (width: number) =>
+  Math.min(COLUMN_MAX_WIDTH, Math.max(COLUMN_MIN_WIDTH, width));

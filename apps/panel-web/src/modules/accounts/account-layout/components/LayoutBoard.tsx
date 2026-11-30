@@ -4,12 +4,16 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
+  MeasuringStrategy,
   PointerSensor,
   pointerWithin,
   useSensor,
   useSensors,
   type CollisionDetection,
+  type DataRef,
   type DragEndEvent,
+  type DragOverEvent,
+  type Over,
 } from '@dnd-kit/core';
 import {
   rectSortingStrategy,
@@ -27,6 +31,7 @@ import { useTranslation } from 'react-i18next';
 import { effective, SECTION_COLUMNS } from '../../account-configuration/field-settings';
 import {
   DROP_TARGETS,
+  moveNode,
   nodeId,
   parseId,
   type NodeKind,
@@ -35,21 +40,33 @@ import {
 } from '../layout-model';
 
 const DRAG_START_DISTANCE = 6;
+const AUTO_SCROLL = { threshold: { x: 0, y: 0.08 } };
+const MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
+const TABS_ID = 'tabs';
 
 const columnsOf = (count?: number | null) =>
   count && SECTION_COLUMNS.includes(count) ? count : undefined;
 
+const kindOf = (id: unknown) => parseId(String(id)).kind;
+
+const parentOf = (node: { data: DataRef }) =>
+  (node.data.current?.sortable as { containerId?: unknown } | undefined)?.containerId;
+
 const collision: CollisionDetection = (args) => {
-  const kind = parseId(String(args.active.id)).kind;
-  const kindOf = (id: unknown) => parseId(String(id)).kind;
+  const kind = kindOf(args.active.id);
   const droppableContainers = args.droppableContainers.filter((container) =>
     DROP_TARGETS[kind].includes(kindOf(container.id)),
   );
+  if (!args.pointerCoordinates) return closestCenter({ ...args, droppableContainers });
   const hits = pointerWithin({ ...args, droppableContainers });
-  if (hits.length === 0) return closestCenter({ ...args, droppableContainers });
   const same = hits.filter((hit) => kindOf(hit.id) === kind);
-  return same.length > 0 ? same : hits;
+  if (same.length > 0 || hits.length === 0) return same;
+  const inside = droppableContainers.filter((container) => parentOf(container) === hits[0]?.id);
+  return inside.length > 0 ? closestCenter({ ...args, droppableContainers: inside }) : hits;
 };
+
+const targetOf = (over: Over, kind: NodeKind) =>
+  kindOf(over.id) === kind ? parentOf(over) : over.id;
 
 function useNode(kind: NodeKind, key: string) {
   const sortable = useSortable({ id: nodeId(kind, key) });
@@ -162,6 +179,7 @@ function SectionBlock({ section, ...actions }: { section: SectionNode } & BoardA
     <section ref={node.ref} style={node.style} className={`acc-layout__section ${node.state}`}>
       <Head row={section.row} kind="section" handle={node.handle} {...actions} />
       <SortableContext
+        id={nodeId('section', section.key)}
         items={section.fields.map((field) => nodeId('field', field.key))}
         strategy={rectSortingStrategy}
       >
@@ -188,6 +206,7 @@ function TabBlock({ tab, ...actions }: { tab: TabNode } & BoardActions) {
     <section ref={node.ref} style={node.style} className={`erp-card acc-layout__tab ${node.state}`}>
       <Head row={tab.row} kind="tab" handle={node.handle} {...actions} />
       <SortableContext
+        id={nodeId('tab', tab.key)}
         items={tab.sections.map((section) => nodeId('section', section.key))}
         strategy={verticalListSortingStrategy}
       >
@@ -206,15 +225,17 @@ export function LayoutBoard({
   tabs,
   onMove,
   ...actions
-}: { tabs: TabNode[]; onMove: (activeId: string, overId: string) => void } & BoardActions) {
+}: { tabs: TabNode[]; onMove: (next: TabNode[]) => void } & BoardActions) {
   const label = useLabel();
   const [dragging, setDragging] = useState<string>();
+  const [moving, setMoving] = useState<TabNode[]>();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: DRAG_START_DISTANCE } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+  const shown = moving ?? tabs;
 
-  const rows = tabs.flatMap((tab) => [
+  const rows = shown.flatMap((tab) => [
     [nodeId('tab', tab.key), tab.row] as const,
     ...tab.sections.flatMap((section) => [
       [nodeId('section', section.key), section.row] as const,
@@ -223,25 +244,41 @@ export function LayoutBoard({
   ]);
   const dragged = rows.find(([id]) => id === dragging)?.[1];
 
+  const enter = ({ active, over }: DragOverEvent) => {
+    if (!over || targetOf(over, kindOf(active.id)) === parentOf(active)) return;
+    setMoving(
+      (current) => moveNode(current ?? tabs, String(active.id), String(over.id)) ?? current,
+    );
+  };
+
   const drop = ({ active, over }: DragEndEvent) => {
+    const next = (over && moveNode(shown, String(active.id), String(over.id))) || shown;
     setDragging(undefined);
-    if (over) onMove(String(active.id), String(over.id));
+    setMoving(undefined);
+    if (next !== tabs) onMove(next);
   };
 
   return (
     <DndContext
       sensors={sensors}
       collisionDetection={collision}
+      autoScroll={AUTO_SCROLL}
+      measuring={MEASURING}
       onDragStart={({ active }) => setDragging(String(active.id))}
-      onDragCancel={() => setDragging(undefined)}
+      onDragOver={enter}
+      onDragCancel={() => {
+        setDragging(undefined);
+        setMoving(undefined);
+      }}
       onDragEnd={drop}
     >
       <SortableContext
-        items={tabs.map((tab) => nodeId('tab', tab.key))}
+        id={TABS_ID}
+        items={shown.map((tab) => nodeId('tab', tab.key))}
         strategy={verticalListSortingStrategy}
       >
         <div className="acc-layout__tabs">
-          {tabs.map((tab) => (
+          {shown.map((tab) => (
             <TabBlock key={tab.key} tab={tab} {...actions} />
           ))}
         </div>

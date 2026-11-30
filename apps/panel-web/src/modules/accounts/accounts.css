@@ -201,7 +201,8 @@
 }
 
 .acc-layout__fields.erp-field-grid {
-  gap: var(--erp-space-sm);
+  --erp-field-gap: var(--erp-space-sm);
+  row-gap: var(--erp-space-sm);
 }
 
 .acc-layout__field {

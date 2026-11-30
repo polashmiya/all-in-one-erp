@@ -21,7 +21,7 @@ import { LayoutBoard } from '../components/LayoutBoard';
 import { LayoutPreview } from '../components/LayoutPreview';
 import { LayoutScope } from '../components/LayoutScope';
 import { SectionSettingsModal } from '../components/SectionSettingsModal';
-import { buildLayout, moveNode, toLayoutRequest, type TabNode } from '../layout-model';
+import { buildLayout, toLayoutRequest, type TabNode } from '../layout-model';
 
 export function AccountLayoutPage() {
   const { t } = useTranslation();
@@ -76,9 +76,7 @@ export function AccountLayoutPage() {
     await refresh();
   };
 
-  const move = async (activeId: string, overId: string) => {
-    const next = moveNode(tabs, activeId, overId);
-    if (!next) return;
+  const move = async (next: TabNode[]) => {
     const adopting = !!unitId && !data?.ownLayout;
     setDraft(next);
     try {

@@ -677,6 +677,20 @@ Left open, ask the owner: a logo on prints (no logo is stored for an account), p
 - Checked with API tests, a unit test for the column order and a Playwright run in Chrome (hide, move, resize, a new
   sign-in gets the same table, reset).
 
+## Done: Panel layout columns and drag fixes (2026-11-30)
+
+- Section columns: a count set in the Panel now keeps fields at least `--erp-field-min-w-set` (140 px) wide instead
+  of the 200 px auto width, so 3 and 4 columns really show on the ERP form and in Preview. The count still drops
+  when the width is too small (a 560 px modal fits 3; 6 fits 4 on a 744 px form). The span-3 fallback was moved to
+  match. Auto columns are unchanged. The board's grid now uses its real 8 px gap in the column formula.
+- Layout drag: a field or section now moves into the section or tab under the pointer while you drag (dnd-kit
+  multi-container), so where it shows on release is where it is saved. Empty space inside a section picks the
+  nearest field. Auto-scroll only starts in the outer 8 % of the board instead of 20 %, so a target near the bottom
+  no longer scrolls away.
+- Checked in Chrome with a temporary Playwright spec: 1, 2, 3, 4, 6 and auto on the board, Preview, Item Profile
+  form and Item Department modal; drags within a section, to another section, to another tab, sections across tabs
+  and tab order.
+
 ## Where we are
 
 Last updated 2026-11-30. Phases 0 to 29 are done, plus table column settings per user: account editing, user access (sessions, username and reset codes,
