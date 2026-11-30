@@ -26,5 +26,6 @@ export * from './partner-management/partner-management.ts';
 export * from './procurement/procurement.ts';
 export * from './sales/sales.ts';
 export * from './system/system.ts';
+export * from './table-settings/table-settings.ts';
 export * from './units-of-measure/units-of-measure.ts';
 export * from './user-management/user-management.ts';

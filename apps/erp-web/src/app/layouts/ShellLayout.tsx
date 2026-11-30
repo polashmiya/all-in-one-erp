@@ -11,6 +11,7 @@ import { CHANGE_PASSWORD_PATH, FORGOT_PASSWORD_PATH } from '@/common/constants/r
 import { footerMenu } from '@/common/navigation/footer-menu';
 import { useErpNavigation } from '@/common/navigation/useErpNavigation';
 import { endSession } from '@/common/services/api-client';
+import { TableSettingsProvider } from '@/common/services/TableSettingsProvider';
 import { selectCurrentUnit, useAuthStore } from '@/common/store/auth-store';
 
 export function ShellLayout() {
@@ -87,7 +88,9 @@ export function ShellLayout() {
       }
       onLogout={endSession}
     >
-      <Outlet />
+      <TableSettingsProvider>
+        <Outlet />
+      </TableSettingsProvider>
     </AppShell>
   );
 }

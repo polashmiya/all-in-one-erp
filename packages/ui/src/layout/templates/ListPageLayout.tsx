@@ -216,7 +216,7 @@ export function ListPageLayout<
       {body ? (
         body
       ) : showDrafts ? (
-        <DraftTable drafts={drafts} header={filterRow} />
+        <DraftTable drafts={drafts} header={filterRow} settingsKey={`${pathname}:${DRAFT_VIEW}`} />
       ) : (
         <DataTable<T>
           fill

@@ -148,6 +148,8 @@ public class ErpDbContext : DbContext
 
     public DbSet<Draft> Drafts => Set<Draft>();
 
+    public DbSet<UserTableSetting> UserTableSettings => Set<UserTableSetting>();
+
     public DbSet<PurchaseRequisition> PurchaseRequisitions => Set<PurchaseRequisition>();
 
     public DbSet<PurchaseRequisitionRow> PurchaseRequisitionRows => Set<PurchaseRequisitionRow>();

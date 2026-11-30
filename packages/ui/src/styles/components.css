@@ -1618,6 +1618,21 @@ html[data-content-width='boxed'] .erp-page {
   padding: var(--erp-space-md) var(--erp-space-lg);
 }
 
+.erp-table__resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: var(--erp-space-sm);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.erp-table__resizer:hover {
+  box-shadow: inset calc(-1 * var(--erp-space-xxs)) 0 var(--erp-primary);
+}
+
 .erp-table__lasthead,
 .erp-table__picker {
   display: inline-flex;
@@ -2491,8 +2506,34 @@ html[data-table-border='grid'] .erp-subtable th:not(:last-child) {
   overflow-y: auto;
 }
 
-.erp-colpicker__list .ant-checkbox-wrapper:hover {
+.erp-colpicker__row {
+  display: flex;
+  align-items: center;
+  border-radius: var(--erp-radius-sm);
+  background: var(--erp-surface);
+}
+
+.erp-colpicker__row:hover,
+.erp-colpicker__row.is-dragging {
   background: var(--erp-row-hover);
+}
+
+.erp-colpicker__row.is-dragging {
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--erp-card-shadow);
+}
+
+.erp-colpicker__handle {
+  display: inline-flex;
+  padding: var(--erp-space-xs);
+  color: var(--erp-text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.erp-colpicker__row .ant-checkbox-wrapper {
+  flex: 1;
 }
 
 .erp-colpicker__empty {

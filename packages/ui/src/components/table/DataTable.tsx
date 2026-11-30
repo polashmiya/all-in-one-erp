@@ -1,6 +1,6 @@
 import { Grid, Pagination, Select, Skeleton, Table, type TableProps } from 'antd';
 import type { ColumnType } from 'antd/es/table';
-import { useMemo, type Key, type ReactNode } from 'react';
+import { useState, type HTMLAttributes, type Key, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ListSort } from '../../hooks/useListState';
 import { formatNumber, pageRange } from '../../utils/format';
@@ -14,7 +14,8 @@ import {
   ROW_ACTION_PADDING,
   ROW_ACTION_SIZE,
 } from './constants';
-import { useTableSettings } from './table-settings';
+import { ResizableHeaderCell } from './ResizableHeaderCell';
+import { arrange, useTableSettings } from './table-settings';
 
 export interface DataTablePagination {
   page: number;
@@ -43,12 +44,15 @@ export interface DataTableProps<T> extends Omit<
   pagination?: DataTablePagination;
   empty?: DataTableEmpty;
   fill?: boolean;
-  settingsKey?: string;
+  settingsKey: string;
   defaultHidden?: string[];
 }
 
 const columnKey = <T,>(column: ColumnType<T>, index: number) =>
   String(column.key ?? column.dataIndex ?? index);
+
+const customizable = <T,>(column: ColumnType<T>) =>
+  !column.fixed && typeof column.title === 'string';
 
 export function DataTable<T extends object>({
   header,
@@ -60,7 +64,7 @@ export function DataTable<T extends object>({
   empty,
   fill = false,
   loading = false,
-  settingsKey = '',
+  settingsKey,
   defaultHidden,
   columns = [],
   locale,
@@ -68,34 +72,54 @@ export function DataTable<T extends object>({
 }: DataTableProps<T>) {
   const { t } = useTranslation();
   const screens = Grid.useBreakpoint();
-  const [{ hidden }, updateSettings] = useTableSettings(settingsKey, defaultHidden);
+  const { settings, customized, update, reset } = useTableSettings(settingsKey, defaultHidden);
+  const [resizing, setResizing] = useState<{ key: string; width: number }>();
   const selected = selection?.selectedKeys ?? [];
 
-  const hideable = (columns as ColumnType<T>[])
-    .map((c, i) => ({ key: columnKey(c, i), title: c.title, fixed: !!c.fixed }))
-    .filter((c) => !c.fixed && typeof c.title === 'string')
+  const arranged = arrange(
+    (columns as ColumnType<T>[]).map((c, i) => ({ ...c, key: columnKey(c, i) })),
+    customizable,
+    settings.order,
+  );
+  const hideable = arranged
+    .filter(customizable)
     .map((c) => ({ key: c.key, title: c.title as string }));
 
-  const visibleColumns = useMemo(
-    () =>
-      (columns as ColumnType<T>[])
-        .filter((c, i) => !hidden.includes(columnKey(c, i)))
-        .map((c, i) =>
-          c.sorter
-            ? {
-                ...c,
-                sortOrder:
-                  sort?.field === columnKey(c, i)
-                    ? sort.order === 'asc'
-                      ? ('ascend' as const)
-                      : ('descend' as const)
-                    : null,
-              }
-            : c,
-        )
-        .map((c) => (c.fixed && screens.md === false ? { ...c, fixed: undefined } : c)),
-    [columns, hidden, sort, screens.md],
-  );
+  const widths = resizing
+    ? { ...settings.widths, [resizing.key]: resizing.width }
+    : settings.widths;
+
+  const resizable = (c: ColumnType<T> & { key: string }): ColumnType<T> => ({
+    ...c,
+    width: widths[c.key] ?? c.width,
+    onHeaderCell: (column) =>
+      ({
+        ...c.onHeaderCell?.(column),
+        onResize: (width: number) => setResizing({ key: c.key, width }),
+        onResizeEnd: (width: number) => {
+          setResizing(undefined);
+          update({ widths: { ...settings.widths, [c.key]: width } });
+        },
+      }) as HTMLAttributes<HTMLElement>,
+  });
+
+  const visibleColumns = arranged
+    .filter((c) => !settings.hidden.includes(c.key))
+    .map((c) =>
+      c.sorter
+        ? {
+            ...c,
+            sortOrder:
+              sort?.field === c.key
+                ? sort.order === 'asc'
+                  ? ('ascend' as const)
+                  : ('descend' as const)
+                : null,
+          }
+        : c,
+    )
+    .map((c) => (customizable(c) ? resizable(c) : c))
+    .map((c) => (c.fixed && screens.md === false ? { ...c, fixed: undefined } : c));
 
   const onChange: TableProps<T>['onChange'] = (pag, filters, sorter, extra) => {
     if (extra.action === 'sort' && onSortChange) {
@@ -117,8 +141,10 @@ export function DataTable<T extends object>({
     <span className="erp-table__picker" onClick={(e) => e.stopPropagation()}>
       <ColumnPicker
         columns={hideable}
-        hidden={hidden}
-        onChange={(next) => updateSettings({ hidden: next })}
+        hidden={settings.hidden}
+        customized={customized}
+        onChange={update}
+        onReset={reset}
       />
     </span>
   );
@@ -216,6 +242,10 @@ export function DataTable<T extends object>({
             ),
           }}
           {...tableProps}
+          components={{
+            ...tableProps.components,
+            header: { ...tableProps.components?.header, cell: ResizableHeaderCell },
+          }}
           onChange={onChange}
         />
       </div>

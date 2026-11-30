@@ -61,7 +61,7 @@ In progress: user access and drafts (phases 10–16), see [user-access-plan.md](
   admin cannot. Business units, offices and warehouses are deactivated, not deleted (owner, 2026-11-12).
 - **The account theme is a starting point.** The ERP applies it at sign-in; each user can still change the look in
   the browser afterwards.
-- **Drag and drop uses dnd-kit** (`@dnd-kit/core`, `@dnd-kit/sortable`), in the Panel only (owner, 2026-11-12).
+- **Drag and drop uses dnd-kit** (`@dnd-kit/core`, `@dnd-kit/sortable`): the Panel layout builder (owner, 2026-11-12) and the shared table column picker in `@erp/ui` (2026-11-30).
 - **A layout save stores only what differs from the level below.** Dragging a field back to its default place removes
   that override again, so an untouched screen keeps no rows.
 - **Conditional rules** ("show X when Y") stay in code as `behaviors`; configuration can only narrow them.
@@ -662,9 +662,24 @@ Left open, ask the owner:
 
 Left open, ask the owner: a logo on prints (no logo is stored for an account), print of quotation, order and credit note.
 
+## Done: table column settings per user (2026-11-30)
+
+- Migration `UserTableSettings`: table `UserTableSettings` (account, business unit last saved from, user, table key,
+  hidden columns, column order, column widths as json, max 4000 characters each; unique on account + user + table
+  key). Settings follow the user to every business unit. The owner's BIGINT / `ActionById` / `Dte*` / `IsActive`
+  draft was mapped to this repo's conventions (Guid ids, `BaseEntity` audit columns); reset deletes the row.
+- API on `/api/erp/table-settings` (`TableSettingEndpoints.cs`): `GET` (all tables of the caller), `PUT` (save one
+  table; a width is 40 to 2000 px), `DELETE ?tableKey=` (back to the defaults). Tests in `TableSettingTests.cs`.
+- `DataTable` (`@erp/ui`) now needs a `settingsKey` (lists use the route path) and lets the user drag a column edge
+  to resize it and drag columns in the column picker to reorder them, next to show / hide. Fixed columns (selection,
+  actions) never move. Reset in the picker clears all three. The settings come from `TableSettingsContext`; the ERP
+  provides it from the API (`TableSettingsProvider` in the shell), the Panel keeps them in the browser.
+- Checked with API tests, a unit test for the column order and a Playwright run in Chrome (hide, move, resize, a new
+  sign-in gets the same table, reset).
+
 ## Where we are
 
-Last updated 2026-11-25. Phases 0 to 29 are done: account editing, user access (sessions, username and reset codes,
+Last updated 2026-11-30. Phases 0 to 29 are done, plus table column settings per user: account editing, user access (sessions, username and reset codes,
 Panel ERP users, ERP roles, users and employees), drafts on create forms, Partner Management (customer and
 supplier profiles), Procurement (Purchase Requisition, Purchase Order, Purchase Receive, Purchase Return, Purchase
 Payment, Purchase Report), Inventory, Accounting,
@@ -677,13 +692,13 @@ Migrations added after phase 5, all applied automatically by `pnpm dev:api`: `Cu
 `DistrictsThanasAndItemSupplier`, `PurchaseRequisition`, `PurchaseOrder`, `Approvals`, `PurchaseReceive`,
 `PurchaseReturn`, `PurchasePayment`, `InventoryAndAccounting`, `CancelBanksAndClosing`, `AccountGroupNames`,
 `SalesQuotation`, `SalesOrderAndDelivery`, `SalesReturnAndCollection`,
-`SalesReturnWithoutReference`.
+`SalesReturnWithoutReference`, `UserTableSettings`.
 
 ## Working on another machine
 
 After `git pull` on the other machine:
 
-1. `pnpm install` (new packages since phase 6: `@dnd-kit/*` in the Panel, `@playwright/test` at the root).
+1. `pnpm install` (new packages since phase 6: `@dnd-kit/*` in the Panel and `@erp/ui`, `@playwright/test` at the root).
 2. `dotnet tool restore` (only the first time).
 3. Stop any running API, then `pnpm dev:api`. It applies the new migrations to `myErp`, adds missing Panel menu items
    (Accounts, Screen configuration) and seeds the demo data. Then `pnpm dev`.

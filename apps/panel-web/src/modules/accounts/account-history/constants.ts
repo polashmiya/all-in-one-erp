@@ -43,3 +43,5 @@ export const PROPERTY_LABELS: Record<string, string> = {
   mode: 'theme.mode',
   compact: 'shell.compactMode',
 };
+
+export const CHANGES_TABLE_KEY = 'accounts.history.changes';

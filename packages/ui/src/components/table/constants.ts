@@ -8,3 +8,6 @@ export const SERIAL_COLUMN_KEY = 'sl';
 export const SERIAL_COLUMN_WIDTH = 56;
 
 export const PICKER_COLUMN_KEY = 'columns';
+
+export const COLUMN_MIN_WIDTH = 40;
+export const COLUMN_MAX_WIDTH = 2000;

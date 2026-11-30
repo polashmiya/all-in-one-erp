@@ -8,7 +8,15 @@ import { rowActionsWidth, type RowAction } from '../../components/table/row-acti
 import { formatDateTime } from '../../utils/format';
 import type { DraftItem, ListDrafts } from './drafts';
 
-export function DraftTable({ drafts, header }: { drafts: ListDrafts; header: ReactNode }) {
+export function DraftTable({
+  drafts,
+  header,
+  settingsKey,
+}: {
+  drafts: ListDrafts;
+  header: ReactNode;
+  settingsKey: string;
+}) {
   const { t } = useTranslation();
 
   const actions = (draft: DraftItem): RowAction[] => [
@@ -56,6 +64,7 @@ export function DraftTable({ drafts, header }: { drafts: ListDrafts; header: Rea
     <DataTable<DraftItem>
       fill
       header={header}
+      settingsKey={settingsKey}
       rowKey="id"
       columns={columns}
       dataSource={drafts.rows}

@@ -2,7 +2,7 @@ import type { ConfigurationChangeRow } from '@erp/api-client';
 import { AppDrawer, DataTable, formatDateTime } from '@erp/ui';
 import type { TableColumnsType } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { PROPERTY_LABELS } from '../constants';
+import { CHANGES_TABLE_KEY, PROPERTY_LABELS } from '../constants';
 import { changedValues, type ChangedValue } from '../history';
 
 export function ChangeDrawer({
@@ -51,6 +51,7 @@ export function ChangeDrawer({
     >
       {change && (
         <DataTable<ChangedValue>
+          settingsKey={CHANGES_TABLE_KEY}
           columns={columns}
           dataSource={changedValues(change.before, change.after)}
           rowKey={(row) => row.path.join('.')}
