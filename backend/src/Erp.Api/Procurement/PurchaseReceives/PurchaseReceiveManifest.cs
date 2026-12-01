@@ -1,3 +1,4 @@
+using Erp.Api.Documents;
 using Erp.Api.UserManagement.Employees;
 using Erp.Metadata;
 using Erp.Modules.Inventory.ItemManagement.Items;
@@ -18,6 +19,7 @@ public sealed class PurchaseReceiveManifest : IFeatureManifestProvider
             new("terms", new("Payment", "পরিশোধ"), 30, "general"),
             new("charges", new("Discount & charges", "ছাড় ও চার্জ"), 40, "general"),
             new("notes", new("Notes", "মন্তব্য"), 50, "general"),
+            LineFields.Section(90),
         ],
         [
             new("code", FieldTypes.Text, new("GRN no.", "জিআরএন নম্বর"), "basic", 10)
@@ -84,6 +86,10 @@ public sealed class PurchaseReceiveManifest : IFeatureManifestProvider
             new("otherCharge", FieldTypes.Money, new("Other charge", "অন্যান্য খরচ"), "charges", 40) { Min = 0 },
 
             new("remarks", FieldTypes.TextArea, new("Remarks", "মন্তব্য"), "notes", 10) { MaxLength = 1000 },
+
+            .. LineFields.ItemAndQuantity(),
+            .. LineFields.Priced(),
+            LineFields.Batch(70),
         ]),
     ];
 }

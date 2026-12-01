@@ -65,6 +65,8 @@ In progress: user access and drafts (phases 10–16), see [user-access-plan.md](
 - **A layout save stores only what differs from the level below.** Dragging a field back to its default place removes
   that override again, so an untouched screen keeps no rows.
 - **Conditional rules** ("show X when Y") stay in code as `behaviors`; configuration can only narrow them.
+- **Line fields live in the `lines` section** of the screen's manifest. A line key that clashes with a header key is
+  `line` + the property name (`lineRemarks` → `remarks`).
 - The `erp-feature` skill covers screens only. The configuration phases also change the backend, so they include
   backend work, tests and `pnpm gen:api`.
 
@@ -742,6 +744,166 @@ Ask the owner before building:
 - A barcode scan bar for the stock screens (option E) later, adding to the same line when scanned again?
 - Should the view page and the prints follow the same grid columns, or keep their own fixed layout?
 
+Progress (2026-12-01):
+
+- Done: line fields in every item screen's manifest (sales quotation, order, delivery, return; purchase requisition,
+  order, receive, return; stock transfer, adjustment). The line section is the fixed key `lines`
+  (`LineSection.Key`) instead of a `SectionDef.Lines` flag; `LineFields` (API) holds the shared section, Item, Qty,
+  price, discount, VAT, rate, batch and remarks fields.
+- Done: a line field whose key clashes with a header field is named `line` + the property (`lineRemarks` checks the
+  line's `remarks`, `LineSection.Property`). Sales return's line remarks are now checked by the server too.
+- Done: Panel Screen settings call the list toggle "Grid column by default" for line fields; the layout preview shows
+  the add form and an empty grid with the default grid columns.
+- Done: `LineEditor` (`common/documents`, not `@erp/ui`, because it needs the item picker and the API types) replaces
+  `LineGrid` on all ten screens; `LineGrid` is removed. New documents start with no lines. Computed columns (stock,
+  left to receive, amount) are shown by default; only config fields follow the Panel's grid columns. The add form has
+  its own id prefix (`lineEntry_`), so a line field never shares an input id with a header field of the same name.
+- Done: `LineFieldTests` (every screen's line fields, a purchase order line follows its settings),
+  `FieldRulesTests`, and the E2E `document-lines.spec.ts` (Panel hides a field and renames one; add, edit and remove a
+  line; a hidden grid column stays hidden after reload).
+- Left: a Duplicate row action (it conflicts with the "same item twice" error, which blocks instead of warning as
+  planned: owner to decide); moving and resizing columns in the E2E; payment, collection, journal and VDS/TDS
+  deposit lines (they are bill or account lines, not items, so they keep their own grids for now).
+
+## Plan: phases 31 and 32 — prices, discounts and offers
+
+Today a sales line takes `Item.SalesPrice` and the user types any discount. Phase 31 gives each customer the right price,
+phase 32 adds automatic discounts and free items. Both need the line component of phase 30. The design below is meant
+to grow: a new kind of offer adds a constant, a row or a step, and never changes what is already there.
+
+### Design to keep (both phases)
+
+- **One engine, not one per document.** `Erp.Api/Pricing/PricingEngine` takes a `PricingContext` (business unit, date,
+  document kind, customer facts: id, group, price type, territory; payment type; lines with item facts: id, minor, sub
+  and category, department, supplier, UOM, quantity, typed price and discount) and returns a `PricingResult` (price and
+  its source per line, discounts, free lines, order discount). Documents only build the context and copy the result;
+  the engine never reads a document table. POS, purchase or a web shop later build the same context.
+- **Steps in a fixed order**, each a plain method: 1 price (phase 31), 2 line rules, 3 order rules (phase 32), 4 manual
+  special discount (as today), 5 taxes (`SalesPricing`, as today). A later feature adds its own step (a coupon after
+  the order rules, loyalty points after the coupon) and leaves the others alone.
+- **Targets are rows, not columns.** `PricingRuleTarget` (rule, kind, value id). Kind keys are constants: `customer`,
+  `customer-group`, `price-type`, `territory`, `payment-type`, `item`, `minor-category`, `sub-category`, `category`,
+  `department`, `supplier`. A rule matches when, for every kind it has rows for, one of the values matches (OR inside
+  a kind, AND across kinds); no rows of a kind means all. A new kind (brand, sales force, warehouse, office, channel)
+  is one constant, one fact in the context and its rank: no migration, and the form picker comes from
+  `/api/erp/pricing/target-kinds` (key, label EN/বাংলা, options endpoint), so the form does not change either.
+- **Rewards are a type key plus plain slab columns** (value, item, quantity, "for every"). A new reward (charge waiver,
+  cheapest item free, bundle price, points) is a key, one case in the reward switch and a field behavior on the form.
+- **Every price change is recorded as a row.** `PricingAdjustment` (document kind, document id, line sequence or empty
+  for the order, source kind `price-list` / `rule` / `manual`, source id, slab id, amount, free quantity). The line
+  columns keep the totals as today, so posting, prints and reports stay the same. The rows give the offer report,
+  the share to give back on a return and, later, more than one rule on a line, without changing the line tables.
+- **Used setup is frozen.** A price list or rule that a saved document used cannot change its targets, slabs or prices;
+  it can be ended, deactivated or copied to a new one. Saved documents keep their numbers (an order delivery keeps the
+  order's, a return keeps the delivery's).
+- **Plain code:** constants and `switch`, no plugin interfaces or registries. Table names have no `Sales` prefix so a
+  purchase side can use them later.
+
+### Phase 31 — Price List
+
+Menu: Sales › Setup › Price List (`sales.price-list`), a configurable screen like the other documents.
+
+Tables (migration `PriceList`):
+
+- `PriceList`: code (`PL-00001`), name, price type (lookup `price-type`), customer (optional), valid from, valid to
+  (optional), prices include VAT, remarks, active, business unit, `CustomData`, audit columns.
+- `PriceListLine`: item, UOM, from quantity (default 1), price.
+- A list is for one price type, or for one customer when the customer is set. Two active lists for the same price type
+  (or the same customer) cannot have overlapping dates, so there is never a tie.
+
+Which price a line gets (first match wins, on the document date):
+
+1. The price list of the customer.
+2. The price list of the document's price type (it comes from the customer and can be changed on the document).
+3. `Item.SalesPrice`.
+
+Inside a list, the line with the same item and UOM and the highest "from quantity" that is not more than the line
+quantity wins (slab price). No line for that UOM means the next level. A price the user typed is kept.
+
+Steps:
+
+1. Backend: tables, manifest, CRUD, list filters (price type, customer, active, date); `PricingEngine` with the price
+   step and `PricingAdjustment`; `POST /api/erp/pricing/apply`; saving a quotation, order or direct delivery runs the
+   engine. Unit tests for the engine, API tests, `pnpm gen:api`.
+2. ERP: list, form (header + lines) and view pages. The sales forms call apply when an item, quantity, customer, price
+   type or date changes and show where the price came from.
+3. E2E: a customer price beats a price type price, a slab changes with the quantity, an expired list is not used.
+
+Ask the owner before building:
+
+- Should a price list need approval before it is used?
+- Bulk setup: add all items of a category, copy a list with +/- %, Excel import?
+- Is `Item.IsMultipleSalesPrice` needed (only such items in price lists), or can it go?
+- Can every user change the price on a document, or only with a permission?
+
+### Phase 32 — Pricing Rule (discounts and offers)
+
+Menu: Sales › Setup › Pricing Rule (`sales.pricing-rule`).
+
+Tables (migration `PricingRule`):
+
+- `PricingRule`: code (`PR-00001`), name, valid from, valid to (optional), priority (lower runs first), exclusive (no
+  other rule on the same document), applies on (line or order total), documents (quotation, order, direct delivery),
+  slab on (quantity or amount), counted on (each line, or all matching lines together), active, business unit,
+  `CustomData`, audit columns.
+- `PricingRuleTarget` and `PricingRuleSlab` as in the design above. Slab reward types now: percent, amount, amount per
+  unit, fixed rate, free item.
+- Free items are their own line: price 0, `IsOfferItem`, `OfferItemId`, `ParentRowId` = the paid line. Stock goes out
+  and the cost goes to cost of goods sold, as free lines do now. Rule discounts post like line discounts (net sales),
+  so there is no new posting key.
+
+Which rule wins on a line (one line rule per line for now):
+
+1. Lower priority number.
+2. Same priority: the higher item rank, then the higher customer rank (the most specific kind the rule has).
+3. Still a tie: the bigger discount for the customer.
+
+| Rank | Customer side                         | Item side            |
+| ---- | ------------------------------------- | -------------------- |
+| 5    |                                       | Item                 |
+| 4    |                                       | Minor category       |
+| 3    | Customer                              | Sub category         |
+| 2    | Customer group, price type, territory | Category             |
+| 1    |                                       | Department, supplier |
+| 0    | No customer rows (all)                | No item rows (all)   |
+
+An exclusive winner stops every other rule on the document. Otherwise one order rule runs on the total after line
+discounts and is shared over the lines like "Discount on total" (`SalesPricing.Shares`). Payment type is a target
+kind, so "cash only" needs no extra column.
+
+Steps:
+
+1. Backend: tables, manifest, CRUD, target kinds endpoint, the line and order rule steps with unit tests for every
+   kind, rank, slab, tie and the exclusive flag. API tests, `pnpm gen:api`.
+2. ERP: list, form (header, targets by kind, slabs) and view pages; the sales forms show the rule name on the line and
+   the free lines under their paid line.
+3. E2E: a category slab discount, a customer rule beats a group rule, buy 10 get 1 free, an order total rule, an
+   expired rule is not used.
+
+Ask the owner before building:
+
+- Should a rule need approval before it is used?
+- Can a user change or remove an automatic discount? A maximum manual discount per role?
+- More than one line rule on a line (compound), or always one?
+- Supplier contribution to a discount (`SupplierDiscountContribution*` columns)?
+- A separate "Sales discount" account for rule discounts instead of net sales?
+- An offer report (sales, discount and free items by rule)?
+
+### How later offers plug in
+
+| Later                       | What is added                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| New target (brand, office…) | A kind constant, a fact in the context, its rank                                |
+| Excluded items or customers | An exclude flag on `PricingRuleTarget`                                          |
+| Days of the week, hours     | Columns on `PricingRule`, one check in the match                                |
+| Usage limit or budget       | A limit column on `PricingRule`, counted from `PricingAdjustment`               |
+| More rules on one line      | The winner step returns several; adjustment rows already hold them              |
+| Coupon code                 | `PricingRuleCode` table, the code in the context, a coupon step                 |
+| Loyalty points              | Own tables, a redemption step, adjustment rows with source `loyalty`            |
+| Rebate, target incentive    | Runs after the period on posted sales, outside the engine, with a credit note   |
+| POS, web shop               | Build the same context                                                          |
+| Purchase prices and offers  | Supplier facts in the context, a usage column (sales / purchase) on both tables |
+
 ## Where we are
 
 Last updated 2026-11-30. Phases 0 to 29 are done, plus table column settings per user: account editing, user access (sessions, username and reset codes,
@@ -749,7 +911,8 @@ Panel ERP users, ERP roles, users and employees), drafts on create forms, Partne
 supplier profiles), Procurement (Purchase Requisition, Purchase Order, Purchase Receive, Purchase Return, Purchase
 Payment, Purchase Report), Inventory, Accounting,
 multi-level approval and Sales (Quotation, Order, Delivery, Return, Collection, reports).
-Next: phase 30, line items (plan above), then "Still open for later".
+Next: phase 30, line items (plan above), then phases 31 and 32, prices, discounts and offers (plan above),
+then "Still open for later".
 
 Migrations added after phase 5, all applied automatically by `pnpm dev:api`: `CustomFields`,
 `MasterDataCustomFields`, `ConfigurationHistory`, `AccountTheme`, `UserSessions`, `UsernameAndResetCodes`,

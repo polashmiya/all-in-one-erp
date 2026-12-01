@@ -1,3 +1,4 @@
+using Erp.Api.Documents;
 using Erp.Api.UserManagement.Employees;
 using Erp.Metadata;
 
@@ -17,7 +18,7 @@ public sealed class SalesDeliveryManifest : IFeatureManifestProvider
             new("charges", new("Discount & charges", "ছাড় ও চার্জ"), 50, "general"),
             new("export", new("Commission & currency", "কমিশন ও মুদ্রা"), 60, "general"),
             new("notes", new("Notes", "মন্তব্য"), 70, "general"),
-            SalesFields.ItemsSection(80),
+            LineFields.Section(80),
         ],
         [
             new("type", FieldTypes.Lookup, new("Delivery type", "ডেলিভারির ধরন"), "basic", 10)

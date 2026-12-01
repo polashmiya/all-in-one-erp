@@ -24,6 +24,24 @@ public sealed class FieldRulesTests
     private static Dictionary<string, JsonElement> Data(string json) =>
         JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;
 
+    private sealed record LineSample(string? Remarks);
+
+    private sealed record WithLines(string? Remarks, IReadOnlyList<LineSample> Lines);
+
+    [Fact]
+    public void A_line_key_with_the_line_prefix_checks_the_line_property()
+    {
+        var line = Rule("lineRemarks", FieldTypes.Text, required: true) with { Line = true };
+        var input = new WithLines("header", [new("ok"), new(null)]);
+
+        var (request, errors) = FieldRules.Apply(input, [Rule("remarks", FieldTypes.Text), line], null);
+
+        Assert.Equal(["lines[1].remarks"], errors.Keys);
+        Assert.Equal("header", request.Remarks);
+        Assert.Equal("remarks", LineSection.Property("remarks"));
+        Assert.Equal("lines", LineSection.Property("lines"));
+    }
+
     [Fact]
     public void Custom_values_are_checked_by_type_and_unknown_keys_are_dropped()
     {

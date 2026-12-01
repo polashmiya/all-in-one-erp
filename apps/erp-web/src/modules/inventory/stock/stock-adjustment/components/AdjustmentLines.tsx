@@ -1,8 +1,9 @@
 import { formatMoney, formatNumber, MoneyInput, usePlaceholder } from '@erp/ui';
 import { Form } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { QUANTITY_DECIMALS_SHOWN } from '@/common/documents/documents';
-import { LineGrid, type LineColumn } from '@/common/documents/LineGrid';
+import { LINE_AMOUNT, QUANTITY_DECIMALS_SHOWN } from '@/common/documents/documents';
+import { LineEditor } from '@/common/documents/LineEditor';
+import { remarksLine, type LineField } from '@/common/documents/line-fields';
 import { useOnHand } from '@/common/documents/useOnHand';
 import { emptyLine, lineAmount, type AdjustmentLine } from '../adjustment-form';
 import { LINE_REMARKS_MAX, STOCK_OUT } from '../constants';
@@ -18,55 +19,55 @@ export function AdjustmentLines() {
     warehouseId,
     lines.flatMap((line) => line?.itemId ?? []),
   );
-  const costOf = (line?: AdjustmentLine) => (out ? (onHand(line?.itemId)?.cost ?? 0) : undefined);
+  const costOf = (line?: Partial<AdjustmentLine>) =>
+    out ? (onHand(line?.itemId)?.cost ?? 0) : undefined;
 
-  const rate: LineColumn<AdjustmentLine> = {
+  const rate: LineField<AdjustmentLine> = {
     key: 'rate',
-    title: t('adjustment.lines.rate'),
-    className: 'erp-lines__money',
+    label: t('adjustment.lines.rate'),
     align: 'end',
-    render: (field, line) =>
+    inline: !out,
+    own: out,
+    className: 'erp-lines__money',
+    input: (_path, line) =>
       out ? (
         formatMoney(costOf(line))
       ) : (
-        <Form.Item name={[field.name, 'rate']}>
-          <MoneyInput
-            compact
-            className="erp-w-full"
-            placeholder={placeholder('enter', t('adjustment.lines.rate'))}
-          />
-        </Form.Item>
+        <MoneyInput
+          compact
+          className="erp-w-full"
+          placeholder={placeholder('enter', t('adjustment.lines.rate'))}
+        />
       ),
+    view: (line) => formatMoney(out ? costOf(line) : line.rate),
   };
 
   return (
-    <LineGrid<AdjustmentLine>
+    <LineEditor<AdjustmentLine>
       description={t(out ? 'adjustment.lines.outDescription' : 'adjustment.lines.inDescription')}
       newLine={emptyLine}
       onPick={(option) => ({ rate: option.rate })}
-      note={{
-        name: 'remarks',
-        placeholder: t('adjustment.lines.remarksPlaceholder'),
-        maxLength: LINE_REMARKS_MAX,
-      }}
-      columns={[
+      fields={[
+        rate,
+        remarksLine<AdjustmentLine>(
+          t('adjustment.lines.remarks'),
+          t('adjustment.lines.remarksPlaceholder'),
+          LINE_REMARKS_MAX,
+        ),
+      ]}
+      info={[
         {
           key: 'onHand',
           title: t('adjustment.lines.onHand'),
-          className: 'erp-lines__amount',
-          align: 'end',
-          render: (_, line) => {
-            const stock = onHand(line?.itemId);
+          view: (line) => {
+            const stock = onHand(line.itemId);
             return stock ? formatNumber(stock.quantity, QUANTITY_DECIMALS_SHOWN) : '—';
           },
         },
-        rate,
         {
-          key: 'amount',
+          key: LINE_AMOUNT,
           title: t('adjustment.lines.amount'),
-          className: 'erp-lines__amount',
-          align: 'end',
-          render: (_, line) => formatMoney(lineAmount(line, costOf(line))),
+          view: (line) => formatMoney(lineAmount(line, costOf(line))),
         },
       ]}
       totals={(all) => [

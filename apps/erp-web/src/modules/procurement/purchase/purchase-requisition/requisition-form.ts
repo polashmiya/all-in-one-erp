@@ -47,7 +47,7 @@ export function useRequisitionLookups(enabled = true): LookupSources {
 export const emptyLine = (): Partial<RequisitionLineValue> => ({ quantity: 1, rate: null });
 
 export function newRequisition(): Partial<RequisitionValues> {
-  return { requestDate: formatDate(new Date(), API_DATE_FORMAT), lines: [emptyLine()] };
+  return { requestDate: formatDate(new Date(), API_DATE_FORMAT), lines: [] };
 }
 
 export function fromDetail(detail: RequisitionDetail): RequisitionValues {

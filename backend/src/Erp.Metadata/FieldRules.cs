@@ -48,11 +48,12 @@ public static class FieldRules
             var before = saved is not null && i < saved.Count ? saved[i] as JsonObject : null;
             foreach (var (field, visible, _) in rules)
             {
-                if (!line.ContainsKey(field.Key)) continue;
+                var name = LineSection.Property(field.Key);
+                if (!line.ContainsKey(name)) continue;
                 if (!visible || field.ReadOnly)
-                    line[field.Key] = before is null ? DefaultOf(field) : before[field.Key]?.DeepClone();
-                else if (Problem(field, line[field.Key]) is { } problem)
-                    errors[$"{LineSection.Key}[{i}].{field.Key}"] = [problem];
+                    line[name] = before is null ? DefaultOf(field) : before[name]?.DeepClone();
+                else if (Problem(field, line[name]) is { } problem)
+                    errors[$"{LineSection.Key}[{i}].{name}"] = [problem];
             }
         }
     }

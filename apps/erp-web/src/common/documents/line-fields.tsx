@@ -7,6 +7,15 @@ export const LineConfig = createContext<FeatureConfig | undefined>(undefined);
 
 export type LinePath = (key: string) => NamePath;
 
+export interface BaseLine {
+  itemId?: number | null;
+  itemCode?: string;
+  itemName?: string;
+  uomName?: string;
+  quantity?: number | null;
+  isOfferItem?: boolean;
+}
+
 export interface LineField<L> {
   key: string;
   name?: string;
@@ -41,5 +50,19 @@ export function textLine<L>(
     span,
     input: () => <Input maxLength={maxLength} placeholder={placeholder} />,
     view: (line) => (line[key] as ReactNode) || '—',
+  };
+}
+
+export const LINE_REMARKS = 'lineRemarks';
+
+export function remarksLine<L>(
+  label: string,
+  placeholder: string,
+  maxLength: number,
+): LineField<L> {
+  return {
+    ...textLine<L>('remarks' as Extract<keyof L, string>, label, placeholder, maxLength, 2),
+    key: LINE_REMARKS,
+    name: 'remarks',
   };
 }

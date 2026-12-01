@@ -1,3 +1,4 @@
+using Erp.Api.Documents;
 using Erp.Api.UserManagement.Employees;
 using Erp.Metadata;
 using Erp.Modules.Inventory.ItemManagement.Items;
@@ -14,6 +15,7 @@ public sealed class PurchaseRequisitionManifest : IFeatureManifestProvider
             new("basic", new("Requisition", "চাহিদাপত্র"), 10, "general"),
             new("requester", new("Requested by", "চাহিদাকারী"), 20, "general"),
             new("notes", new("Notes", "মন্তব্য"), 30, "general"),
+            LineFields.Section(90),
         ],
         [
             new("code", FieldTypes.Text, new("Requisition no.", "চাহিদাপত্র নম্বর"), "basic", 10)
@@ -88,6 +90,10 @@ public sealed class PurchaseRequisitionManifest : IFeatureManifestProvider
             },
 
             new("remarks", FieldTypes.TextArea, new("Remarks", "মন্তব্য"), "notes", 10) { MaxLength = 300 },
+
+            .. LineFields.ItemAndQuantity(),
+            LineFields.Rate(40),
+            LineFields.Remarks(100),
         ]),
     ];
 }

@@ -32,6 +32,13 @@ public static class LayoutLimits
 public static class LineSection
 {
     public const string Key = "lines";
+
+    private const string Prefix = "line";
+
+    public static string Property(string fieldKey) =>
+        fieldKey.Length > Prefix.Length && fieldKey.StartsWith(Prefix, StringComparison.Ordinal) && char.IsUpper(fieldKey[Prefix.Length])
+            ? char.ToLowerInvariant(fieldKey[Prefix.Length]) + fieldKey[(Prefix.Length + 1)..]
+            : fieldKey;
 }
 
 public sealed record SectionDef(

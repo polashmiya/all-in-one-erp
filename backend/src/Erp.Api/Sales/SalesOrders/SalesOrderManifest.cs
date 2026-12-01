@@ -1,3 +1,4 @@
+using Erp.Api.Documents;
 using Erp.Metadata;
 
 namespace Erp.Api.Sales.SalesOrders;
@@ -16,7 +17,7 @@ public sealed class SalesOrderManifest : IFeatureManifestProvider
             new("charges", new("Discount & charges", "ছাড় ও চার্জ"), 50, "general"),
             new("export", new("Export & LC", "রপ্তানি ও এলসি"), 60, "general"),
             new("notes", new("Notes", "মন্তব্য"), 70, "general"),
-            SalesFields.ItemsSection(80),
+            LineFields.Section(80),
         ],
         [
             SalesFields.Code(10, new("Order no.", "আদেশ নম্বর")),

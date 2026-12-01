@@ -1,8 +1,8 @@
 import { formatMoney, formatNumber, MoneyInput, usePlaceholder } from '@erp/ui';
-import { Form } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { LineGrid } from '@/common/documents/LineGrid';
 import { QUANTITY_DECIMALS_SHOWN } from '@/common/documents/documents';
+import { LineEditor } from '@/common/documents/LineEditor';
+import { remarksLine } from '@/common/documents/line-fields';
 import { LINE_REMARKS_MAX } from '../constants';
 import { emptyLine, lineAmount, type RequisitionLineValue } from '../requisition-form';
 
@@ -13,37 +13,37 @@ export function RequisitionLines() {
   const placeholder = usePlaceholder();
 
   return (
-    <LineGrid<Line>
+    <LineEditor<Line>
       description={t('requisition.lines.description')}
       newLine={emptyLine}
       onPick={(option) => ({ rate: option.rate })}
-      note={{
-        name: 'remarks',
-        placeholder: t('requisition.lines.remarksPlaceholder'),
-        maxLength: LINE_REMARKS_MAX,
-      }}
-      columns={[
+      fields={[
         {
           key: 'rate',
-          title: t('requisition.lines.rate'),
-          className: 'erp-lines__money',
+          label: t('requisition.lines.rate'),
           align: 'end',
-          render: (field) => (
-            <Form.Item name={[field.name, 'rate']}>
-              <MoneyInput
-                compact
-                className="erp-w-full"
-                placeholder={placeholder('enter', t('requisition.lines.rate'))}
-              />
-            </Form.Item>
+          inline: true,
+          className: 'erp-lines__money',
+          input: () => (
+            <MoneyInput
+              compact
+              className="erp-w-full"
+              placeholder={placeholder('enter', t('requisition.lines.rate'))}
+            />
           ),
+          view: (line) => formatMoney(line.rate),
         },
+        remarksLine<Line>(
+          t('requisition.lines.remarks'),
+          t('requisition.lines.remarksPlaceholder'),
+          LINE_REMARKS_MAX,
+        ),
+      ]}
+      info={[
         {
           key: 'amount',
           title: t('requisition.lines.amount'),
-          className: 'erp-lines__amount',
-          align: 'end',
-          render: (_, line) => formatMoney(lineAmount(line)),
+          view: (line) => formatMoney(lineAmount(line)),
         },
       ]}
       totals={(lines) => [

@@ -53,7 +53,7 @@ export const lineAmount = (line?: AdjustmentLine, cost?: number) =>
   (line?.quantity ?? 0) * (cost ?? line?.rate ?? 0);
 
 export function newAdjustment(): Partial<AdjustmentValues> {
-  return { adjustmentDate: formatDate(new Date(), API_DATE_FORMAT), lines: [emptyLine()] };
+  return { adjustmentDate: formatDate(new Date(), API_DATE_FORMAT), lines: [] };
 }
 
 export function fromDetail(detail: StockAdjustmentDetail): AdjustmentValues {

@@ -57,7 +57,7 @@ export function newOrder(): Partial<OrderValues> {
   return {
     orderDate: formatDate(new Date(), API_DATE_FORMAT),
     isVatInclusive: false,
-    lines: [emptyLine()],
+    lines: [],
   };
 }
 

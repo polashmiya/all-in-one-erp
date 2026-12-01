@@ -35,7 +35,7 @@ export function useTransferLookups(enabled = true): LookupSources {
 export const emptyLine = (): TransferLine => ({ quantity: 1 });
 
 export function newTransfer(): Partial<TransferValues> {
-  return { transferDate: formatDate(new Date(), API_DATE_FORMAT), lines: [emptyLine()] };
+  return { transferDate: formatDate(new Date(), API_DATE_FORMAT), lines: [] };
 }
 
 export function fromDetail(detail: StockTransferDetail): TransferValues {

@@ -6,6 +6,8 @@ export const LABEL_MAX = 100;
 
 export const LOOKUP_TYPE = 'lookup';
 
+export const LINE_SECTION = 'lines';
+
 export const TEXT_TYPES = ['text', 'textarea'];
 
 export const NUMBER_TYPES = ['number', 'decimal', 'money', 'percent'];

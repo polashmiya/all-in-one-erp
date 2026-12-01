@@ -1,3 +1,4 @@
+using Erp.Api.Documents;
 using Erp.Api.UserManagement.Employees;
 using Erp.Metadata;
 using Erp.Modules.Inventory.ItemManagement.Items;
@@ -15,6 +16,7 @@ public sealed class PurchaseReturnManifest : IFeatureManifestProvider
             new("general", new("General", "সাধারণ"), 10),
             new("basic", new("Return", "ফেরত"), 10, "general"),
             new("notes", new("Notes", "মন্তব্য"), 20, "general"),
+            LineFields.Section(90),
         ],
         [
             new("code", FieldTypes.Text, new("Return no.", "ফেরত নম্বর"), "basic", 10)
@@ -65,6 +67,10 @@ public sealed class PurchaseReturnManifest : IFeatureManifestProvider
             },
 
             new("remarks", FieldTypes.TextArea, new("Remarks", "মন্তব্য"), "notes", 10) { MaxLength = 1000 },
+
+            .. LineFields.ItemAndQuantity(),
+            .. LineFields.Priced(),
+            LineFields.Batch(70),
         ]),
     ];
 }

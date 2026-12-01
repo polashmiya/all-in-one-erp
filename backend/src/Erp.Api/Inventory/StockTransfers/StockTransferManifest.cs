@@ -1,3 +1,4 @@
+using Erp.Api.Documents;
 using Erp.Api.UserManagement.Employees;
 using Erp.Metadata;
 
@@ -12,6 +13,7 @@ public sealed class StockTransferManifest : IFeatureManifestProvider
             new("general", new("General", "সাধারণ"), 10),
             new("basic", new("Transfer", "স্থানান্তর"), 10, "general"),
             new("notes", new("Notes", "মন্তব্য"), 20, "general"),
+            LineFields.Section(90),
         ],
         [
             new("code", FieldTypes.Text, new("Transfer no.", "স্থানান্তর নম্বর"), "basic", 10)
@@ -46,6 +48,9 @@ public sealed class StockTransferManifest : IFeatureManifestProvider
             },
 
             new("remarks", FieldTypes.TextArea, new("Remarks", "মন্তব্য"), "notes", 10) { MaxLength = 1000 },
+
+            .. LineFields.ItemAndQuantity(),
+            LineFields.Remarks(100),
         ]),
     ];
 }

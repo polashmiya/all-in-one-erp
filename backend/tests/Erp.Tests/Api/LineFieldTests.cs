@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using Erp.Api.Inventory;
 using Erp.Api.Panel.Configuration;
+using Erp.Api.Procurement;
+using Erp.Api.Procurement.PurchaseOrders;
 using Erp.Api.Sales;
 using Erp.Api.Sales.SalesOrders;
 using Erp.Infrastructure.Persistence;
@@ -77,6 +80,48 @@ public sealed class LineFieldTests(ApiFactory factory)
         Assert.Contains("lines[0].shelfLife", missing);
         Assert.Contains("lines[1].shelfLife", missing);
         Assert.Equal(("6 months", 0), (saved.Lines[0].ShelfLife, saved.Lines[0].WarrantyInMonth));
+    }
+
+    [Theory]
+    [InlineData(ProcurementMenu.PurchaseRequisition, new[] { "itemId", "quantity", "rate", "lineRemarks" })]
+    [InlineData(ProcurementMenu.PurchaseOrder, new[] { "itemId", "quantity", "price", "discount", "vatPercentage", "specification" })]
+    [InlineData(ProcurementMenu.PurchaseReceive, new[] { "itemId", "quantity", "price", "discount", "vatPercentage", "batch" })]
+    [InlineData(ProcurementMenu.PurchaseReturn, new[] { "itemId", "quantity", "price", "discount", "vatPercentage", "batch" })]
+    [InlineData(InventoryMenu.StockAdjustment, new[] { "itemId", "quantity", "rate", "lineRemarks" })]
+    [InlineData(InventoryMenu.StockTransfer, new[] { "itemId", "quantity", "lineRemarks" })]
+    public async Task Procurement_and_stock_screens_have_their_line_fields(string feature, string[] columns)
+    {
+        var login = await factory.ErpAdminLoginAsync();
+        var admin = factory.CreateClient(login.AccessToken, factory.DhakaId);
+
+        var config = (await admin.GetFromJsonAsync<FeatureConfig>($"/api/erp/features/{feature}/config"))!;
+
+        var lines = Assert.Single(config.Tabs.SelectMany(t => t.Sections), s => s.Lines);
+        Assert.Equal(columns, lines.Fields.Select(f => f.Key));
+        Assert.Equal(columns, config.LineColumns);
+    }
+
+    [Fact]
+    public async Task A_purchase_order_line_follows_its_field_settings()
+    {
+        var login = await factory.ErpAdminLoginAsync();
+        var admin = factory.CreateClient(login.AccessToken, factory.DhakaId);
+        var item = await ItemAsync(factory.DhakaId, 100m);
+        await using var cleanup = await FieldSettingsScope.ApplyAsync(
+            factory.DhakaId,
+            ProcurementMenu.PurchaseOrder,
+            ("specification", s => s.IsRequired = true),
+            ("price", s => s.IsVisible = false));
+        var line = PurchaseOrderTests.Line(item, 2) with { Price = 50m };
+
+        var missing = await ErrorKeysAsync(await admin.PostAsJsonAsync(
+            ProcurementOrdersUrl, await PurchaseOrderTests.OrderAsync(factory.DhakaId) with { Lines = [line] }));
+        var saved = await ReadAsync<PurchaseOrderDetail>(await admin.PostAsJsonAsync(
+            ProcurementOrdersUrl,
+            await PurchaseOrderTests.OrderAsync(factory.DhakaId) with { Lines = [line with { Specification = "Grade A" }] }));
+
+        Assert.Contains("lines[0].specification", missing);
+        Assert.Equal((200m, "Grade A"), (saved.Lines[0].TotalAmount, saved.Lines[0].Specification));
     }
 
     [Fact]

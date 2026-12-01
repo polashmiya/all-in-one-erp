@@ -154,7 +154,7 @@ public sealed class PurchaseOrderTests(ApiFactory factory)
         Lines = [new SaveRequisitionLine { ItemId = itemId, Quantity = 4, Rate = null, Remarks = null }],
     };
 
-    private static async Task<SavePurchaseOrderRequest> OrderAsync(Guid unitId) => new()
+    internal static async Task<SavePurchaseOrderRequest> OrderAsync(Guid unitId) => new()
     {
         Code = null,
         OrderDate = Today,
@@ -176,7 +176,7 @@ public sealed class PurchaseOrderTests(ApiFactory factory)
         Lines = [],
     };
 
-    private static SavePurchaseOrderLine Line(int itemId, decimal quantity) => new()
+    internal static SavePurchaseOrderLine Line(int itemId, decimal quantity) => new()
     {
         ItemId = itemId,
         Quantity = quantity,

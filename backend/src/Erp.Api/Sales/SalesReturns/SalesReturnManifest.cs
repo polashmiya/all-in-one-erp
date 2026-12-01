@@ -1,3 +1,4 @@
+using Erp.Api.Documents;
 using Erp.Api.UserManagement.Employees;
 using Erp.Metadata;
 
@@ -14,7 +15,7 @@ public sealed class SalesReturnManifest : IFeatureManifestProvider
             new("reference", new("Reference & credit note", "রেফারেন্স ও ক্রেডিট নোট"), 20, "general"),
             new("settlement", new("Deduction & refund", "কর্তন ও টাকা ফেরত"), 30, "general"),
             new("notes", new("Notes", "মন্তব্য"), 40, "general"),
-            SalesFields.ItemsSection(50),
+            LineFields.Section(50),
         ],
         [
             new("source", FieldTypes.Lookup, new("Return from", "যেখান থেকে ফেরত"), "basic", 10)

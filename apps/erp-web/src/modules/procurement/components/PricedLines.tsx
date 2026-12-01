@@ -1,27 +1,35 @@
 import type { DocumentItemOption } from '@erp/api-client';
-import { formatMoney, formatNumber, MoneyInput, PercentInput, usePlaceholder } from '@erp/ui';
+import {
+  formatMoney,
+  formatNumber,
+  formatPercent,
+  MoneyInput,
+  PercentInput,
+  usePlaceholder,
+} from '@erp/ui';
 import { Form } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { pricedTotals, priced, type PricedLine } from '../pricing';
-import { QUANTITY_DECIMALS_SHOWN, VAT_MAX } from '@/common/documents/documents';
-import { LineGrid, type BaseLine, type LineColumn } from '@/common/documents/LineGrid';
+import { LINE_AMOUNT, QUANTITY_DECIMALS_SHOWN, VAT_MAX } from '@/common/documents/documents';
+import { LineEditor } from '@/common/documents/LineEditor';
+import type { BaseLine, LineField, LineInfo } from '@/common/documents/line-fields';
 
 export function PricedLines<L extends BaseLine & PricedLine>({
   description,
-  note,
   newLine,
   onPick,
   fixed,
   headerCharges = true,
-  columns = [],
+  fields = [],
+  info = [],
 }: {
   description: string;
-  note: { name: Extract<keyof L, string>; placeholder: string; maxLength: number };
   newLine: () => Partial<L>;
   onPick: (option: DocumentItemOption) => Partial<L>;
   fixed?: boolean;
   headerCharges?: boolean;
-  columns?: LineColumn<L>[];
+  fields?: LineField<L>[];
+  info?: LineInfo<L>[];
 }) {
   const { t } = useTranslation();
   const placeholder = usePlaceholder();
@@ -33,54 +41,52 @@ export function PricedLines<L extends BaseLine & PricedLine>({
     (Form.useWatch('laborCharge', form) ?? 0) +
     (Form.useWatch('otherCharge', form) ?? 0);
 
-  const money = (key: 'price' | 'discount') => ({
+  const money = (key: 'price' | 'discount'): LineField<L> => ({
     key,
-    title: t(`document.lines.${key}`),
+    label: t(`document.lines.${key}`),
+    align: 'end',
+    inline: true,
     className: 'erp-lines__money',
-    align: 'end' as const,
-    render: (field: { name: number }) => (
-      <Form.Item name={[field.name, key]}>
-        <MoneyInput
-          compact
-          className="erp-w-full"
-          placeholder={placeholder('enter', t(`document.lines.${key}`))}
-        />
-      </Form.Item>
+    input: () => (
+      <MoneyInput
+        compact
+        className="erp-w-full"
+        placeholder={placeholder('enter', t(`document.lines.${key}`))}
+      />
     ),
+    view: (line) => formatMoney(line[key]),
   });
 
   return (
-    <LineGrid<L>
+    <LineEditor<L>
       description={description}
       newLine={newLine}
       onPick={onPick}
       fixed={fixed}
-      note={note}
-      columns={[
-        ...columns,
+      fields={[
         money('price'),
         money('discount'),
         {
-          key: 'vat',
-          title: t('document.lines.vat'),
-          className: 'erp-lines__number',
+          key: 'vatPercentage',
+          label: t('document.lines.vat'),
           align: 'end',
-          render: (field) => (
-            <Form.Item name={[field.name, 'vatPercentage']}>
-              <PercentInput
-                max={VAT_MAX}
-                className="erp-w-full"
-                placeholder={placeholder('enter', t('document.lines.vat'))}
-              />
-            </Form.Item>
+          input: () => (
+            <PercentInput
+              max={VAT_MAX}
+              className="erp-w-full"
+              placeholder={placeholder('enter', t('document.lines.vat'))}
+            />
           ),
+          view: (line) => formatPercent(line.vatPercentage),
         },
+        ...fields,
+      ]}
+      info={[
+        ...info,
         {
-          key: 'net',
+          key: LINE_AMOUNT,
           title: t('document.lines.net'),
-          className: 'erp-lines__amount',
-          align: 'end',
-          render: (_, line) => formatMoney(priced(line, vatInclusive).net),
+          view: (line) => formatMoney(priced(line, vatInclusive).net),
         },
       ]}
       totals={(lines) => {

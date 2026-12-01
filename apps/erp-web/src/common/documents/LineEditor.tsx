@@ -18,11 +18,16 @@ import type { FormListFieldData } from 'antd/es/form/FormList';
 import type { ColumnType } from 'antd/es/table';
 import { useContext, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LINE_AMOUNT, LINE_ITEM, LINE_QUANTITY, LINES } from './documents';
+import { LINE_AMOUNT, LINE_ENTRY, LINE_ITEM, LINE_QUANTITY, LINES } from './documents';
 import { ItemSelect } from './ItemSelect';
-import type { BaseLine } from './LineGrid';
 import { LineTotals, type LineTotal } from './LineTotals';
-import { LineConfig, type LineField, type LineInfo, type LinePath } from './line-fields';
+import {
+  LineConfig,
+  type BaseLine,
+  type LineField,
+  type LineInfo,
+  type LinePath,
+} from './line-fields';
 import './documents.css';
 
 const nameOf = <L,>(field: LineField<L>) => field.name ?? field.key;
@@ -62,7 +67,9 @@ export function LineEditor<L extends BaseLine>({
 
   const blank = () => ({ ...defaultsOf(section?.fields ?? []), ...newLine() }) as Partial<L>;
   const focus = (key: string) =>
-    window.setTimeout(() => entryRef.current?.querySelector<HTMLElement>(`[id="${key}"]`)?.focus());
+    window.setTimeout(() =>
+      entryRef.current?.querySelector<HTMLElement>(`[id="${LINE_ENTRY}_${key}"]`)?.focus(),
+    );
 
   const pick = (option: DocumentItemOption) => {
     entry.setFieldsValue({
@@ -193,7 +200,13 @@ export function LineEditor<L extends BaseLine>({
   const showForm = !fixed || editing !== undefined;
   const entryForm = showForm && (
     <div className="erp-lines__entry" ref={entryRef} onKeyDown={onKeyDown}>
-      <Form form={entry} component={false} layout="vertical" initialValues={blank()}>
+      <Form
+        form={entry}
+        name={LINE_ENTRY}
+        component={false}
+        layout="vertical"
+        initialValues={blank()}
+      >
         <FieldGrid columns={sectionColumns(section?.columns ?? 0)}>
           {shown
             .filter(({ field }) => !(fixed && field.key === LINE_ITEM))
@@ -316,9 +329,7 @@ export function LineEditor<L extends BaseLine>({
 
   const lineColumns = section && config?.lineColumns;
   const defaultHidden = lineColumns
-    ? [...shown.map(({ field }) => field.key), ...info.map((c) => c.key)].filter(
-        (key) => !lineColumns.includes(key) && key !== LINE_AMOUNT,
-      )
+    ? shown.map(({ field }) => field.key).filter((key) => !lineColumns.includes(key))
     : undefined;
 
   return (

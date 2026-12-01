@@ -16,6 +16,7 @@ import {
   effective,
   FIELD_WIDTHS,
   LABEL_MAX,
+  LINE_SECTION,
   LOOKUP_TYPE,
   NUMBER_TYPES,
   TEXT_TYPES,
@@ -61,6 +62,7 @@ export function FieldSettingsModal({
   if (!row) return null;
 
   const locked = row.isLocked;
+  const line = row.base.sectionKey === LINE_SECTION;
   const isText = TEXT_TYPES.includes(row.type);
   const isNumber = NUMBER_TYPES.includes(row.type);
   const hasDefault = isText || isNumber || !!list || row.type === 'boolean';
@@ -267,17 +269,24 @@ export function FieldSettingsModal({
       )}
 
       {(row.canList || row.canFilter) && (
-        <FieldSection title={t('config.sec.list')}>
+        <FieldSection title={t(line ? 'config.sec.grid' : 'config.sec.list')}>
           {row.canList && (
             <>
-              <Field name="inList" label={t('config.f.inList')} valuePropName="checked">
+              <Field
+                name="inList"
+                label={t(line ? 'config.f.inGrid' : 'config.f.inList')}
+                valuePropName="checked"
+              >
                 <YesNoSwitch />
               </Field>
-              <Field name="listOrder" label={t('config.f.listOrder')}>
+              <Field name="listOrder" label={t(line ? 'config.f.gridOrder' : 'config.f.listOrder')}>
                 <InputNumber
                   min={0}
                   precision={0}
-                  placeholder={placeholder('enter', t('config.f.listOrder'))}
+                  placeholder={placeholder(
+                    'enter',
+                    t(line ? 'config.f.gridOrder' : 'config.f.listOrder'),
+                  )}
                   className="erp-w-full"
                 />
               </Field>

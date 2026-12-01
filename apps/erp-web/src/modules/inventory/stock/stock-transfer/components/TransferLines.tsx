@@ -4,7 +4,8 @@ import { Form } from 'antd';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { QUANTITY_DECIMALS_SHOWN } from '@/common/documents/documents';
-import { LineGrid } from '@/common/documents/LineGrid';
+import { LineEditor } from '@/common/documents/LineEditor';
+import { remarksLine } from '@/common/documents/line-fields';
 import { useOnHand } from '@/common/documents/useOnHand';
 import { LINE_REMARKS_MAX, TRANSFER_SIDES } from '../constants';
 import { emptyLine, type TransferLine, type TransferValues } from '../transfer-form';
@@ -32,23 +33,23 @@ export function TransferLines({ warehouses }: { warehouses?: StructureOption[] }
   );
 
   return (
-    <LineGrid<TransferLine>
+    <LineEditor<TransferLine>
       description={t('transfer.lines.description')}
       newLine={emptyLine}
       onPick={() => ({})}
-      note={{
-        name: 'remarks',
-        placeholder: t('transfer.lines.remarksPlaceholder'),
-        maxLength: LINE_REMARKS_MAX,
-      }}
-      columns={[
+      fields={[
+        remarksLine<TransferLine>(
+          t('transfer.lines.remarks'),
+          t('transfer.lines.remarksPlaceholder'),
+          LINE_REMARKS_MAX,
+        ),
+      ]}
+      info={[
         {
           key: 'onHand',
           title: t('transfer.lines.onHand'),
-          className: 'erp-lines__amount',
-          align: 'end',
-          render: (_, line) => {
-            const stock = onHand(line?.itemId);
+          view: (line) => {
+            const stock = onHand(line.itemId);
             return stock ? formatNumber(stock.quantity, QUANTITY_DECIMALS_SHOWN) : '—';
           },
         },

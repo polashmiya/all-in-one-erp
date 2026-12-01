@@ -1,3 +1,4 @@
+using Erp.Api.Documents;
 using Erp.Api.UserManagement.Employees;
 using Erp.Metadata;
 
@@ -14,6 +15,7 @@ public sealed class StockAdjustmentManifest : IFeatureManifestProvider
             new("general", new("General", "সাধারণ"), 10),
             new("basic", new("Adjustment", "সমন্বয়"), 10, "general"),
             new("notes", new("Notes", "মন্তব্য"), 20, "general"),
+            LineFields.Section(90),
         ],
         [
             new("code", FieldTypes.Text, new("Adjustment no.", "সমন্বয় নম্বর"), "basic", 10)
@@ -53,6 +55,10 @@ public sealed class StockAdjustmentManifest : IFeatureManifestProvider
             },
 
             new("remarks", FieldTypes.TextArea, new("Remarks", "মন্তব্য"), "notes", 10) { MaxLength = 1000 },
+
+            .. LineFields.ItemAndQuantity(),
+            LineFields.Rate(40),
+            LineFields.Remarks(100),
         ]),
     ];
 }

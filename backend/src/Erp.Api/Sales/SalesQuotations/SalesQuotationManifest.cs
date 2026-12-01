@@ -1,3 +1,4 @@
+using Erp.Api.Documents;
 using Erp.Api.UserManagement.Employees;
 using Erp.Metadata;
 
@@ -14,7 +15,7 @@ public sealed class SalesQuotationManifest : IFeatureManifestProvider
             new("contact", new("Billing & shipping", "বিলিং ও শিপিং"), 20, "general"),
             new("pricing", new("Discount & charges", "ছাড় ও চার্জ"), 30, "general"),
             new("letter", new("Quotation letter", "কোটেশন পত্র"), 40, "general"),
-            SalesFields.ItemsSection(50),
+            LineFields.Section(50),
         ],
         [
             new("code", FieldTypes.Text, new("Quotation no.", "কোটেশন নম্বর"), "basic", 10)

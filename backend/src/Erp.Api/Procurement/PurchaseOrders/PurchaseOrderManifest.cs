@@ -1,3 +1,4 @@
+using Erp.Api.Documents;
 using Erp.Api.UserManagement.Employees;
 using Erp.Metadata;
 using Erp.Modules.Inventory.ItemManagement.Items;
@@ -17,6 +18,7 @@ public sealed class PurchaseOrderManifest : IFeatureManifestProvider
             new("terms", new("Payment & delivery", "পরিশোধ ও সরবরাহ"), 20, "general"),
             new("charges", new("Discount & charges", "ছাড় ও চার্জ"), 30, "general"),
             new("notes", new("Notes", "মন্তব্য"), 40, "general"),
+            LineFields.Section(90),
         ],
         [
             new("code", FieldTypes.Text, new("PO no.", "ক্রয় আদেশ নম্বর"), "basic", 10)
@@ -95,6 +97,10 @@ public sealed class PurchaseOrderManifest : IFeatureManifestProvider
             new("otherCharge", FieldTypes.Money, new("Other charge", "অন্যান্য খরচ"), "charges", 40) { Min = 0 },
 
             new("remarks", FieldTypes.TextArea, new("Remarks", "মন্তব্য"), "notes", 10) { MaxLength = 1000 },
+
+            .. LineFields.ItemAndQuantity(),
+            .. LineFields.Priced(),
+            new("specification", FieldTypes.Text, new("Specification", "বিবরণ"), LineSection.Key, 100) { MaxLength = 1000, ColSpan = 2, ListOrder = 90 },
         ]),
     ];
 }
