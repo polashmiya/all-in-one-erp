@@ -1,7 +1,6 @@
 import {
   formatMoney,
   formatNumber,
-  formatPercent,
   MoneyInput,
   PercentInput,
   StatusTag,
@@ -68,7 +67,6 @@ export function SalesLines<L extends SalesLineValue>({
         placeholder={placeholder('enter', label)}
       />
     ),
-    view: (line) => formatPercent(line[key]),
   });
 
   const shared: LineField<L>[] = [
@@ -77,7 +75,6 @@ export function SalesLines<L extends SalesLineValue>({
       label: t('document.lines.price'),
       align: 'end',
       className: 'erp-lines__money',
-      inline: !locked,
       own: locked,
       input: (_path, line) =>
         locked ? (
@@ -90,7 +87,6 @@ export function SalesLines<L extends SalesLineValue>({
             placeholder={placeholder('enter', t('document.lines.price'))}
           />
         ),
-      view: (line) => <LockedPrice line={line} />,
     },
     {
       key: 'discount',
@@ -98,10 +94,14 @@ export function SalesLines<L extends SalesLineValue>({
       align: 'end',
       className: 'erp-sales__discount',
       own: true,
-      inline: !locked && !header.isGrossDiscount,
-      input: (path, line) =>
-        locked || header.isGrossDiscount || line?.isOfferItem ? '—' : <DiscountInput path={path} />,
-      view: (_line, index) => formatMoney(prices[index]?.discount),
+      input: (path, line, index) =>
+        line?.isOfferItem ? (
+          '—'
+        ) : locked || header.isGrossDiscount ? (
+          formatMoney(prices[index]?.discount)
+        ) : (
+          <DiscountInput path={path} />
+        ),
     },
     percent('vatPercentage', t('document.lines.vat'), VAT_MAX),
     percent('sdPercentage', t('sales.lines.sd'), SD_MAX),
@@ -122,7 +122,6 @@ export function SalesLines<L extends SalesLineValue>({
                 placeholder={placeholder('enter', t('sales.lines.warranty'))}
               />
             ),
-            view: (line: L) => line.warrantyInMonth ?? '—',
           } satisfies LineField<L>,
         ]
       : []),

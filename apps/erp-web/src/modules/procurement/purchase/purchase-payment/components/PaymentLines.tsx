@@ -1,4 +1,3 @@
-import { DeleteOutlined } from '@ant-design/icons';
 import {
   DetailSection,
   formatDate,
@@ -8,9 +7,10 @@ import {
   usePlaceholder,
 } from '@erp/ui';
 import { getGetPayableBillsQueryKey, useGetPayableBills } from '@erp/api-client';
-import { Button, Form, Table, type TableColumnsType } from 'antd';
+import { Form, type TableColumnsType } from 'antd';
 import type { FormListFieldData } from 'antd/es/form/FormList';
 import { useTranslation } from 'react-i18next';
+import { LinesTable, LinesTitle } from '@/common/documents/LinesTable';
 import { LineTotals } from '@/common/documents/LineTotals';
 import { useUnitKey } from '@/common/master-data';
 import type { PayFrom } from '@/common/pay-from';
@@ -21,6 +21,7 @@ import {
   type PaymentLine,
   type PaymentValues,
 } from '../payment-form';
+import { PAYMENT_FEATURE } from '../constants';
 import '@/common/documents/documents.css';
 
 const AMOUNTS = ['paymentAmount', 'vds', 'tds', 'discountAmount', 'advanceAdjusted'] as const;
@@ -80,7 +81,7 @@ export function PaymentLines({ paymentId, payFrom }: { paymentId?: number; payFr
     ),
   });
 
-  const columns = (remove: (index: number) => void): TableColumnsType<FormListFieldData> => [
+  const columns: TableColumnsType<FormListFieldData> = [
     {
       key: 'bill',
       title: t('payment.lines.bill'),
@@ -118,19 +119,6 @@ export function PaymentLines({ paymentId, payFrom }: { paymentId?: number; payFr
       align: 'end',
       render: (_, field) => formatMoney(settledOf(lines[field.name])),
     },
-    {
-      key: 'remove',
-      render: (_, field) => (
-        <Button
-          type="text"
-          danger
-          icon={<DeleteOutlined />}
-          aria-label={t('document.lines.remove')}
-          title={t('document.lines.remove')}
-          onClick={() => remove(field.name)}
-        />
-      ),
-    },
   ];
 
   if (isAdvance) {
@@ -142,7 +130,10 @@ export function PaymentLines({ paymentId, payFrom }: { paymentId?: number; payFr
   }
 
   return (
-    <DetailSection title={t('payment.lines.title')} description={t('payment.lines.description')}>
+    <DetailSection
+      title={<LinesTitle title={t('payment.lines.title')} count={lines.length} />}
+      description={t('payment.lines.description')}
+    >
       <Form.List
         name="lines"
         rules={[
@@ -158,17 +149,14 @@ export function PaymentLines({ paymentId, payFrom }: { paymentId?: number; payFr
       >
         {(fields, { remove }, { errors }) => (
           <div className="erp-lines">
-            <Table<FormListFieldData>
-              size="small"
-              rowKey="key"
-              pagination={false}
-              dataSource={fields}
-              columns={columns(remove)}
-              scroll={{ x: 'max-content' }}
+            <LinesTable
+              settingsKey={`${PAYMENT_FEATURE}.lines`}
+              rows={fields}
+              columns={columns}
+              onRemove={remove}
             />
             <Form.ErrorList errors={errors} />
-            <div className="erp-lines__footer">
-              <span />
+            <div className="erp-lines__summary">
               <LineTotals
                 items={[
                   {

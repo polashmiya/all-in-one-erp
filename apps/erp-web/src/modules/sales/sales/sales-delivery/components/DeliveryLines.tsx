@@ -1,4 +1,4 @@
-import { FieldInput, formatDate, formatNumber, usePlaceholder } from '@erp/ui';
+import { FieldInput, formatNumber, usePlaceholder } from '@erp/ui';
 import { Form } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { QUANTITY_DECIMALS_SHOWN } from '@/common/documents/documents';
@@ -71,7 +71,6 @@ export function DeliveryLines({ payFrom }: { payFrom: PayFrom }) {
               placeholder={placeholder('select', t('salesDelivery.lines.warrantyExpiry'))}
             />
           ),
-          view: (line) => (line.warrantyExpiredDate ? formatDate(line.warrantyExpiredDate) : '—'),
         },
         text('warrantyDescription', t('salesDelivery.lines.warrantyText'), WARRANTY_TEXT_MAX, 3),
       ]}

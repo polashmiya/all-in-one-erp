@@ -1,4 +1,3 @@
-import { DeleteOutlined } from '@ant-design/icons';
 import {
   DetailSection,
   formatDate,
@@ -7,12 +6,14 @@ import {
   TitleCell,
   usePlaceholder,
 } from '@erp/ui';
-import { Button, Form, Table, type TableColumnsType } from 'antd';
+import { Form, type TableColumnsType } from 'antd';
 import type { FormListFieldData } from 'antd/es/form/FormList';
 import { useTranslation } from 'react-i18next';
 import '@/common/documents/documents.css';
+import { LinesTable, LinesTitle } from '@/common/documents/LinesTable';
 import { LineTotals } from '@/common/documents/LineTotals';
 import type { PayFrom } from '@/common/pay-from';
+import { DEPOSIT_FEATURE } from '../constants';
 import { depositTotal, type DepositLine, type DepositValues } from '../deposit-form';
 
 export function DepositLines({ payFrom }: { payFrom: PayFrom }) {
@@ -22,7 +23,7 @@ export function DepositLines({ payFrom }: { payFrom: PayFrom }) {
   const lines: DepositLine[] = Form.useWatch('lines', form) ?? [];
   payFrom.useClear();
 
-  const columns = (remove: (index: number) => void): TableColumnsType<FormListFieldData> => [
+  const columns: TableColumnsType<FormListFieldData> = [
     {
       key: 'payment',
       title: t('deposit.lines.payment'),
@@ -82,23 +83,13 @@ export function DepositLines({ payFrom }: { payFrom: PayFrom }) {
         </Form.Item>
       ),
     },
-    {
-      key: 'remove',
-      render: (_, field) => (
-        <Button
-          type="text"
-          danger
-          icon={<DeleteOutlined />}
-          aria-label={t('document.lines.remove')}
-          title={t('document.lines.remove')}
-          onClick={() => remove(field.name)}
-        />
-      ),
-    },
   ];
 
   return (
-    <DetailSection title={t('deposit.lines.title')} description={t('deposit.lines.description')}>
+    <DetailSection
+      title={<LinesTitle title={t('deposit.lines.title')} count={lines.length} />}
+      description={t('deposit.lines.description')}
+    >
       <Form.List
         name="lines"
         rules={[
@@ -111,17 +102,14 @@ export function DepositLines({ payFrom }: { payFrom: PayFrom }) {
       >
         {(fields, { remove }, { errors }) => (
           <div className="erp-lines">
-            <Table<FormListFieldData>
-              size="small"
-              rowKey="key"
-              pagination={false}
-              dataSource={fields}
-              columns={columns(remove)}
-              scroll={{ x: 'max-content' }}
+            <LinesTable
+              settingsKey={`${DEPOSIT_FEATURE}.lines`}
+              rows={fields}
+              columns={columns}
+              onRemove={remove}
             />
             <Form.ErrorList errors={errors} />
-            <div className="erp-lines__footer">
-              <span />
+            <div className="erp-lines__summary">
               <LineTotals
                 items={[
                   {

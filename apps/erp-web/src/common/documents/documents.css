@@ -47,6 +47,11 @@
   gap: var(--erp-space-xs);
   min-width: 260px;
   margin: 0;
+  padding: var(--erp-space-md) var(--erp-space-lg);
+  border: 1px solid var(--erp-border-2);
+  border-radius: var(--erp-radius-md);
+  background: var(--erp-panel);
+  font-variant-numeric: tabular-nums;
 }
 
 .erp-line-totals > div {
@@ -65,9 +70,17 @@
 }
 
 .erp-line-totals > .is-strong {
-  padding-top: var(--erp-space-xs);
-  border-top: 1px solid var(--erp-border);
-  font-weight: 600;
+  align-items: baseline;
+  margin-top: var(--erp-space-xxs);
+  padding-top: var(--erp-space-sm);
+  border-top: 1px solid var(--erp-border-2);
+  font-weight: 700;
+}
+
+.erp-line-totals > .is-strong dd {
+  color: var(--erp-text-strong);
+  font-size: var(--erp-font-h2);
+  line-height: 1.2;
 }
 
 .erp-line-totals > .is-strong dt {
@@ -84,36 +97,147 @@
   color: var(--erp-tone-danger-fg);
 }
 
-.erp-lines__entry {
-  padding: var(--erp-space-md);
-  border: 1px solid var(--erp-border);
-  border-radius: var(--erp-radius-md);
-  background: var(--erp-panel);
-}
-
-.erp-lines__entry .erp-field-grid {
-  row-gap: var(--erp-space-sm);
-}
-
-.erp-lines__entry-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--erp-space-sm);
-  margin-top: var(--erp-space-md);
-}
-
-.erp-lines__editing {
-  margin-right: auto;
-  color: var(--erp-text-muted);
-}
-
-.erp-lines .is-editing > td {
-  background: var(--erp-primary-soft);
-}
-
 .erp-lines__summary {
   display: flex;
   justify-content: flex-end;
+}
+
+.erp-lines__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--erp-space-sm);
+}
+
+.erp-lines__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--erp-space-xxl);
+  padding: 0 var(--erp-space-sm);
+  border: 1px solid var(--erp-border-2);
+  border-radius: var(--erp-radius-pill);
+  background: var(--erp-panel);
+  color: var(--erp-text-2);
+  font-size: var(--erp-font-sm);
+  font-weight: 600;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.erp-lines__text {
+  min-width: var(--erp-field-min-w);
+}
+
+.erp-lines__wide {
+  min-width: calc(var(--erp-field-min-w) * 1.5);
+}
+
+.erp-lines__sl {
+  color: var(--erp-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.erp-lines .ant-table-wrapper .ant-table-thead > tr > th,
+.erp-lines .erp-table .ant-table-wrapper .ant-table-thead > tr > th {
+  background: var(--erp-panel);
+  color: var(--erp-text-muted);
+  font-size: var(--erp-font-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  border-bottom-color: var(--erp-border-2) !important;
+}
+
+.erp-lines .ant-table-tbody .ant-input-number-input {
+  text-align: end;
+}
+
+.erp-lines .ant-table-tbody > tr:has(.ant-form-item-has-error) > td:first-child {
+  box-shadow: inset var(--erp-space-xxs) 0 var(--erp-tone-danger-fg);
+}
+
+.erp-lines .ant-table-summary .erp-lines__add > td {
+  padding-block: var(--erp-space-sm) !important;
+  background: var(--erp-surface);
+  border-bottom: 0;
+}
+
+.erp-lines__adder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--erp-space-sm) var(--erp-space-md);
+}
+
+.erp-lines__plus {
+  display: inline-flex;
+  justify-content: center;
+  width: var(--erp-space-xxxl);
+  color: var(--erp-text-muted);
+}
+
+.erp-lines__search {
+  width: min(100%, calc(var(--erp-field-min-w) * 2));
+}
+
+.erp-lines__search .ant-select:not(.ant-select-focused) .ant-select-selector {
+  border-style: dashed;
+}
+
+.erp-lines__hint {
+  color: var(--erp-text-muted);
+  font-size: var(--erp-font-sm);
+}
+
+.erp-lines__error {
+  color: var(--erp-tone-danger-fg);
+  font-size: var(--erp-font-sm);
+}
+
+@media (hover: hover) {
+  .erp-lines
+    .ant-table-tbody
+    > tr:not(:hover)
+    :is(
+      .ant-input-outlined,
+      .ant-input-filled,
+      .ant-input-number-outlined,
+      .ant-input-number-affix-wrapper-outlined,
+      .ant-picker-outlined
+    ):not(:focus, :focus-within, [class*='status-error']),
+  .erp-lines
+    .ant-table-tbody
+    > tr:not(:hover)
+    .ant-select-outlined:not(.ant-select-focused, .ant-select-status-error)
+    .ant-select-selector {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .erp-lines
+    .ant-table-tbody
+    > tr:not(:hover)
+    :is(.ant-input-outlined, .ant-input-number-input):not(:focus)::placeholder {
+    color: transparent;
+  }
+
+  .erp-lines
+    .ant-table-tbody
+    > tr:not(:hover)
+    .ant-input-number-affix-wrapper:not(:focus-within):has(input:placeholder-shown)
+    .ant-input-number-prefix {
+    visibility: hidden;
+  }
+
+  .erp-lines
+    .ant-table-tbody
+    > tr:not(:hover)
+    .ant-select:not(.ant-select-focused)
+    .ant-select-arrow {
+    opacity: 0;
+  }
+
+  .erp-lines .ant-table-tbody > tr:not(:hover, :focus-within) .erp-row-actions {
+    opacity: 0;
+  }
 }

@@ -51,7 +51,6 @@ export function ReturnLines({ payFrom }: { payFrom: PayFrom }) {
         placeholder={t('salesReturn.lines.costPlaceholder')}
       />
     ),
-    view: (line) => formatMoney(line.costPrice),
   };
 
   return (
@@ -83,7 +82,6 @@ export function ReturnLines({ payFrom }: { payFrom: PayFrom }) {
           label: t('salesReturn.lines.damaged'),
           checked: true,
           input: () => <YesNoSwitch />,
-          view: (line) => (line.isDamaged ? t('salesReturn.lines.damagedTag') : '—'),
         },
         text('batch', t('salesReturn.lines.batch'), BATCH_MAX),
         text('itemSerial', t('salesReturn.lines.serial'), SERIAL_MAX, free ? HALF : undefined),

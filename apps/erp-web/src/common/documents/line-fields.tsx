@@ -20,12 +20,9 @@ export interface LineField<L> {
   key: string;
   name?: string;
   label: string;
-  input: (path: LinePath, line: Partial<L> | undefined) => ReactNode;
-  view: (line: L, index: number) => ReactNode;
+  input: (path: LinePath, line: Partial<L> | undefined, index: number) => ReactNode;
   own?: boolean;
-  inline?: boolean;
   checked?: boolean;
-  span?: number;
   rules?: FormRule[];
   align?: 'end';
   className?: string;
@@ -47,9 +44,8 @@ export function textLine<L>(
   return {
     key,
     label,
-    span,
+    className: span && span > 1 ? 'erp-lines__wide' : 'erp-lines__text',
     input: () => <Input maxLength={maxLength} placeholder={placeholder} />,
-    view: (line) => (line[key] as ReactNode) || '—',
   };
 }
 

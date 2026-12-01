@@ -140,27 +140,34 @@ test('item lines follow the Panel and keep the user’s grid columns', async ({
     await erp.getByRole('combobox', { name: 'Warehouse' }).click();
     await erp.locator('.ant-select-item-option').filter({ hasText: WAREHOUSE }).first().click();
 
-    const entry = erp.locator('.erp-lines__entry');
-    await expect(entry.getByText(noteLabel)).toBeVisible();
-    await expect(entry.getByText('Rate', { exact: true })).toHaveCount(0);
-
-    await entry.getByRole('combobox', { name: 'Item' }).fill(id);
-    await erp.locator('.ant-select-item-option').filter({ hasText: itemName }).click();
-    await entry.getByLabel('Quantity').fill('3');
-    await entry.getByLabel(noteLabel).fill('Blue box');
-    await entry.getByLabel('Quantity').press('Enter');
-
     const grid = erp.locator('.erp-lines .ant-table');
+    const search = erp.locator('.erp-lines__add').getByRole('combobox');
+    await expect(grid.getByRole('columnheader', { name: noteLabel })).toBeVisible();
+    await expect(grid.getByRole('columnheader', { name: 'Rate', exact: true })).toHaveCount(0);
+
+    const pickItem = async () => {
+      await search.fill(id);
+      await erp.locator('.ant-select-item-option').filter({ hasText: itemName }).click();
+    };
+    await pickItem();
     const row = grid.locator('tbody tr').filter({ hasText: itemName });
-    await expect(row).toBeVisible();
-    await expect(row).toContainText('Blue box');
+    const quantity = row.locator('[id$="lines_0_quantity"]');
+    await expect(quantity).toBeFocused();
+    await quantity.fill('3');
+    await row.locator('[id$="lines_0_remarks"]').fill('Blue box');
+    await quantity.press('Enter');
+    await expect(search).toBeFocused();
+    await expect(row.locator('[id$="lines_0_remarks"]')).toHaveValue('Blue box');
 
-    await row.getByRole('button', { name: 'Edit item' }).click();
-    await entry.getByLabel('Quantity').fill('5');
-    await button(entry, 'Update item').click();
-    await expect(row.locator('input').first()).toHaveValue('5');
+    await pickItem();
+    await expect(erp.locator('.erp-lines__error')).toHaveText('This item is already in the list.');
+    await expect(grid.locator('tbody tr').filter({ hasText: itemName })).toHaveCount(1);
+    await expect(quantity).toBeFocused();
+    await quantity.fill('5');
+    await expect(quantity).toHaveValue('5');
 
-    await row.getByRole('button', { name: 'Remove item' }).click();
+    await row.hover();
+    await row.getByRole('button', { name: 'Remove line' }).click();
     await expect(grid.locator('tbody tr').filter({ hasText: itemName })).toHaveCount(0);
 
     await grid.getByRole('button', { name: 'Columns' }).click();
@@ -173,7 +180,7 @@ test('item lines follow the Panel and keep the user’s grid columns', async ({
     expect((await saved).ok()).toBeTruthy();
 
     await erp.reload();
-    await expect(erp.locator('.erp-lines__entry').getByText(noteLabel)).toBeVisible();
+    await expect(erp.locator('.erp-lines__add').getByRole('combobox')).toBeVisible();
     await expect(
       erp.locator('.erp-lines .ant-table').getByRole('columnheader', { name: noteLabel }),
     ).toHaveCount(0);

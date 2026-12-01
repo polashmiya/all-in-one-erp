@@ -1,4 +1,4 @@
-import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
+import { PlusOutlined } from '@ant-design/icons';
 import {
   getGetCustomerOptionsQueryKey,
   getGetSupplierOptionsQueryKey,
@@ -7,14 +7,15 @@ import {
 } from '@erp/api-client';
 import { selectOptions, type LookupItem } from '@erp/metadata-engine';
 import { DetailSection, formatMoney, MoneyInput, usePlaceholder } from '@erp/ui';
-import { Button, Form, Input, Select, Table, type TableColumnsType } from 'antd';
+import { Button, Form, Input, Select, type TableColumnsType } from 'antd';
 import type { FormListFieldData } from 'antd/es/form/FormList';
 import { useTranslation } from 'react-i18next';
+import { LinesTable, LinesTitle } from '@/common/documents/LinesTable';
 import { LineTotals } from '@/common/documents/LineTotals';
 import { useUnitKey } from '@/common/master-data';
 import '@/common/documents/documents.css';
 import { useAccountOptions } from '../../../accounting';
-import { LINE_REMARKS_MAX, MIN_LINES } from '../constants';
+import { JOURNAL_FEATURE, LINE_REMARKS_MAX, MIN_LINES } from '../constants';
 import { journalTotals, type JournalLineValue, type JournalValues } from '../journal-form';
 
 const SIDES = ['debit', 'credit'] as const;
@@ -104,7 +105,7 @@ export function JournalLines() {
     ),
   });
 
-  const columns = (remove: (index: number) => void): TableColumnsType<FormListFieldData> => [
+  const columns: TableColumnsType<FormListFieldData> = [
     {
       key: 'account',
       title: t('accounting.account'),
@@ -136,24 +137,13 @@ export function JournalLines() {
     party('supplierId', 'supplier', suppliers.data, ['accounts-payable']),
     party('customerId', 'customer', customers.data, ['accounts-receivable', 'customer-advance']),
     ...SIDES.map(side),
-    {
-      key: 'remove',
-      render: (_, field) => (
-        <Button
-          type="text"
-          danger
-          icon={<DeleteOutlined />}
-          aria-label={t('journal.lines.remove')}
-          title={t('journal.lines.remove')}
-          disabled={lines.length <= MIN_LINES}
-          onClick={() => remove(field.name)}
-        />
-      ),
-    },
   ];
 
   return (
-    <DetailSection title={t('journal.lines.title')} description={t('journal.lines.description')}>
+    <DetailSection
+      title={<LinesTitle title={t('journal.lines.title')} count={lines.length} />}
+      description={t('journal.lines.description')}
+    >
       <Form.List
         name="lines"
         rules={[
@@ -168,19 +158,20 @@ export function JournalLines() {
       >
         {(fields, { add, remove }, { errors }) => (
           <div className="erp-lines">
-            <Table<FormListFieldData>
-              size="small"
-              rowKey="key"
-              pagination={false}
-              dataSource={fields}
-              columns={columns(remove)}
-              scroll={{ x: 'max-content' }}
+            <LinesTable
+              settingsKey={`${JOURNAL_FEATURE}.lines`}
+              rows={fields}
+              columns={columns}
+              onRemove={remove}
+              canRemove={lines.length > MIN_LINES}
+              add={
+                <Button type="text" icon={<PlusOutlined />} onClick={() => add({})}>
+                  {t('journal.lines.add')}
+                </Button>
+              }
             />
             <Form.ErrorList errors={errors} />
-            <div className="erp-lines__footer">
-              <Button type="dashed" icon={<PlusOutlined />} onClick={() => add({})}>
-                {t('journal.lines.add')}
-              </Button>
+            <div className="erp-lines__summary">
               <LineTotals
                 items={[
                   {

@@ -22,7 +22,6 @@ export function RequisitionLines() {
           key: 'rate',
           label: t('requisition.lines.rate'),
           align: 'end',
-          inline: true,
           className: 'erp-lines__money',
           input: () => (
             <MoneyInput
@@ -31,7 +30,6 @@ export function RequisitionLines() {
               placeholder={placeholder('enter', t('requisition.lines.rate'))}
             />
           ),
-          view: (line) => formatMoney(line.rate),
         },
         remarksLine<Line>(
           t('requisition.lines.remarks'),

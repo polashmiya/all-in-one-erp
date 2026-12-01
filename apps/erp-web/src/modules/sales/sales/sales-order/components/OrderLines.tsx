@@ -1,4 +1,4 @@
-import { formatMoney, MoneyInput, usePlaceholder } from '@erp/ui';
+import { MoneyInput, usePlaceholder } from '@erp/ui';
 import { Form, InputNumber } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { textLine, type LineField } from '@/common/documents/line-fields';
@@ -22,7 +22,6 @@ export function OrderLines({ payFrom }: { payFrom: PayFrom }) {
     input: () => (
       <MoneyInput compact className="erp-w-full" placeholder={placeholder('enter', label)} />
     ),
-    view: (line) => formatMoney(line[key]),
   });
 
   return (
@@ -49,7 +48,6 @@ export function OrderLines({ payFrom }: { payFrom: PayFrom }) {
               placeholder={placeholder('enter', t('salesOrder.lines.demand'))}
             />
           ),
-          view: (line) => line.demandQuantity ?? '—',
         },
         ...(foreign
           ? [

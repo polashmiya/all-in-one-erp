@@ -26,7 +26,6 @@ export function AdjustmentLines() {
     key: 'rate',
     label: t('adjustment.lines.rate'),
     align: 'end',
-    inline: !out,
     own: out,
     className: 'erp-lines__money',
     input: (_path, line) =>
@@ -39,7 +38,6 @@ export function AdjustmentLines() {
           placeholder={placeholder('enter', t('adjustment.lines.rate'))}
         />
       ),
-    view: (line) => formatMoney(out ? costOf(line) : line.rate),
   };
 
   return (
