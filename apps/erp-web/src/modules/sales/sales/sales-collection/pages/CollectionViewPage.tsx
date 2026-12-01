@@ -1,3 +1,4 @@
+import { LINES_VIEW } from '@/common/documents/documents';
 import {
   BankOutlined,
   CalendarOutlined,
@@ -14,6 +15,7 @@ import {
   type SalesCollectionLineDetail,
 } from '@erp/api-client';
 import {
+  DataTable,
   DescriptionList,
   DetailSection,
   DetailsPageLayout,
@@ -22,7 +24,6 @@ import {
   formatMoney,
   TitleCell,
 } from '@erp/ui';
-import { Table } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { DocumentView } from '@/common/documents/DocumentView';
@@ -119,12 +120,10 @@ export function CollectionViewPage() {
             description={t('collection.billCount', { count: collection.lines.length })}
           >
             <div className="erp-lines">
-              <Table<SalesCollectionLineDetail>
-                size="small"
+              <DataTable<SalesCollectionLineDetail>
+                settingsKey={`${COLLECTION_FEATURE}.${LINES_VIEW}`}
                 rowKey="id"
-                pagination={false}
                 dataSource={collection.lines}
-                scroll={{ x: 'max-content' }}
                 columns={[
                   {
                     key: 'bill',

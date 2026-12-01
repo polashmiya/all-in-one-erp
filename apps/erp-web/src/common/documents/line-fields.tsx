@@ -1,9 +1,14 @@
 import type { FeatureConfig } from '@erp/api-client';
+import { sizes } from '@erp/ui';
 import { Input, type FormRule } from 'antd';
 import type { NamePath } from 'antd/es/form/interface';
-import { createContext, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 
 export const LineConfig = createContext<FeatureConfig | undefined>(undefined);
+
+export function useTableKey(part: string) {
+  return `${useContext(LineConfig)?.feature ?? ''}.${part}`;
+}
 
 export type LinePath = (key: string) => NamePath;
 
@@ -25,7 +30,7 @@ export interface LineField<L> {
   checked?: boolean;
   rules?: FormRule[];
   align?: 'end';
-  className?: string;
+  width?: number;
 }
 
 export interface LineInfo<L> {
@@ -44,7 +49,7 @@ export function textLine<L>(
   return {
     key,
     label,
-    className: span && span > 1 ? 'erp-lines__wide' : 'erp-lines__text',
+    width: span && span > 1 ? sizes.lineColumn.wide : sizes.lineColumn.text,
     input: () => <Input maxLength={maxLength} placeholder={placeholder} />,
   };
 }

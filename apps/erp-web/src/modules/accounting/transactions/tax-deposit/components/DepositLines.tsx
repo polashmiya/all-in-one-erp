@@ -5,6 +5,7 @@ import {
   MoneyInput,
   TitleCell,
   usePlaceholder,
+  sizes,
 } from '@erp/ui';
 import { Form, type TableColumnsType } from 'antd';
 import type { FormListFieldData } from 'antd/es/form/FormList';
@@ -56,7 +57,7 @@ export function DepositLines({ payFrom }: { payFrom: PayFrom }) {
     {
       key: 'amount',
       title: t('deposit.lines.amount'),
-      className: 'erp-lines__money',
+      width: sizes.lineColumn.money,
       align: 'end',
       render: (_, field) => (
         <Form.Item

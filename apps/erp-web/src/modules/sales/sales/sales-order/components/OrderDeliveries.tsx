@@ -1,6 +1,14 @@
+import { useTableKey } from '@/common/documents/line-fields';
 import type { OrderDelivery } from '@erp/api-client';
-import { DetailSection, formatDate, formatMoney, formatNumber, StatusTag } from '@erp/ui';
-import { Space, Table } from 'antd';
+import {
+  DataTable,
+  DetailSection,
+  formatDate,
+  formatMoney,
+  formatNumber,
+  StatusTag,
+} from '@erp/ui';
+import { Space } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ApprovalStatusTag } from '@/common/documents/ApprovalStatusTag';
@@ -9,13 +17,13 @@ import { deliveryPaths } from '../../sales-delivery/constants';
 
 export function OrderDeliveries({ deliveries }: { deliveries: OrderDelivery[] }) {
   const { t } = useTranslation();
+  const settingsKey = useTableKey('deliveries');
 
   return (
     <DetailSection title={t('salesOrder.deliveries')} description={t('salesOrder.deliveriesText')}>
-      <Table<OrderDelivery>
-        size="small"
+      <DataTable<OrderDelivery>
+        settingsKey={settingsKey}
         rowKey="id"
-        pagination={false}
         dataSource={deliveries}
         columns={[
           {

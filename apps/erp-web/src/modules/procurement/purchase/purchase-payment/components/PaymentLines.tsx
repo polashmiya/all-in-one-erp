@@ -5,6 +5,7 @@ import {
   MoneyInput,
   TitleCell,
   usePlaceholder,
+  sizes,
 } from '@erp/ui';
 import { getGetPayableBillsQueryKey, useGetPayableBills } from '@erp/api-client';
 import { Form, type TableColumnsType } from 'antd';
@@ -45,7 +46,7 @@ export function PaymentLines({ paymentId, payFrom }: { paymentId?: number; payFr
   const amount = (key: (typeof AMOUNTS)[number]) => ({
     key,
     title: t(`payment.lines.${key}`),
-    className: advance > 0 ? 'erp-lines__number' : 'erp-lines__money',
+    width: advance > 0 ? sizes.lineColumn.number : sizes.lineColumn.money,
     align: 'end' as const,
     render: (_: unknown, field: FormListFieldData) => (
       <Form.Item

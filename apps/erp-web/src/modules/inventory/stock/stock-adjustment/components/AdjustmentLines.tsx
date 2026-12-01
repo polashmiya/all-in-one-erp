@@ -1,4 +1,4 @@
-import { formatMoney, formatNumber, MoneyInput, usePlaceholder } from '@erp/ui';
+import { formatMoney, formatNumber, MoneyInput, usePlaceholder, sizes } from '@erp/ui';
 import { Form } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { LINE_AMOUNT, QUANTITY_DECIMALS_SHOWN } from '@/common/documents/documents';
@@ -27,7 +27,7 @@ export function AdjustmentLines() {
     label: t('adjustment.lines.rate'),
     align: 'end',
     own: out,
-    className: 'erp-lines__money',
+    width: sizes.lineColumn.money,
     input: (_path, line) =>
       out ? (
         formatMoney(costOf(line))

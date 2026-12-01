@@ -1,6 +1,6 @@
+import { useTableKey } from '@/common/documents/line-fields';
 import type { SalesQuotationVersion } from '@erp/api-client';
-import { DetailSection, formatDate, formatMoney } from '@erp/ui';
-import { Table } from 'antd';
+import { DataTable, DetailSection, formatDate, formatMoney } from '@erp/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ApprovalStatusTag } from '@/common/documents/ApprovalStatusTag';
@@ -14,13 +14,13 @@ export function VersionHistory({
   currentId: number;
 }) {
   const { t } = useTranslation();
+  const settingsKey = useTableKey('versions');
 
   return (
     <DetailSection title={t('quotation.versions')} description={t('quotation.versionsText')}>
-      <Table<SalesQuotationVersion>
-        size="small"
+      <DataTable<SalesQuotationVersion>
+        settingsKey={settingsKey}
         rowKey="id"
-        pagination={false}
         dataSource={versions}
         columns={[
           {

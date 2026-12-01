@@ -33,13 +33,15 @@ export function LinesTable({
   onRemove,
   canRemove = true,
   add,
+  emptyText,
   ...tableProps
-}: Omit<DataTableProps<Row>, 'columns' | 'dataSource' | 'rowKey' | 'summary'> & {
+}: Omit<DataTableProps<Row>, 'columns' | 'dataSource' | 'rowKey' | 'summary' | 'empty'> & {
   rows: Row[];
   columns: ColumnType<Row>[];
   onRemove?: (index: number) => void;
   canRemove?: boolean;
   add?: ReactNode;
+  emptyText?: string;
 }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
@@ -98,9 +100,10 @@ export function LinesTable({
   };
 
   return (
-    <div className="erp-lines__table" ref={ref} onKeyDown={onKeyDown}>
+    <div className={`erp-lines__table${add ? ' has-add' : ''}`} ref={ref} onKeyDown={onKeyDown}>
       <DataTable<Row>
         rowKey="key"
+        locale={{ emptyText: emptyText ?? t('document.lines.none') }}
         dataSource={rows}
         columns={all}
         summary={

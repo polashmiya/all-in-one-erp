@@ -1,4 +1,4 @@
-import { formatMoney, formatNumber, MoneyInput, usePlaceholder } from '@erp/ui';
+import { formatMoney, formatNumber, MoneyInput, usePlaceholder, sizes } from '@erp/ui';
 import { useTranslation } from 'react-i18next';
 import { QUANTITY_DECIMALS_SHOWN } from '@/common/documents/documents';
 import { LineEditor } from '@/common/documents/LineEditor';
@@ -22,7 +22,7 @@ export function RequisitionLines() {
           key: 'rate',
           label: t('requisition.lines.rate'),
           align: 'end',
-          className: 'erp-lines__money',
+          width: sizes.lineColumn.money,
           input: () => (
             <MoneyInput
               compact

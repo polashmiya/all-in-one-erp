@@ -5,6 +5,7 @@ import {
   PercentInput,
   StatusTag,
   usePlaceholder,
+  sizes,
 } from '@erp/ui';
 import { Form, InputNumber } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -74,7 +75,7 @@ export function SalesLines<L extends SalesLineValue>({
       key: 'price',
       label: t('document.lines.price'),
       align: 'end',
-      className: 'erp-lines__money',
+      width: sizes.lineColumn.money,
       own: locked,
       input: (_path, line) =>
         locked ? (
@@ -92,7 +93,7 @@ export function SalesLines<L extends SalesLineValue>({
       key: 'discount',
       label: t('document.lines.discount'),
       align: 'end',
-      className: 'erp-sales__discount',
+      width: sizes.lineColumn.discount,
       own: true,
       input: (path, line, index) =>
         line?.isOfferItem ? (

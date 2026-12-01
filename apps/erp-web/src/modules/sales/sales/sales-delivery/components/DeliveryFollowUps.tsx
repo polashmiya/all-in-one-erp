@@ -1,6 +1,6 @@
+import { useTableKey } from '@/common/documents/line-fields';
 import type { DeliveryFollowUp } from '@erp/api-client';
-import { DetailSection, formatDate, formatMoney } from '@erp/ui';
-import { Table } from 'antd';
+import { DataTable, DetailSection, formatDate, formatMoney } from '@erp/ui';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ApprovalStatusTag } from '@/common/documents/ApprovalStatusTag';
@@ -8,16 +8,16 @@ import { documentLink } from '@/modules/document-registry';
 
 export function DeliveryFollowUps({ rows }: { rows: DeliveryFollowUp[] }) {
   const { t } = useTranslation();
+  const settingsKey = useTableKey('followUps');
 
   return (
     <DetailSection
       title={t('salesDelivery.followUps')}
       description={t('salesDelivery.followUpsText')}
     >
-      <Table<DeliveryFollowUp>
-        size="small"
+      <DataTable<DeliveryFollowUp>
+        settingsKey={settingsKey}
         rowKey={(row) => `${row.feature}:${row.id}`}
-        pagination={false}
         dataSource={rows}
         columns={[
           {

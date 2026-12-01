@@ -1,6 +1,8 @@
+import { LINES_VIEW } from '@/common/documents/documents';
 import { BookOutlined, CalendarOutlined, FileDoneOutlined } from '@ant-design/icons';
 import { getGetJournalQueryKey, useGetJournal, type JournalLineDetail } from '@erp/api-client';
 import {
+  DataTable,
   DetailSection,
   DetailsPageLayout,
   ForbiddenResult,
@@ -8,7 +10,6 @@ import {
   formatMoney,
   TitleCell,
 } from '@erp/ui';
-import { Table } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import '@/common/documents/documents.css';
@@ -72,12 +73,10 @@ export function JournalViewPage() {
       lines={
         <DetailSection title={t('journal.lines.title')}>
           <div className="erp-lines">
-            <Table<JournalLineDetail>
-              size="small"
+            <DataTable<JournalLineDetail>
+              settingsKey={`${JOURNAL_FEATURE}.${LINES_VIEW}`}
               rowKey="id"
-              pagination={false}
               dataSource={journal.lines}
-              scroll={{ x: 'max-content' }}
               columns={[
                 {
                   key: 'account',

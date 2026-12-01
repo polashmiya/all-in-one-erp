@@ -1,5 +1,12 @@
 import type { DocumentItemOption } from '@erp/api-client';
-import { formatMoney, formatNumber, MoneyInput, PercentInput, usePlaceholder } from '@erp/ui';
+import {
+  formatMoney,
+  formatNumber,
+  MoneyInput,
+  PercentInput,
+  usePlaceholder,
+  sizes,
+} from '@erp/ui';
 import { Form } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { pricedTotals, priced, type PricedLine } from '../pricing';
@@ -38,7 +45,7 @@ export function PricedLines<L extends BaseLine & PricedLine>({
     key,
     label: t(`document.lines.${key}`),
     align: 'end',
-    className: 'erp-lines__money',
+    width: sizes.lineColumn.money,
     input: () => (
       <MoneyInput
         compact

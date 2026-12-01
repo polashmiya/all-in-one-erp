@@ -1,3 +1,4 @@
+import { LINES_VIEW } from '@/common/documents/documents';
 import { BankOutlined, CalendarOutlined, FileDoneOutlined } from '@ant-design/icons';
 import {
   getGetTaxDepositQueryKey,
@@ -5,6 +6,7 @@ import {
   type TaxDepositLineDetail,
 } from '@erp/api-client';
 import {
+  DataTable,
   DetailSection,
   DetailsPageLayout,
   ForbiddenResult,
@@ -12,7 +14,6 @@ import {
   formatMoney,
   TitleCell,
 } from '@erp/ui';
-import { Table } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import '@/common/documents/documents.css';
@@ -72,12 +73,10 @@ export function DepositViewPage() {
           description={t('deposit.paymentCount', { count: deposit.lines.length })}
         >
           <div className="erp-lines">
-            <Table<TaxDepositLineDetail>
-              size="small"
+            <DataTable<TaxDepositLineDetail>
+              settingsKey={`${DEPOSIT_FEATURE}.${LINES_VIEW}`}
               rowKey="id"
-              pagination={false}
               dataSource={deposit.lines}
-              scroll={{ x: 'max-content' }}
               columns={[
                 {
                   key: 'payment',

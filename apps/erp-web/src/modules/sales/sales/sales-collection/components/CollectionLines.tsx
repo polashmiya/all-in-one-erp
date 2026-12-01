@@ -8,6 +8,7 @@ import {
   MoneyInput,
   TitleCell,
   usePlaceholder,
+  sizes,
 } from '@erp/ui';
 import { Form, Input, type TableColumnsType } from 'antd';
 import type { FormListFieldData } from 'antd/es/form/FormList';
@@ -74,7 +75,7 @@ export function CollectionLines({
     {
       key: 'bill',
       title: t('collection.lines.bill'),
-      className: 'erp-lines__item',
+      width: sizes.lineColumn.item,
       render: (_, field) => {
         const line = lines[field.name];
         return (
@@ -99,7 +100,7 @@ export function CollectionLines({
     {
       key: 'collectionAmount',
       title: t('collection.lines.collectionAmount'),
-      className: 'erp-lines__money',
+      width: sizes.lineColumn.money,
       align: 'end',
       render: (_, field) => (
         <Form.Item

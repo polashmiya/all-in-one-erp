@@ -17,6 +17,7 @@ import { useFeatureAccess } from '@/common/hooks/useFeatureAccess';
 import { useUnitKey } from '@/common/master-data';
 import type { DocumentPaths } from './documents';
 import { ApprovalStatusTag } from './ApprovalStatusTag';
+import { LineConfig } from './line-fields';
 import { useApprovalActions, type ApprovalCalls } from './useApprovalActions';
 import { useDocumentSections } from './useDocumentSections';
 
@@ -72,7 +73,7 @@ export function DocumentView<T extends ViewDocument>({
   const extra = [{ key: 'lines', content: lines }, ...sections, ...recordSections];
 
   return (
-    <>
+    <LineConfig.Provider value={config}>
       <DetailsPageLayout
         crumbs={[document.code]}
         header={{
@@ -110,6 +111,6 @@ export function DocumentView<T extends ViewDocument>({
         )}
       />
       {modal}
-    </>
+    </LineConfig.Provider>
   );
 }

@@ -1,8 +1,9 @@
-import { DetailSection, formatNumber, TitleCell } from '@erp/ui';
-import { Table, type TableColumnsType } from 'antd';
+import { DataTable, DetailSection, formatNumber, TitleCell } from '@erp/ui';
+import type { TableColumnsType } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { QUANTITY_DECIMALS_SHOWN } from './documents';
+import { LINES_VIEW, QUANTITY_DECIMALS_SHOWN } from './documents';
+import { useTableKey } from './line-fields';
 import { LineTotals, type LineTotal } from './LineTotals';
 import './documents.css';
 
@@ -26,6 +27,7 @@ export function LinesView<T extends ViewLine>({
   details?: (line: T) => ReactNode;
 }) {
   const { t } = useTranslation();
+  const settingsKey = useTableKey(LINES_VIEW);
 
   const allColumns: TableColumnsType<T> = [
     {
@@ -49,13 +51,11 @@ export function LinesView<T extends ViewLine>({
       description={t('document.itemCount', { count: rows.length })}
     >
       <div className="erp-lines">
-        <Table<T>
-          size="small"
+        <DataTable<T>
+          settingsKey={settingsKey}
           rowKey="id"
-          pagination={false}
           dataSource={rows}
           columns={allColumns}
-          scroll={{ x: 'max-content' }}
           expandable={
             details && {
               expandedRowRender: (line) => (

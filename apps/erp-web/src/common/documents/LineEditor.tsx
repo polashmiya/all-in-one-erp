@@ -1,7 +1,7 @@
 import { PlusOutlined } from '@ant-design/icons';
 import type { ConfigField, DocumentItemOption } from '@erp/api-client';
 import { defaultsOf, lineSection, useText } from '@erp/metadata-engine';
-import { DetailSection, StatusTag, TitleCell, usePlaceholder } from '@erp/ui';
+import { DetailSection, StatusTag, TitleCell, usePlaceholder, sizes } from '@erp/ui';
 import { Form, InputNumber, type FormRule } from 'antd';
 import type { FormListFieldData } from 'antd/es/form/FormList';
 import type { ColumnType } from 'antd/es/table';
@@ -84,7 +84,7 @@ export function LineEditor<L extends BaseLine>({
       key: LINE_ITEM,
       label: t('document.lines.item'),
       own: true,
-      className: 'erp-lines__item',
+      width: sizes.lineColumn.item,
       input: (path, line) => (
         <>
           <TitleCell
@@ -150,7 +150,7 @@ export function LineEditor<L extends BaseLine>({
       title: labelOf(field, c),
       align: field.align,
       fixed: field.key === LINE_ITEM ? ('left' as const) : undefined,
-      className: field.className ?? 'erp-lines__number',
+      width: field.width ?? sizes.lineColumn.number,
       render: (_: unknown, row: FormListFieldData) => {
         const line = lines[row.name];
         const path: LinePath = (key) => [row.name, key];
@@ -216,7 +216,7 @@ export function LineEditor<L extends BaseLine>({
                   setDuplicate(false);
                   remove(index);
                 }}
-                empty={{ title: t(fixed ? 'document.lines.emptyFixed' : 'document.lines.empty') }}
+                emptyText={fixed ? t('document.lines.emptyFixed') : undefined}
                 add={
                   !fixed && (
                     <div className="erp-lines__adder">

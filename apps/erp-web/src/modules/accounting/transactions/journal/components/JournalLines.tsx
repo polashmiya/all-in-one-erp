@@ -6,7 +6,7 @@ import {
   useGetSupplierOptions,
 } from '@erp/api-client';
 import { selectOptions, type LookupItem } from '@erp/metadata-engine';
-import { DetailSection, formatMoney, MoneyInput, usePlaceholder } from '@erp/ui';
+import { DetailSection, formatMoney, MoneyInput, usePlaceholder, sizes } from '@erp/ui';
 import { Button, Form, Input, Select, type TableColumnsType } from 'antd';
 import type { FormListFieldData } from 'antd/es/form/FormList';
 import { useTranslation } from 'react-i18next';
@@ -38,7 +38,7 @@ export function JournalLines() {
   const side = (key: (typeof SIDES)[number]) => ({
     key,
     title: t(`accounting.${key}`),
-    className: 'erp-lines__money',
+    width: sizes.lineColumn.money,
     align: 'end' as const,
     render: (_: unknown, field: FormListFieldData) => {
       const other = key === 'debit' ? 'credit' : 'debit';
@@ -75,7 +75,7 @@ export function JournalLines() {
   ) => ({
     key,
     title: t(`journal.lines.${key}`),
-    className: 'erp-lines__money',
+    width: sizes.lineColumn.money,
     render: (_: unknown, field: FormListFieldData) => (
       <Form.Item
         name={[field.name, name]}
@@ -109,7 +109,7 @@ export function JournalLines() {
     {
       key: 'account',
       title: t('accounting.account'),
-      className: 'erp-lines__item',
+      width: sizes.lineColumn.item,
       render: (_, field) => (
         <div className="erp-lines__cell">
           <Form.Item

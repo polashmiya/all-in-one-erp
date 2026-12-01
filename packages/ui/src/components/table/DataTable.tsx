@@ -54,6 +54,9 @@ const columnKey = <T,>(column: ColumnType<T>, index: number) =>
 
 const movable = <T,>(column: ColumnType<T>) => !column.fixed && typeof column.title === 'string';
 
+const sizable = <T,>(column: ColumnType<T>) =>
+  column.fixed !== 'right' && typeof column.title === 'string';
+
 export function DataTable<T extends object>({
   header,
   selection,
@@ -122,7 +125,7 @@ export function DataTable<T extends object>({
           }
         : c,
     )
-    .map((c) => (customizable(c) ? resizable(c) : c))
+    .map((c) => (sizable(c) ? resizable(c) : c))
     .map((c) => (c.fixed && screens.md === false ? { ...c, fixed: undefined } : c));
 
   const onChange: TableProps<T>['onChange'] = (pag, filters, sorter, extra) => {

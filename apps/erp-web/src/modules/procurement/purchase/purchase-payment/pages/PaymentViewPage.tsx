@@ -1,3 +1,4 @@
+import { LINES_VIEW } from '@/common/documents/documents';
 import { BankOutlined, CalendarOutlined, ShopOutlined, WalletOutlined } from '@ant-design/icons';
 import {
   getGetPurchasePaymentQueryKey,
@@ -5,6 +6,7 @@ import {
   type PurchasePaymentLineDetail,
 } from '@erp/api-client';
 import {
+  DataTable,
   DetailSection,
   DetailsPageLayout,
   ForbiddenResult,
@@ -12,7 +14,6 @@ import {
   formatMoney,
   TitleCell,
 } from '@erp/ui';
-import { Table } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { useFeatureAccess } from '@/common/hooks/useFeatureAccess';
@@ -108,12 +109,10 @@ export function PaymentViewPage() {
             description={t('payment.billCount', { count: payment.lines.length })}
           >
             <div className="erp-lines">
-              <Table<PurchasePaymentLineDetail>
-                size="small"
+              <DataTable<PurchasePaymentLineDetail>
+                settingsKey={`${PAYMENT_FEATURE}.${LINES_VIEW}`}
                 rowKey="id"
-                pagination={false}
                 dataSource={payment.lines}
-                scroll={{ x: 'max-content' }}
                 columns={[
                   {
                     key: 'bill',
