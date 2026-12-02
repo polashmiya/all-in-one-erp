@@ -124,6 +124,17 @@ If the site shows an error, open the logs in the control panel. A wrong connecti
    | `VITE_APP_NAME`     | `myErp`                                            |
 
 5. **Save and Deploy**.
+6. **Settings** → **Builds & deployments** → **Build watch paths** → **Include paths**:
+
+   ```
+   apps/erp-web/*
+   packages/*
+   package.json
+   pnpm-lock.yaml
+   ```
+
+   Now a push builds this app only when one of these paths changed, so backend-only pushes do not use up the 500
+   builds a month.
 
 Refreshing a deep link does not give a 404: Cloudflare Pages serves `index.html` when the build has no `404.html`.
 
@@ -135,6 +146,7 @@ Repeat step 4 with:
 - Build command: `pnpm --filter @erp/panel-web build`
 - Build output directory: `apps/panel-web/dist`
 - `VITE_APP_NAME`: `myErp Panel`
+- Build watch paths: `apps/panel-web/*`, `packages/*`, `package.json`, `pnpm-lock.yaml`
 
 ## Step 6: CORS and first login
 
@@ -146,7 +158,7 @@ Repeat step 4 with:
 
 ## Updating later
 
-- Web and Panel: every push to `main` rebuilds and deploys both on Cloudflare.
+- Web and Panel: a push to `main` rebuilds and deploys an app on Cloudflare when its watch paths changed.
 - API: publish again (step 3). New migrations run on start.
 
 ## Good to know
