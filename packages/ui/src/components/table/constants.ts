@@ -11,3 +11,6 @@ export const PICKER_COLUMN_KEY = 'columns';
 
 export const COLUMN_MIN_WIDTH = 40;
 export const COLUMN_MAX_WIDTH = 2000;
+
+export const STATUS_COLUMN_KEYS = ['status', 'isActive'];
+export const CARD_META_COLUMNS = 2;

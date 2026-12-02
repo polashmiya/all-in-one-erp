@@ -75,7 +75,11 @@ export function ActionButton({ action, size }: { action: ActionItem; size?: Acti
   }
 
   if (action.tooltip || iconOnly) {
-    control = <Tooltip title={action.tooltip ?? action.label}>{control}</Tooltip>;
+    control = (
+      <Tooltip title={action.tooltip ?? action.label} rootClassName="erp-action-tip">
+        {control}
+      </Tooltip>
+    );
   }
 
   return control;

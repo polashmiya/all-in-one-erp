@@ -15,6 +15,7 @@ import {
   ROW_ACTION_SIZE,
 } from './constants';
 import { ResizableHeaderCell } from './ResizableHeaderCell';
+import { CardList } from './CardList';
 import { arrange, useTableSettings } from './table-settings';
 
 export interface DataTablePagination {
@@ -47,6 +48,7 @@ export interface DataTableProps<T> extends Omit<
   settingsKey: string;
   defaultHidden?: string[];
   lockedColumns?: string[];
+  mobileCards?: boolean;
 }
 
 const columnKey = <T,>(column: ColumnType<T>, index: number) =>
@@ -70,12 +72,14 @@ export function DataTable<T extends object>({
   settingsKey,
   defaultHidden,
   lockedColumns = [],
+  mobileCards = false,
   columns = [],
   locale,
   ...tableProps
 }: DataTableProps<T>) {
   const { t } = useTranslation();
   const screens = Grid.useBreakpoint();
+  const cards = mobileCards && screens.md === false;
   const { settings, customized, update, reset } = useTableSettings(settingsKey, defaultHidden);
   const [resizing, setResizing] = useState<{ key: string; width: number }>();
   const selected = selection?.selectedKeys ?? [];
@@ -186,10 +190,28 @@ export function DataTable<T extends object>({
 
   const firstLoad = loading && !tableProps.dataSource?.length;
   const refreshing = loading && !firstLoad;
+  const emptyText = firstLoad ? (
+    <Skeleton active title={false} paragraph={{ rows: 6 }} className="erp-table__skeleton" />
+  ) : empty ? (
+    <EmptyState
+      title={empty.title}
+      description={empty.description}
+      actions={empty.actions?.length ? <ActionGroup actions={empty.actions} /> : undefined}
+    />
+  ) : (
+    locale?.emptyText
+  );
+  const { rowKey } = tableProps;
+  const keyOf = (row: T, index: number): Key =>
+    typeof rowKey === 'function'
+      ? rowKey(row, index)
+      : rowKey
+        ? ((row as Record<PropertyKey, Key>)[rowKey] ?? index)
+        : index;
 
   return (
     <section
-      className={`erp-card erp-table${fill ? ' is-fill' : ''}${refreshing ? ' is-refreshing' : ''}`}
+      className={`erp-card erp-table${fill ? ' is-fill' : ''}${refreshing ? ' is-refreshing' : ''}${cards ? ' is-cards' : ''}`}
       aria-busy={loading}
     >
       {refreshing && <div className="erp-progress" />}
@@ -211,51 +233,45 @@ export function DataTable<T extends object>({
         </div>
       )}
 
-      <div className="erp-table__scroll">
-        <Table<T>
-          size="middle"
-          columns={tableColumns}
-          pagination={false}
-          scroll={{ x: 'max-content' }}
-          rowSelection={
-            selection
-              ? {
-                  selectedRowKeys: selected,
-                  onChange: (keys) => selection.onChange(keys),
-                  columnWidth: 44,
-                  preserveSelectedRowKeys: true,
-                }
-              : undefined
-          }
-          locale={{
-            ...locale,
-            emptyText: firstLoad ? (
-              <Skeleton
-                active
-                title={false}
-                paragraph={{ rows: 6 }}
-                className="erp-table__skeleton"
-              />
-            ) : empty ? (
-              <EmptyState
-                title={empty.title}
-                description={empty.description}
-                actions={
-                  empty.actions?.length ? <ActionGroup actions={empty.actions} /> : undefined
-                }
-              />
-            ) : (
-              locale?.emptyText
-            ),
-          }}
-          {...tableProps}
-          components={{
-            ...tableProps.components,
-            header: { ...tableProps.components?.header, cell: ResizableHeaderCell },
-          }}
-          onChange={onChange}
+      {cards ? (
+        <CardList<T>
+          columns={pinnedLast ? visibleColumns.slice(0, -1) : visibleColumns}
+          actions={pinnedLast ? visibleColumns.at(-1) : undefined}
+          rows={tableProps.dataSource ?? []}
+          rowKey={keyOf}
+          onRow={tableProps.onRow}
+          selection={selection}
+          sort={sort}
+          onSortChange={onSortChange}
+          empty={typeof emptyText === 'function' ? emptyText() : emptyText}
         />
-      </div>
+      ) : (
+        <div className="erp-table__scroll">
+          <Table<T>
+            size="middle"
+            columns={tableColumns}
+            pagination={false}
+            scroll={{ x: 'max-content' }}
+            rowSelection={
+              selection
+                ? {
+                    selectedRowKeys: selected,
+                    onChange: (keys) => selection.onChange(keys),
+                    columnWidth: 44,
+                    preserveSelectedRowKeys: true,
+                  }
+                : undefined
+            }
+            locale={{ ...locale, emptyText }}
+            {...tableProps}
+            components={{
+              ...tableProps.components,
+              header: { ...tableProps.components?.header, cell: ResizableHeaderCell },
+            }}
+            onChange={onChange}
+          />
+        </div>
+      )}
 
       {pagination && range && (
         <footer className="erp-table__foot">

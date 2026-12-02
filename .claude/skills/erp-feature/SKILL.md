@@ -118,6 +118,7 @@ Every screen in both apps looks and works the same way. The shared templates alr
 - The row-number column (SL) is hidden by default and can be turned on from the column picker, which sits in the last column's header; do not add your own. Money and numbers are right-aligned (`formatMoney`, `formatNumber`).
 - Row actions: `view` and `edit` stay as inline icons. Everything else uses `inMenu: true` (activate or deactivate, duplicate, delete with `confirm`). Never put a switch in a row.
 - Clicking a row opens the record (`onRowClick`; `MasterListPage` does this).
+- On phones `ListPageLayout` shows each row as a card built from the columns: the identity column on top, then the status (`status` / `isActive`), the next two columns and the first right-aligned amount; all row actions go in the ⋮ menu. So keep the column order above. Reports keep the table (`mobileCards={false}`).
 - The status filter is `views` (All / Active / Inactive with counts), shown as the "View" dropdown. Other filters are `filters`. The template keeps both in a collapsed panel at the top of the table card that the header's filter icon opens and closes. Search has the `/` shortcut and New has `n`.
 
 **Forms**

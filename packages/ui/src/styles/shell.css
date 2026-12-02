@@ -1442,6 +1442,7 @@
 }
 
 @media (hover: none) {
+  .erp-action-tip,
   .erp-kbd[aria-hidden='true'] {
     display: none;
   }

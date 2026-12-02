@@ -130,6 +130,7 @@ export function ReportPage<T extends object, F extends ListFilters, V extends st
       loading={loading}
       onRowClick={onRowClick}
       empty={empty}
+      mobileCards={false}
     />
   );
 }

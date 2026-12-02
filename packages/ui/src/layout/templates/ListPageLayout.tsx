@@ -1,5 +1,5 @@
 import { FilterFilled, FilterOutlined } from '@ant-design/icons';
-import { Button, Tooltip, type InputRef, type TableColumnsType } from 'antd';
+import { Button, Grid, Tooltip, type InputRef, type TableColumnsType } from 'antd';
 import { useRef, useState, type Key, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
@@ -61,6 +61,7 @@ export interface ListPageLayoutProps<
   drafts?: ListDrafts;
   extra?: ReactNode;
   body?: ReactNode;
+  mobileCards?: boolean;
 }
 
 const SEARCH_KEY = '/';
@@ -102,12 +103,14 @@ export function ListPageLayout<
   drafts,
   extra,
   body,
+  mobileCards = true,
 }: ListPageLayoutProps<T, F, V, S>) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const [filtersOpen, setFiltersOpen] = useState(false);
   const searchRef = useRef<InputRef>(null);
   const runAction = useRunAction();
+  const phone = Grid.useBreakpoint().md === false;
   const newAction = actions?.find((a) => a.key === 'new' && !a.hidden && !a.disabled);
 
   useHotkey(SEARCH_KEY, () => searchRef.current?.focus(), { enabled: !!search });
@@ -128,7 +131,7 @@ export function ListPageLayout<
           align: 'end',
           fixed: 'right',
           width: rowActionsWidth(rows?.[0] && rowActions(rows[0])),
-          render: (_value, row) => <RowActions actions={rowActions(row)} />,
+          render: (_value, row) => <RowActions actions={rowActions(row)} compact={phone} />,
         },
       ]
     : [];
@@ -220,6 +223,7 @@ export function ListPageLayout<
       ) : (
         <DataTable<T>
           fill
+          mobileCards={mobileCards}
           header={filterRow}
           settingsKey={pathname}
           defaultHidden={[SERIAL_COLUMN_KEY]}
