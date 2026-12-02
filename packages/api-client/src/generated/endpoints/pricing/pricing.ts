@@ -5,19 +5,30 @@
  * Configurable ERP API. `/api/panel/*` serves the internal configuration Panel, `/api/erp/*` serves the client ERP app. Authenticate with the bearer token from the matching `/auth/login`; ERP calls that work on business-unit data also send `X-Business-Unit: {id}`.
  * OpenAPI spec version: v1
  */
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
+  DataTag,
+  DefinedInitialDataOptions,
+  DefinedUseQueryResult,
   MutationFunction,
   QueryClient,
+  QueryFunction,
+  QueryKey,
+  UndefinedInitialDataOptions,
   UseMutationOptions,
   UseMutationResult,
+  UseQueryOptions,
+  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
+  GetPricingTargetOptionsParams,
   HttpValidationProblemDetails,
-  PricedLine,
   PricingRequest,
+  PricingResult,
   ProblemDetails,
+  TargetKind,
+  TargetOption,
 } from '../../model';
 
 import { customFetch } from '../../../http/client.ts';
@@ -29,17 +40,32 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
+  for (const key of Object.keys(query)) {
+    // The explicit queryKey always wins, matching the previous
+    // `{ ...query, queryKey }` spread where it was set last.
+    if (key === 'queryKey') continue;
+    Object.defineProperty(result, key, {
+      enumerable: true,
+      configurable: true,
+      get: () => (query as Record<string, unknown>)[key],
+    });
+  }
+  return result;
+};
+
 export const getApplyPricingUrl = () => {
   return `/api/erp/pricing/apply`;
 };
 
 /**
- * @summary The price of each line for the customer, price type and date: customer list, group list, price type list, else the item's sales price
+ * @summary Price, rule discount and free items of each line, and the order discount, for the customer, document and date
  */
 export const applyPricing = async (
   pricingRequest: PricingRequest,
   options?: Parameters<typeof customFetch>[1],
-): Promise<PricedLine[]> => {
+): Promise<PricingResult> => {
   const getHeaders = (
     h?: NonNullable<RequestInit['headers']>,
   ): Record<string, string | readonly string[]> => {
@@ -59,7 +85,7 @@ export const applyPricing = async (
     }
     return headers;
   };
-  return customFetch<PricedLine[]>(getApplyPricingUrl(), {
+  return customFetch<PricingResult>(getApplyPricingUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
@@ -111,7 +137,7 @@ export type ApplyPricingMutationError = ErrorType<HttpValidationProblemDetails |
 export type ApplyPricingMutationVariables = { data: BodyType<PricingRequest> };
 
 /**
- * @summary The price of each line for the customer, price type and date: customer list, group list, price type list, else the item's sales price
+ * @summary Price, rule discount and free items of each line, and the order discount, for the customer, document and date
  */
 export const useApplyPricing = <
   TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
@@ -135,3 +161,273 @@ export const useApplyPricing = <
 > => {
   return useMutation(getApplyPricingMutationOptions(options), queryClient);
 };
+export const getGetPricingTargetKindsUrl = () => {
+  return `/api/erp/pricing/target-kinds`;
+};
+
+/**
+ * @summary What a pricing rule can be limited to: customers, groups, items, categories and more
+ */
+export const getPricingTargetKinds = async (
+  options?: Parameters<typeof customFetch>[1],
+): Promise<TargetKind[]> => {
+  return customFetch<TargetKind[]>(getGetPricingTargetKindsUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetPricingTargetKindsQueryKey = () => {
+  return [`/api/erp/pricing/target-kinds`] as const;
+};
+
+export const getGetPricingTargetKindsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPricingTargetKinds>>,
+  TError = ErrorType<ProblemDetails>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getPricingTargetKinds>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPricingTargetKindsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPricingTargetKinds>>> = ({ signal }) =>
+    getPricingTargetKinds({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPricingTargetKinds>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPricingTargetKindsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPricingTargetKinds>>
+>;
+export type GetPricingTargetKindsQueryError = ErrorType<ProblemDetails>;
+
+export function useGetPricingTargetKinds<
+  TData = Awaited<ReturnType<typeof getPricingTargetKinds>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPricingTargetKinds>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPricingTargetKinds>>,
+          TError,
+          Awaited<ReturnType<typeof getPricingTargetKinds>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPricingTargetKinds<
+  TData = Awaited<ReturnType<typeof getPricingTargetKinds>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPricingTargetKinds>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPricingTargetKinds>>,
+          TError,
+          Awaited<ReturnType<typeof getPricingTargetKinds>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPricingTargetKinds<
+  TData = Awaited<ReturnType<typeof getPricingTargetKinds>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPricingTargetKinds>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary What a pricing rule can be limited to: customers, groups, items, categories and more
+ */
+
+export function useGetPricingTargetKinds<
+  TData = Awaited<ReturnType<typeof getPricingTargetKinds>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPricingTargetKinds>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPricingTargetKindsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetPricingTargetOptionsUrl = (params: GetPricingTargetOptionsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/erp/pricing/target-options?${stringifiedParams}`
+    : `/api/erp/pricing/target-options`;
+};
+
+/**
+ * @summary Up to 20 active values of one target kind matching the search
+ */
+export const getPricingTargetOptions = async (
+  params: GetPricingTargetOptionsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<TargetOption[]> => {
+  return customFetch<TargetOption[]>(getGetPricingTargetOptionsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetPricingTargetOptionsQueryKey = (params?: GetPricingTargetOptionsParams) => {
+  return [`/api/erp/pricing/target-options`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetPricingTargetOptionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPricingTargetOptions>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: GetPricingTargetOptionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPricingTargetOptions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPricingTargetOptionsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPricingTargetOptions>>> = ({
+    signal,
+  }) => getPricingTargetOptions(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPricingTargetOptions>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPricingTargetOptionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPricingTargetOptions>>
+>;
+export type GetPricingTargetOptionsQueryError = ErrorType<ProblemDetails>;
+
+export function useGetPricingTargetOptions<
+  TData = Awaited<ReturnType<typeof getPricingTargetOptions>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: GetPricingTargetOptionsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPricingTargetOptions>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPricingTargetOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getPricingTargetOptions>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPricingTargetOptions<
+  TData = Awaited<ReturnType<typeof getPricingTargetOptions>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: GetPricingTargetOptionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPricingTargetOptions>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPricingTargetOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getPricingTargetOptions>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPricingTargetOptions<
+  TData = Awaited<ReturnType<typeof getPricingTargetOptions>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: GetPricingTargetOptionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPricingTargetOptions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Up to 20 active values of one target kind matching the search
+ */
+
+export function useGetPricingTargetOptions<
+  TData = Awaited<ReturnType<typeof getPricingTargetOptions>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: GetPricingTargetOptionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPricingTargetOptions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPricingTargetOptionsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

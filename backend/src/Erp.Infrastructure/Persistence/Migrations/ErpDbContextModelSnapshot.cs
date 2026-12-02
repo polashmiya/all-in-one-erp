@@ -5644,6 +5644,213 @@ namespace Erp.Infrastructure.Persistence.Migrations
                     b.ToTable("PricingAdjustment", (string)null);
                 });
 
+            modelBuilder.Entity("Erp.Core.Domain.Sales.PricingRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("PricingRuleID")
+                        .HasColumnOrder(0);
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("AccountID")
+                        .HasColumnOrder(14);
+
+                    b.Property<string>("AppliesOn")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnOrder(7);
+
+                    b.Property<Guid>("BusinessUnitId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("BusinessUnitID")
+                        .HasColumnOrder(15);
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasColumnName("PricingRuleCode")
+                        .HasColumnOrder(1);
+
+                    b.Property<string>("CountedOn")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnOrder(9);
+
+                    b.Property<DateTime?>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnOrder(18);
+
+                    b.Property<Guid?>("CreatedById")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("CreatedByID")
+                        .HasColumnOrder(19);
+
+                    b.Property<string>("CustomData")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnOrder(22);
+
+                    b.Property<bool>("ForDelivery")
+                        .HasColumnType("bit")
+                        .HasColumnOrder(12);
+
+                    b.Property<bool>("ForOrder")
+                        .HasColumnType("bit")
+                        .HasColumnOrder(11);
+
+                    b.Property<bool>("ForQuotation")
+                        .HasColumnType("bit")
+                        .HasColumnOrder(10);
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasColumnName("isActive")
+                        .HasColumnOrder(16);
+
+                    b.Property<bool>("IsExclusive")
+                        .HasColumnType("bit")
+                        .HasColumnOrder(6);
+
+                    b.Property<DateTime?>("ModifiedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnOrder(21);
+
+                    b.Property<Guid?>("ModifiedById")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ModifiedByID")
+                        .HasColumnOrder(20);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("PricingRuleName")
+                        .HasColumnOrder(2);
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int")
+                        .HasColumnOrder(5);
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnOrder(13);
+
+                    b.Property<string>("SlabOn")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnOrder(8);
+
+                    b.Property<DateTime?>("TransactionDate")
+                        .HasColumnType("datetime")
+                        .HasColumnOrder(17);
+
+                    b.Property<DateOnly>("ValidFrom")
+                        .HasColumnType("date")
+                        .HasColumnOrder(3);
+
+                    b.Property<DateOnly?>("ValidTo")
+                        .HasColumnType("date")
+                        .HasColumnOrder(4);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("BusinessUnitId", "Code")
+                        .IsUnique();
+
+                    b.HasIndex("BusinessUnitId", "IsActive", "ValidFrom");
+
+                    b.ToTable("PricingRule", (string)null);
+                });
+
+            modelBuilder.Entity("Erp.Core.Domain.Sales.PricingRuleSlab", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("PricingRuleSlabID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("ForEvery")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("FreeItemId")
+                        .HasColumnType("int")
+                        .HasColumnName("FreeItemID");
+
+                    b.Property<decimal>("FreeQuantity")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal>("FromValue")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int>("PricingRuleId")
+                        .HasColumnType("int")
+                        .HasColumnName("PricingRuleID");
+
+                    b.Property<string>("Reward")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FreeItemId");
+
+                    b.HasIndex("PricingRuleId");
+
+                    b.ToTable("PricingRuleSlab", (string)null);
+                });
+
+            modelBuilder.Entity("Erp.Core.Domain.Sales.PricingRuleTarget", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("PricingRuleTargetID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("PricingRuleId")
+                        .HasColumnType("int")
+                        .HasColumnName("PricingRuleID");
+
+                    b.Property<int>("ValueId")
+                        .HasColumnType("int")
+                        .HasColumnName("ValueID");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PricingRuleId", "Kind", "ValueId")
+                        .IsUnique();
+
+                    b.ToTable("PricingRuleTarget", (string)null);
+                });
+
             modelBuilder.Entity("Erp.Core.Domain.Sales.SalesCollection", b =>
                 {
                     b.Property<int>("Id")
@@ -10102,6 +10309,46 @@ namespace Erp.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Erp.Core.Domain.Sales.PricingRule", b =>
+                {
+                    b.HasOne("Erp.Core.Domain.Tenancy.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Erp.Core.Domain.Tenancy.BusinessUnit", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessUnitId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Erp.Core.Domain.Sales.PricingRuleSlab", b =>
+                {
+                    b.HasOne("Erp.Core.Domain.Inventory.Item", "FreeItem")
+                        .WithMany()
+                        .HasForeignKey("FreeItemId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Erp.Core.Domain.Sales.PricingRule", null)
+                        .WithMany("Slabs")
+                        .HasForeignKey("PricingRuleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FreeItem");
+                });
+
+            modelBuilder.Entity("Erp.Core.Domain.Sales.PricingRuleTarget", b =>
+                {
+                    b.HasOne("Erp.Core.Domain.Sales.PricingRule", null)
+                        .WithMany("Targets")
+                        .HasForeignKey("PricingRuleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Erp.Core.Domain.Sales.SalesCollection", b =>
                 {
                     b.HasOne("Erp.Core.Domain.Tenancy.Account", null)
@@ -10806,6 +11053,13 @@ namespace Erp.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Erp.Core.Domain.Sales.PriceList", b =>
                 {
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("Erp.Core.Domain.Sales.PricingRule", b =>
+                {
+                    b.Navigation("Slabs");
+
+                    b.Navigation("Targets");
                 });
 
             modelBuilder.Entity("Erp.Core.Domain.Sales.SalesCollection", b =>

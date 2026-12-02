@@ -16,15 +16,12 @@ internal static class SalesData
 {
     public static Task RecordPricesAsync(
         ErpDbContext db, string feature, IBusinessUnitOwned document, int documentId, DateOnly date, int customerId,
-        int? priceTypeId, IEnumerable<SalesLine> lines, CancellationToken cancellationToken)
-    {
-        var ordered = lines.OrderBy(l => l.Sequence).ToList();
-        return PricingEngine.RecordAsync(
-            db, feature, documentId, document.AccountId, document.BusinessUnitId,
-            new PricingRequest(date, customerId, priceTypeId, [.. ordered.Select(l => new PricingLine(l.ItemId, l.Quantity))]),
-            [.. ordered.Select(l => (decimal?)l.Price)],
+        int? priceTypeId, int? paymentTypeId, IEnumerable<SalesLine> lines, CancellationToken cancellationToken) =>
+        PricingEngine.RecordAsync(
+            db, feature, documentId, document.AccountId, document.BusinessUnitId, date, customerId, priceTypeId, paymentTypeId,
+            [.. lines.OrderBy(l => l.Sequence).Select(l => new DocumentLineFacts(
+                l.Sequence, l.ItemId, l.Quantity, l.Price, l.DiscountAmount, l is SalesDocumentLine { IsOfferItem: true }))],
             cancellationToken);
-    }
 
     public static async Task CheckAsync(
         ErpDbContext db, SaveSalesDocumentRequest request, SaveSalesDocumentRequest? existing, Dictionary<string, string[]> errors,

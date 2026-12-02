@@ -14,4 +14,8 @@ export interface PricingRequest {
   /** @nullable */
   priceTypeId: number | null;
   lines: PricingLine[];
+  /** @nullable */
+  feature?: string | null;
+  /** @nullable */
+  paymentTypeId?: number | null;
 }

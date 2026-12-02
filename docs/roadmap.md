@@ -830,58 +830,41 @@ every user can still change a price on a document; no bulk setup for now. `Item.
 
 Left for later: bulk setup (category, copy with +/- %, Excel), a permission to change prices, a purchase price list.
 
-### Phase 32 — Pricing Rule (discounts and offers)
+### Phase 32 — Pricing Rule (done 2026-12-02)
 
-Menu: Sales › Setup › Pricing Rule (`sales.pricing-rule`).
+Owner's answers (2026-12-02): no approval (active or inactive only); a user can change or remove an automatic discount,
+like a price; one line rule per line (plus one order rule); no separate account, offer report or supplier contribution
+for now.
 
-Tables (migration `PricingRule`):
+- Menu: Sales › Setup › Discounts & Offers (`sales.pricing-rule`, view, create, edit, export), a configurable screen
+  (`PricingRuleManifest`: name, dates, priority, exclusive, applies on, slabs count, count, documents, remarks). The
+  form adds two hand-built cards: "Who and what" (one search box per target kind, from
+  `/api/erp/pricing/target-kinds` and `/target-options`, so a new kind needs no form change) and "Slabs" (from,
+  reward, value, free item, free quantity, for every).
+- Tables (migration `PricingRule`): `PricingRule`, `PricingRuleTarget` (kind, value id) and `PricingRuleSlab`. Target
+  kinds live in `PricingTargets` (customer, customer group, price type, territory, payment type, item, minor, sub
+  category, category, department, supplier) with their side and rank. Rewards: percent, amount, amount per unit,
+  fixed rate, free item (the same item when none is chosen). A rule on the order total gives a percent or an amount.
+  Fixed choices (applies on, slabs count, count) are string keys with their options and texts in the ERP.
+- `PricingEngine.PriceAsync`: price list price, then one line rule per line (lower priority, then the higher item rank,
+  then the higher customer rank, then the bigger discount), an exclusive winner drops every other rule, then one order
+  rule shared over its lines (`SalesPricing.Shares`); an exclusive order rule drops the line rules. "All matching
+  lines together" counts the lines of the rule's items as one slab. `POST /api/erp/pricing/apply` returns the lines,
+  the free lines and the order discount.
+- Sales forms (`useAutoPricing`, `auto-pricing.ts`): the rule discount goes in as an amount discount and the rule
+  shows under "Price / offer". Free lines are added under their paid line on orders and direct deliveries (quotation
+  lines have no free flag) and are rebuilt when the quantity changes. A price or discount the user typed, and every
+  saved line, is kept. On save the server records rule use (`PricingAdjustment`, source `rule`); a used rule keeps
+  its targets, slabs and settings.
+- Free lines are not linked to their paid line in the database (`ParentRowId` stays empty); the rule is recorded
+  for the free line instead.
+- Checked with `PricingRuleTests` (category slabs and the more specific rule, buy 10 get 1 free for every, order rule
+  share, exclusive and ended rules, a used rule keeps its slabs), the `applyPricing` unit test, all other tests,
+  typecheck, lint, web tests and the E2E `pricing-rule.spec.ts` (create a rule with a 10% slab and a free-item slab in
+  the ERP; an order gets the discount, a free line at 20 pieces and loses it again at 3).
 
-- `PricingRule`: code (`PR-00001`), name, valid from, valid to (optional), priority (lower runs first), exclusive (no
-  other rule on the same document), applies on (line or order total), documents (quotation, order, direct delivery),
-  slab on (quantity or amount), counted on (each line, or all matching lines together), active, business unit,
-  `CustomData`, audit columns.
-- `PricingRuleTarget` and `PricingRuleSlab` as in the design above. Slab reward types now: percent, amount, amount per
-  unit, fixed rate, free item.
-- Free items are their own line: price 0, `IsOfferItem`, `OfferItemId`, `ParentRowId` = the paid line. Stock goes out
-  and the cost goes to cost of goods sold, as free lines do now. Rule discounts post like line discounts (net sales),
-  so there is no new posting key.
-
-Which rule wins on a line (one line rule per line for now):
-
-1. Lower priority number.
-2. Same priority: the higher item rank, then the higher customer rank (the most specific kind the rule has).
-3. Still a tie: the bigger discount for the customer.
-
-| Rank | Customer side                         | Item side            |
-| ---- | ------------------------------------- | -------------------- |
-| 5    |                                       | Item                 |
-| 4    |                                       | Minor category       |
-| 3    | Customer                              | Sub category         |
-| 2    | Customer group, price type, territory | Category             |
-| 1    |                                       | Department, supplier |
-| 0    | No customer rows (all)                | No item rows (all)   |
-
-An exclusive winner stops every other rule on the document. Otherwise one order rule runs on the total after line
-discounts and is shared over the lines like "Discount on total" (`SalesPricing.Shares`). Payment type is a target
-kind, so "cash only" needs no extra column.
-
-Steps:
-
-1. Backend: tables, manifest, CRUD, target kinds endpoint, the line and order rule steps with unit tests for every
-   kind, rank, slab, tie and the exclusive flag. API tests, `pnpm gen:api`.
-2. ERP: list, form (header, targets by kind, slabs) and view pages; the sales forms show the rule name on the line and
-   the free lines under their paid line.
-3. E2E: a category slab discount, a customer rule beats a group rule, buy 10 get 1 free, an order total rule, an
-   expired rule is not used.
-
-Ask the owner before building:
-
-- Should a rule need approval before it is used?
-- Can a user change or remove an automatic discount? A maximum manual discount per role?
-- More than one line rule on a line (compound), or always one?
-- Supplier contribution to a discount (`SupplierDiscountContribution*` columns)?
-- A separate "Sales discount" account for rule discounts instead of net sales?
-- An offer report (sales, discount and free items by rule)?
+Left for later: usage limits or budgets, days and hours, excluded items, coupons, loyalty points, an offer report, a
+separate sales discount account, supplier contribution, a permission to change automatic discounts.
 
 ### How later offers plug in
 
@@ -900,12 +883,12 @@ Ask the owner before building:
 
 ## Where we are
 
-Last updated 2026-12-02. Phases 0 to 29 and 31 are done (30 mostly, see its progress), plus table column settings per user: account editing, user access (sessions, username and reset codes,
+Last updated 2026-12-02. Phases 0 to 29, 31 and 32 are done (30 mostly, see its progress), plus table column settings per user: account editing, user access (sessions, username and reset codes,
 Panel ERP users, ERP roles, users and employees), drafts on create forms, Partner Management (customer and
 supplier profiles), Procurement (Purchase Requisition, Purchase Order, Purchase Receive, Purchase Return, Purchase
 Payment, Purchase Report), Inventory, Accounting,
-multi-level approval and Sales (Quotation, Order, Delivery, Return, Collection, reports, Price List).
-Next: phase 32, Pricing Rule (plan above; ask the owner its open questions first), the rest of phase 30,
+multi-level approval and Sales (Quotation, Order, Delivery, Return, Collection, reports, Price List, Discounts & Offers).
+Next: the rest of phase 30, the "Left for later" items of phases 31 and 32 when the owner asks,
 then "Still open for later".
 
 Migrations added after phase 5, all applied automatically by `pnpm dev:api`: `CustomFields`,
@@ -914,7 +897,7 @@ Migrations added after phase 5, all applied automatically by `pnpm dev:api`: `Cu
 `DistrictsThanasAndItemSupplier`, `PurchaseRequisition`, `PurchaseOrder`, `Approvals`, `PurchaseReceive`,
 `PurchaseReturn`, `PurchasePayment`, `InventoryAndAccounting`, `CancelBanksAndClosing`, `AccountGroupNames`,
 `SalesQuotation`, `SalesOrderAndDelivery`, `SalesReturnAndCollection`,
-`SalesReturnWithoutReference`, `UserTableSettings`, `PriceList`.
+`SalesReturnWithoutReference`, `UserTableSettings`, `PriceList`, `PricingRule`.
 
 ## Working on another machine
 

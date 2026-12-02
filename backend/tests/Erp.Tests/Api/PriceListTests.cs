@@ -70,7 +70,7 @@ public sealed class PriceListTests(ApiFactory factory)
     }
 
     private static async Task<List<PricedLine>> ApplyAsync(HttpClient admin, PricingRequest request) =>
-        (await ReadAsync<List<PricedLine>>(await admin.PostAsJsonAsync(ApplyUrl, request)))!;
+        [.. (await ReadAsync<PricingResult>(await admin.PostAsJsonAsync(ApplyUrl, request))).Lines];
 
     [Fact]
     public async Task The_most_specific_list_wins_and_slabs_follow_the_quantity()

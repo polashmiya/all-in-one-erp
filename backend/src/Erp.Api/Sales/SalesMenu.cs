@@ -15,6 +15,10 @@ public sealed class SalesMenu : IErpMenuProvider
     public const string CollectionReport = "sales.collection-report";
     public const string CustomerDue = "sales.customer-due";
     public const string PriceList = "sales.price-list";
+    public const string PricingRule = "sales.pricing-rule";
+
+    private static readonly string[] SetupActions =
+        [FeatureActions.View, FeatureActions.Create, FeatureActions.Edit, FeatureActions.Export];
 
     public IEnumerable<MenuModule> GetModules() =>
     [
@@ -22,8 +26,8 @@ public sealed class SalesMenu : IErpMenuProvider
         [
             new("setup", new("Setup", "সেটআপ"), "setting", 5,
             [
-                new("price-list", new("Price List", "মূল্য তালিকা"), 10,
-                    [FeatureActions.View, FeatureActions.Create, FeatureActions.Edit, FeatureActions.Export]),
+                new("price-list", new("Price List", "মূল্য তালিকা"), 10, SetupActions),
+                new("pricing-rule", new("Discounts & Offers", "ছাড় ও অফার"), 20, SetupActions),
             ]),
             new("sales", new("Sales", "বিক্রয়"), "shop", 10,
             [

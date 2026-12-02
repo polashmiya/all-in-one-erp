@@ -16,7 +16,7 @@ import type { LineTotal } from '@/common/documents/LineTotals';
 import { salesPrices, salesTotals, type SalesHeader } from '../pricing';
 import { DESCRIPTION_MAX, SD_MAX, WARRANTY_MAX, type SalesLineValue } from '../sales-document';
 import { DiscountInput } from './DiscountInput';
-import { useListPrices } from './useListPrices';
+import { useAutoPricing } from './useAutoPricing';
 import './sales.css';
 
 function LockedPrice({ line }: { line: SalesLineValue | undefined }) {
@@ -38,6 +38,7 @@ export function SalesLines<L extends SalesLineValue>({
   warranty = true,
   settlement = [],
   priceDate,
+  freeItems,
 }: {
   description: string;
   header: SalesHeader;
@@ -48,6 +49,7 @@ export function SalesLines<L extends SalesLineValue>({
   warranty?: boolean;
   settlement?: LineTotal[];
   priceDate?: string;
+  freeItems?: boolean;
 }) {
   const { t } = useTranslation();
   const placeholder = usePlaceholder();
@@ -55,7 +57,12 @@ export function SalesLines<L extends SalesLineValue>({
   const lines: L[] = Form.useWatch('lines', form) ?? [];
   const prices = salesPrices(lines, header);
   const listPrices = !!priceDate && !locked;
-  useListPrices(priceDate ?? '', listPrices);
+  useAutoPricing({
+    dateField: priceDate ?? '',
+    enabled: listPrices,
+    freeItems: !!freeItems,
+    freeLine: newLine as () => SalesLineValue,
+  });
 
   const percent = (
     key: 'sdPercentage' | 'vatPercentage' | 'aitPercentage',
@@ -107,7 +114,10 @@ export function SalesLines<L extends SalesLineValue>({
         ) : locked || header.isGrossDiscount ? (
           formatMoney(prices[index]?.discount)
         ) : (
-          <DiscountInput path={path} />
+          <DiscountInput
+            path={path}
+            onEdit={() => form.setFieldValue([LINES, index, 'discountManual'], true)}
+          />
         ),
     },
     percent('vatPercentage', t('document.lines.vat'), VAT_MAX),
@@ -163,7 +173,8 @@ export function SalesLines<L extends SalesLineValue>({
               {
                 key: 'priceFrom',
                 title: t('sales.lines.priceFrom'),
-                view: (line: L) => line.priceListName ?? '—',
+                view: (line: L) =>
+                  [line.priceListName, line.ruleName].filter(Boolean).join(' · ') || '—',
               },
             ]
           : []),

@@ -1,6 +1,7 @@
 using Erp.Api.Approvals;
 using Erp.Api.Pricing;
 using Erp.Api.Sales.PriceLists;
+using Erp.Api.Sales.PricingRules;
 using Erp.Api.Sales.SalesCollections;
 using Erp.Api.Sales.SalesDeliveries;
 using Erp.Api.Sales.SalesOrders;
@@ -41,6 +42,7 @@ public static class SalesModule
         services.AddSingleton<IFeatureManifestProvider, SalesReturnManifest>();
         services.AddSingleton<IFeatureManifestProvider, SalesCollectionManifest>();
         services.AddSingleton<IFeatureManifestProvider, PriceListManifest>();
+        services.AddSingleton<IFeatureManifestProvider, PricingRuleManifest>();
         services.AddSingleton<IErpEndpoints, PricingEndpoints>();
         services.AddSingleton<ILookupProvider, SalesLookups>();
         services.AddSingleton<IApprovalSource, QuotationApprovalSource>();
@@ -67,6 +69,7 @@ public sealed class SalesEndpoints : IErpEndpoints
         CollectionReportEndpoints.Map(group);
         CustomerDueEndpoints.Map(group);
         PriceListEndpoints.Map(group);
+        PricingRuleEndpoints.Map(group);
         ChargeAccounts.Map(group);
         SalesPrint.Map(group);
     }

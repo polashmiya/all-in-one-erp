@@ -511,7 +511,7 @@ internal static class SalesDeliveryEndpoints
         if (delivery.OrderId is null)
         {
             await SalesData.RecordPricesAsync(db, Feature, delivery, delivery.Id, delivery.OrderDate, delivery.CustomerId,
-                delivery.PriceTypeId, delivery.Lines, cancellationToken);
+                delivery.PriceTypeId, delivery.PaymentTypeId, delivery.Lines, cancellationToken);
         }
 
         await ApprovalFlow.StartAsync(db, current, Feature, delivery.Id, cancellationToken);

@@ -9,4 +9,6 @@
 export interface PricingLine {
   itemId: number;
   quantity: number;
+  /** @nullable */
+  price?: number | null;
 }

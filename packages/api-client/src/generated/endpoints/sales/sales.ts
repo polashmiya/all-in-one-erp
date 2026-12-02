@@ -35,6 +35,7 @@ import type {
   GetSalesReportParams,
   HttpValidationProblemDetails,
   ListPriceListsParams,
+  ListPricingRulesParams,
   ListSalesCollectionsParams,
   ListSalesDeliveriesParams,
   ListSalesOrdersParams,
@@ -44,6 +45,8 @@ import type {
   PartnerStatusRequest,
   PriceListDetail,
   PriceListList,
+  PricingRuleDetail,
+  PricingRuleList,
   PrintParties,
   ProblemDetails,
   ReturnDeliveryOption,
@@ -60,6 +63,7 @@ import type {
   SalesReturnDetail,
   SalesReturnList,
   SavePriceListRequest,
+  SavePricingRuleRequest,
   SaveSalesCollectionRequest,
   SaveSalesDeliveryRequest,
   SaveSalesOrderRequest,
@@ -7419,4 +7423,583 @@ export const useSetPriceListsStatus = <
   TContext
 > => {
   return useMutation(getSetPriceListsStatusMutationOptions(options), queryClient);
+};
+export const getListPricingRulesUrl = (params?: ListPricingRulesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/erp/sales/pricing-rules?${stringifiedParams}`
+    : `/api/erp/sales/pricing-rules`;
+};
+
+/**
+ * @summary Discount and offer rules of the selected business unit with counts by status
+ */
+export const listPricingRules = async (
+  params?: ListPricingRulesParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<PricingRuleList> => {
+  return customFetch<PricingRuleList>(getListPricingRulesUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListPricingRulesQueryKey = (params?: ListPricingRulesParams) => {
+  return [`/api/erp/sales/pricing-rules`, ...(params ? [params] : [])] as const;
+};
+
+export const getListPricingRulesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPricingRules>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: ListPricingRulesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPricingRules>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPricingRulesQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPricingRules>>> = ({ signal }) =>
+    listPricingRules(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPricingRules>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListPricingRulesQueryResult = NonNullable<Awaited<ReturnType<typeof listPricingRules>>>;
+export type ListPricingRulesQueryError = ErrorType<ProblemDetails>;
+
+export function useListPricingRules<
+  TData = Awaited<ReturnType<typeof listPricingRules>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: undefined | ListPricingRulesParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPricingRules>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPricingRules>>,
+          TError,
+          Awaited<ReturnType<typeof listPricingRules>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPricingRules<
+  TData = Awaited<ReturnType<typeof listPricingRules>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: ListPricingRulesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPricingRules>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPricingRules>>,
+          TError,
+          Awaited<ReturnType<typeof listPricingRules>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPricingRules<
+  TData = Awaited<ReturnType<typeof listPricingRules>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: ListPricingRulesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPricingRules>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Discount and offer rules of the selected business unit with counts by status
+ */
+
+export function useListPricingRules<
+  TData = Awaited<ReturnType<typeof listPricingRules>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: ListPricingRulesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPricingRules>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListPricingRulesQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCreatePricingRuleUrl = () => {
+  return `/api/erp/sales/pricing-rules`;
+};
+
+/**
+ * @summary A discount or offer for some customers and items; an empty number gets the next PR- number
+ */
+export const createPricingRule = async (
+  savePricingRuleRequest: SavePricingRuleRequest,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<PricingRuleDetail> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return customFetch<PricingRuleDetail>(getCreatePricingRuleUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(savePricingRuleRequest),
+  });
+};
+
+export const getCreatePricingRuleMutationKey = () => ['createPricingRule'] as const;
+
+export const getCreatePricingRuleMutationOptions = <
+  TError = ErrorType<HttpValidationProblemDetails | ProblemDetails | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPricingRule>>,
+    TError,
+    CreatePricingRuleMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createPricingRule>>,
+  TError,
+  CreatePricingRuleMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreatePricingRuleMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createPricingRule>>,
+    CreatePricingRuleMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createPricingRule(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreatePricingRuleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createPricingRule>>
+>;
+export type CreatePricingRuleMutationBody = BodyType<SavePricingRuleRequest>;
+export type CreatePricingRuleMutationError = ErrorType<
+  HttpValidationProblemDetails | ProblemDetails | void
+>;
+export type CreatePricingRuleMutationVariables = { data: BodyType<SavePricingRuleRequest> };
+
+/**
+ * @summary A discount or offer for some customers and items; an empty number gets the next PR- number
+ */
+export const useCreatePricingRule = <
+  TError = ErrorType<HttpValidationProblemDetails | ProblemDetails | void>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createPricingRule>>,
+      TError,
+      CreatePricingRuleMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createPricingRule>>,
+  TError,
+  CreatePricingRuleMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreatePricingRuleMutationOptions(options), queryClient);
+};
+export const getGetPricingRuleUrl = (id: number) => {
+  return `/api/erp/sales/pricing-rules/${id}`;
+};
+
+export const getPricingRule = async (
+  id: number,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<PricingRuleDetail> => {
+  return customFetch<PricingRuleDetail>(getGetPricingRuleUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetPricingRuleQueryKey = (id: number) => {
+  return [`/api/erp/sales/pricing-rules/${id}`] as const;
+};
+
+export const getGetPricingRuleQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPricingRule>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPricingRule>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPricingRuleQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPricingRule>>> = ({ signal }) =>
+    getPricingRule(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getPricingRule>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetPricingRuleQueryResult = NonNullable<Awaited<ReturnType<typeof getPricingRule>>>;
+export type GetPricingRuleQueryError = ErrorType<ProblemDetails>;
+
+export function useGetPricingRule<
+  TData = Awaited<ReturnType<typeof getPricingRule>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: number,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPricingRule>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPricingRule>>,
+          TError,
+          Awaited<ReturnType<typeof getPricingRule>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPricingRule<
+  TData = Awaited<ReturnType<typeof getPricingRule>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPricingRule>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPricingRule>>,
+          TError,
+          Awaited<ReturnType<typeof getPricingRule>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPricingRule<
+  TData = Awaited<ReturnType<typeof getPricingRule>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPricingRule>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetPricingRule<
+  TData = Awaited<ReturnType<typeof getPricingRule>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPricingRule>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPricingRuleQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getUpdatePricingRuleUrl = (id: number) => {
+  return `/api/erp/sales/pricing-rules/${id}`;
+};
+
+/**
+ * @summary Change a rule; a rule used by saved documents keeps its targets, slabs and settings
+ */
+export const updatePricingRule = async (
+  id: number,
+  savePricingRuleRequest: SavePricingRuleRequest,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<PricingRuleDetail> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return customFetch<PricingRuleDetail>(getUpdatePricingRuleUrl(id), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(savePricingRuleRequest),
+  });
+};
+
+export const getUpdatePricingRuleMutationKey = () => ['updatePricingRule'] as const;
+
+export const getUpdatePricingRuleMutationOptions = <
+  TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePricingRule>>,
+    TError,
+    UpdatePricingRuleMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updatePricingRule>>,
+  TError,
+  UpdatePricingRuleMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdatePricingRuleMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updatePricingRule>>,
+    UpdatePricingRuleMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updatePricingRule(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdatePricingRuleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updatePricingRule>>
+>;
+export type UpdatePricingRuleMutationBody = BodyType<SavePricingRuleRequest>;
+export type UpdatePricingRuleMutationError = ErrorType<
+  HttpValidationProblemDetails | ProblemDetails
+>;
+export type UpdatePricingRuleMutationVariables = {
+  id: number;
+  data: BodyType<SavePricingRuleRequest>;
+};
+
+/**
+ * @summary Change a rule; a rule used by saved documents keeps its targets, slabs and settings
+ */
+export const useUpdatePricingRule = <
+  TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updatePricingRule>>,
+      TError,
+      UpdatePricingRuleMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updatePricingRule>>,
+  TError,
+  UpdatePricingRuleMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdatePricingRuleMutationOptions(options), queryClient);
+};
+export const getSetPricingRulesStatusUrl = () => {
+  return `/api/erp/sales/pricing-rules/status`;
+};
+
+export const setPricingRulesStatus = async (
+  partnerStatusRequest: PartnerStatusRequest,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<void> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return customFetch<void>(getSetPricingRulesStatusUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(partnerStatusRequest),
+  });
+};
+
+export const getSetPricingRulesStatusMutationKey = () => ['setPricingRulesStatus'] as const;
+
+export const getSetPricingRulesStatusMutationOptions = <
+  TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setPricingRulesStatus>>,
+    TError,
+    SetPricingRulesStatusMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setPricingRulesStatus>>,
+  TError,
+  SetPricingRulesStatusMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSetPricingRulesStatusMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setPricingRulesStatus>>,
+    SetPricingRulesStatusMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return setPricingRulesStatus(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SetPricingRulesStatusMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setPricingRulesStatus>>
+>;
+export type SetPricingRulesStatusMutationBody = BodyType<PartnerStatusRequest>;
+export type SetPricingRulesStatusMutationError = ErrorType<
+  HttpValidationProblemDetails | ProblemDetails
+>;
+export type SetPricingRulesStatusMutationVariables = { data: BodyType<PartnerStatusRequest> };
+
+export const useSetPricingRulesStatus = <
+  TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof setPricingRulesStatus>>,
+      TError,
+      SetPricingRulesStatusMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof setPricingRulesStatus>>,
+  TError,
+  SetPricingRulesStatusMutationVariables,
+  TContext
+> => {
+  return useMutation(getSetPricingRulesStatusMutationOptions(options), queryClient);
 };

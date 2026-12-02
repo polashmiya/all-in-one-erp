@@ -184,6 +184,8 @@ public class ErpDbContext : DbContext
 
     public DbSet<PricingAdjustment> PricingAdjustments => Set<PricingAdjustment>();
 
+    public DbSet<PricingRule> PricingRules => Set<PricingRule>();
+
     public DbSet<InventoryTransaction> InventoryTransactions => Set<InventoryTransaction>();
 
     public DbSet<InventoryLine> InventoryLines => Set<InventoryLine>();

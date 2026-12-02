@@ -78,3 +78,65 @@ internal sealed class PricingAdjustmentConfiguration : IEntityTypeConfiguration<
         builder.HasOne<BusinessUnit>().WithMany().HasForeignKey(x => x.BusinessUnitId).OnDelete(DeleteBehavior.Restrict);
     }
 }
+
+internal sealed class PricingRuleConfiguration : IEntityTypeConfiguration<PricingRule>
+{
+    public void Configure(EntityTypeBuilder<PricingRule> builder)
+    {
+        builder.MapRecord("PricingRule", "PricingRuleID");
+        builder.Property(x => x.BusinessUnitId).HasColumnName("BusinessUnitID");
+        builder.Property(x => x.Code).HasColumnName("PricingRuleCode").HasMaxLength(50);
+        builder.Property(x => x.Name).HasColumnName("PricingRuleName").HasMaxLength(200);
+        builder.Property(x => x.AppliesOn).HasMaxLength(20);
+        builder.Property(x => x.SlabOn).HasMaxLength(20);
+        builder.Property(x => x.CountedOn).HasMaxLength(20);
+        builder.Property(x => x.Remarks).HasMaxLength(1000);
+
+        builder.HasIndex(x => new { x.BusinessUnitId, x.Code }).IsUnique();
+        builder.HasIndex(x => new { x.BusinessUnitId, x.IsActive, x.ValidFrom });
+
+        builder.HasOne<BusinessUnit>().WithMany().HasForeignKey(x => x.BusinessUnitId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasMany(x => x.Targets).WithOne().HasForeignKey(x => x.PricingRuleId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(x => x.Slabs).WithOne().HasForeignKey(x => x.PricingRuleId).OnDelete(DeleteBehavior.Cascade);
+
+        builder.ColumnOrder(
+        [
+            nameof(PricingRule.Id), nameof(PricingRule.Code), nameof(PricingRule.Name), nameof(PricingRule.ValidFrom),
+            nameof(PricingRule.ValidTo), nameof(PricingRule.Priority), nameof(PricingRule.IsExclusive), nameof(PricingRule.AppliesOn),
+            nameof(PricingRule.SlabOn), nameof(PricingRule.CountedOn), nameof(PricingRule.ForQuotation), nameof(PricingRule.ForOrder),
+            nameof(PricingRule.ForDelivery), nameof(PricingRule.Remarks), nameof(PricingRule.AccountId),
+            nameof(PricingRule.BusinessUnitId),
+            .. MasterRecordMapping.AuditColumns,
+            nameof(PricingRule.CustomData),
+        ]);
+    }
+}
+
+internal sealed class PricingRuleTargetConfiguration : IEntityTypeConfiguration<PricingRuleTarget>
+{
+    public void Configure(EntityTypeBuilder<PricingRuleTarget> builder)
+    {
+        builder.ToTable("PricingRuleTarget");
+        builder.Property(x => x.Id).HasColumnName("PricingRuleTargetID").UseIdentityColumn();
+        builder.Property(x => x.PricingRuleId).HasColumnName("PricingRuleID");
+        builder.Property(x => x.Kind).HasMaxLength(50);
+        builder.Property(x => x.ValueId).HasColumnName("ValueID");
+        builder.HasIndex(x => new { x.PricingRuleId, x.Kind, x.ValueId }).IsUnique();
+    }
+}
+
+internal sealed class PricingRuleSlabConfiguration : IEntityTypeConfiguration<PricingRuleSlab>
+{
+    public void Configure(EntityTypeBuilder<PricingRuleSlab> builder)
+    {
+        builder.ToTable("PricingRuleSlab");
+        builder.Property(x => x.Id).HasColumnName("PricingRuleSlabID").UseIdentityColumn();
+        builder.Property(x => x.PricingRuleId).HasColumnName("PricingRuleID");
+        builder.Property(x => x.FromValue).HasPrecision(18, 4);
+        builder.Property(x => x.Reward).HasMaxLength(20);
+        builder.Property(x => x.Value).HasPrecision(18, 4);
+        builder.Property(x => x.FreeItemId).HasColumnName("FreeItemID");
+        builder.Property(x => x.FreeQuantity).HasPrecision(18, 4);
+        builder.HasOne(x => x.FreeItem).WithMany().HasForeignKey(x => x.FreeItemId).OnDelete(DeleteBehavior.NoAction);
+    }
+}

@@ -382,7 +382,7 @@ internal static class SalesOrderEndpoints
         order.Review = DocumentData.Trimmed(request.Review);
 
         await db.SaveChangesAsync(cancellationToken);
-        await SalesData.RecordPricesAsync(db, Feature, order, order.Id, order.OrderDate, order.CustomerId, order.PriceTypeId,
+        await SalesData.RecordPricesAsync(db, Feature, order, order.Id, order.OrderDate, order.CustomerId, order.PriceTypeId, order.PaymentTypeId,
             order.Lines, cancellationToken);
         await ApprovalFlow.StartAsync(db, current, Feature, order.Id, cancellationToken);
         await QuotationOrders.SyncAsync(db, [previousQuotation, order.SalesQuotationId], cancellationToken);

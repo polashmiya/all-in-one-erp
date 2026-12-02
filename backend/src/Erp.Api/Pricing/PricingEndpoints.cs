@@ -5,20 +5,40 @@ using Erp.Core.Modules;
 using Erp.Core.Validation;
 using Erp.Infrastructure.Persistence;
 using FluentValidation;
+using Microsoft.EntityFrameworkCore;
 
 namespace Erp.Api.Pricing;
 
 public sealed class PricingEndpoints : IErpEndpoints
 {
+    private const int OptionLimit = 20;
+
     public void Map(IEndpointRouteBuilder erp)
     {
-        erp.MapPost("/pricing/apply", (PricingRequest request, ErpDbContext db, CancellationToken cancellationToken) =>
+        var pricing = erp.MapGroup("/pricing").WithTags("Pricing");
+
+        pricing.MapPost("/apply", (PricingRequest request, ErpDbContext db, CancellationToken cancellationToken) =>
                 PricingEngine.PriceAsync(db, request, cancellationToken))
             .WithName("ApplyPricing")
-            .WithTags("Pricing")
-            .WithSummary("The price of each line for the customer, price type and date: customer list, group list, price type list, else the item's sales price")
+            .WithSummary("Price, rule discount and free items of each line, and the order discount, for the customer, document and date")
             .RequireAnyPermission(SalesModule.Editors)
             .Validate<PricingRequest>();
+
+        pricing.MapGet("/target-kinds", () => PricingTargets.All)
+            .WithName("GetPricingTargetKinds")
+            .WithSummary("What a pricing rule can be limited to: customers, groups, items, categories and more")
+            .RequirePermission($"{SalesMenu.PricingRule}.view");
+
+        pricing.MapGet("/target-options", (string kind, string? search, ErpDbContext db, CancellationToken cancellationToken) =>
+            {
+                var options = PricingTargets.Options(db, kind).Where(o => o.IsActive);
+                if (DocumentData.Trimmed(search) is { } term)
+                    options = options.Where(o => o.Name.Contains(term) || (o.Code != null && o.Code.Contains(term)));
+                return options.OrderBy(o => o.Name).Take(OptionLimit).ToListAsync(cancellationToken);
+            })
+            .WithName("GetPricingTargetOptions")
+            .WithSummary("Up to 20 active values of one target kind matching the search")
+            .RequirePermission($"{SalesMenu.PricingRule}.view");
     }
 }
 

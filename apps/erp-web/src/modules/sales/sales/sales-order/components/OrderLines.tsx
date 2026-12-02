@@ -27,6 +27,7 @@ export function OrderLines({ payFrom }: { payFrom: PayFrom }) {
   return (
     <SalesLines<OrderLine>
       priceDate="orderDate"
+      freeItems
       description={t('salesOrder.lines.description')}
       newLine={emptyLine}
       header={header}

@@ -49,6 +49,7 @@ export function DeliveryLines({ payFrom }: { payFrom: PayFrom }) {
     <SalesLines<DeliveryLine>
       locked={ordered}
       priceDate="orderDate"
+      freeItems
       description={t(
         ordered ? 'salesDelivery.lines.orderDescription' : 'salesDelivery.lines.directDescription',
       )}

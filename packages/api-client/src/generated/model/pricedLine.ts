@@ -16,4 +16,10 @@ export interface PricedLine {
   priceListName: string | null;
   /** @nullable */
   priceListLineId: number | null;
+  discount: number;
+  orderDiscount: number;
+  /** @nullable */
+  ruleId: number | null;
+  /** @nullable */
+  ruleName: string | null;
 }

@@ -469,7 +469,7 @@ internal static class SalesQuotationEndpoints
         quotation.CustomData = CustomFieldData.ToJson(request.CustomData);
 
         await db.SaveChangesAsync(cancellationToken);
-        await SalesData.RecordPricesAsync(db, Feature, quotation, quotation.Id, quotation.QuotationDate, quotation.CustomerId, null,
+        await SalesData.RecordPricesAsync(db, Feature, quotation, quotation.Id, quotation.QuotationDate, quotation.CustomerId, null, null,
             quotation.Lines, cancellationToken);
         await ApprovalFlow.StartAsync(db, current, Feature, quotation.Id, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
