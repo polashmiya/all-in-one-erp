@@ -5,6 +5,7 @@
  * Configurable ERP API. `/api/panel/*` serves the internal configuration Panel, `/api/erp/*` serves the client ERP app. Authenticate with the bearer token from the matching `/auth/login`; ERP calls that work on business-unit data also send `X-Business-Unit: {id}`.
  * OpenAPI spec version: v1
  */
+import type { SavedTableView } from './savedTableView.ts';
 import type { SaveTableSettingRequestColumnWidths } from './saveTableSettingRequestColumnWidths.ts';
 
 export interface SaveTableSettingRequest {
@@ -12,4 +13,6 @@ export interface SaveTableSettingRequest {
   hiddenColumns: string[];
   columnOrder: string[];
   columnWidths: SaveTableSettingRequestColumnWidths;
+  /** @nullable */
+  savedViews?: SavedTableView[] | null;
 }

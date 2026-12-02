@@ -202,7 +202,7 @@ export function AccountsPage() {
         rowKey="id"
         total={result?.total}
         loading={query.isFetching}
-        onRowClick={(account) => navigate(ACCOUNT_PATHS.detail(account.id))}
+        rowHref={(account) => ACCOUNT_PATHS.detail(account.id)}
         drafts={drafts}
         empty={{
           title: t('accounts.empty'),

@@ -773,12 +773,6 @@
   border: 2px solid var(--erp-surface);
 }
 
-.erp-tbtn__dot.is-alert {
-  width: 8px;
-  height: 8px;
-  background: var(--erp-tone-danger-dot);
-}
-
 .erp-pill {
   display: inline-flex;
   align-items: center;
@@ -1206,6 +1200,61 @@
   padding: var(--erp-space-lg) !important;
 }
 
+.erp-notifications {
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  max-width: calc(100vw - var(--erp-space-xl) * 2);
+}
+
+.erp-notification {
+  display: flex;
+  flex-direction: column;
+  gap: var(--erp-space-xxs);
+  padding: var(--erp-space-sm) var(--erp-space-md);
+  border-radius: var(--erp-radius-sm);
+  color: var(--erp-text);
+}
+
+.erp-notification:hover {
+  background: var(--erp-row-hover);
+  color: var(--erp-text);
+}
+
+.erp-notification__title {
+  font-weight: 600;
+  font-size: var(--erp-font-sm);
+}
+
+.erp-notification__text {
+  font-size: var(--erp-font-xs);
+  color: var(--erp-text-muted);
+}
+
+.erp-notifications__all {
+  margin-top: var(--erp-space-xs);
+  padding: var(--erp-space-sm) var(--erp-space-md);
+  border-top: 1px solid var(--erp-divider);
+  font-size: var(--erp-font-sm);
+  text-align: center;
+}
+
+.erp-tbtn__count {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--erp-tone-danger-dot);
+  color: var(--erp-on-primary);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+
 .erp-notifications-empty {
   width: 280px;
   margin: var(--erp-space-sm) 0;
@@ -1446,4 +1495,30 @@
   .erp-kbd[aria-hidden='true'] {
     display: none;
   }
+}
+
+.erp-savedview {
+  display: flex;
+  align-items: center;
+  gap: var(--erp-space-sm);
+  min-width: 180px;
+}
+
+.erp-savedview__name {
+  flex: 1;
+}
+
+.erp-savedview__remove {
+  display: inline-flex;
+  padding: var(--erp-space-xxs);
+  border: 0;
+  border-radius: var(--erp-radius-sm);
+  background: transparent;
+  color: var(--erp-text-muted);
+  cursor: pointer;
+}
+
+.erp-savedview__remove:hover {
+  background: var(--erp-row-hover);
+  color: var(--erp-text);
 }

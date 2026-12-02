@@ -3,6 +3,7 @@ import {
   useCreatePriceList,
   useGetPriceList,
   useUpdatePriceList,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -36,7 +37,7 @@ export function PriceListFormPage() {
   });
   const lookups = usePriceListLookups(allowed);
   const create = useCreatePriceList();
-  const update = useUpdatePriceList();
+  const update = useUpdatePriceList({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

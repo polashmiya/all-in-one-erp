@@ -5,6 +5,7 @@ import {
   type ItemLookup,
   type ItemMinorCategoryRow,
   type SaveItemMinorCategoryRequest,
+  recordVersion,
 } from '@erp/api-client';
 import { Form } from 'antd';
 import { useMemo } from 'react';
@@ -43,7 +44,7 @@ export function MinorCategoryFormModal({
   const { t } = useTranslation();
   const [form] = Form.useForm<MinorCategoryFormValues>();
   const create = useCreateItemMinorCategory();
-  const update = useUpdateItemMinorCategory();
+  const update = useUpdateItemMinorCategory({ request: recordVersion(minorCategory) });
   const initialValues = useMemo<Partial<MinorCategoryFormValues>>(
     () =>
       minorCategory ?? {

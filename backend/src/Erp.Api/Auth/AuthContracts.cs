@@ -35,7 +35,8 @@ public sealed record ErpSessionResponse(
     ErpUserDto User,
     IReadOnlyList<BusinessUnitAccessDto> BusinessUnits,
     Guid? LastBusinessUnitId,
-    IReadOnlyList<string> Permissions);
+    IReadOnlyList<string> Permissions,
+    int FiscalYearStartMonth);
 
 public sealed record SelectUnitRequest(Guid BusinessUnitId);
 

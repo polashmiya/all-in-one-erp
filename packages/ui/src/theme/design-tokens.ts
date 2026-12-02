@@ -82,7 +82,7 @@ export const shadows = {
 
 export const surfaces: Record<ThemeMode, Record<string, string>> = {
   light: {
-    panel: '#F7F8FA',
+    panel: '#EEF0F3',
     surface: '#FFFFFF',
     headerBorder: '#ECEEF1',
     border: '#CED4DA',
@@ -90,6 +90,7 @@ export const surfaces: Record<ThemeMode, Record<string, string>> = {
     borderStrong: '#B8C0CC',
     borderHover: '#9AA6B8',
     divider: '#F0F1F4',
+    tableLine: '#DCE1E8',
     tableHead: '#FAFAFB',
     rowHover: '#F8FAFF',
     track: '#EEF0F4',
@@ -122,6 +123,7 @@ export const surfaces: Record<ThemeMode, Record<string, string>> = {
     borderStrong: '#4B5361',
     borderHover: '#6B7280',
     divider: 'rgba(255, 255, 255, 0.06)',
+    tableLine: 'rgba(255, 255, 255, 0.06)',
     tableHead: '#1B212A',
     rowHover: 'rgba(255, 255, 255, 0.03)',
     track: 'rgba(255, 255, 255, 0.06)',

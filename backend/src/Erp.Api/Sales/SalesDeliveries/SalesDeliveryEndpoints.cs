@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Accounting;
 using Erp.Api.Approvals;
 using Erp.Api.Documents;
@@ -55,6 +56,7 @@ internal static class SalesDeliveryEndpoints
 
         deliveries.MapPut("/{id:int}", Update)
             .WithName("UpdateSalesDelivery")
+            .WithRecordVersion<SalesDelivery>()
             .WithSummary("Change a pending sales delivery")
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveSalesDeliveryRequest>()

@@ -10,7 +10,6 @@ import {
 import { formatMoney, TitleCell, useListState } from '@erp/ui';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { appConfig } from '@/common/config/app.config';
 import { useUnitWarehouses } from '@/common/documents/documents';
 import { useFeatureAccess } from '@/common/hooks/useFeatureAccess';
@@ -31,7 +30,6 @@ type Filters = DateRange & { supplierId: string | null; warehouseId: string | nu
 
 export function PurchaseReportPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const unit = useAuthStore(selectCurrentUnit);
   const access = useFeatureAccess(PURCHASE_REPORT_FEATURE);
   const warehouses = useUnitWarehouses(access.view);
@@ -209,9 +207,7 @@ export function PurchaseReportPage() {
       total={query.data?.total}
       rowKey={(row) => `${view}:${row.id}`}
       loading={query.isFetching}
-      onRowClick={
-        view === 'receive' ? (row) => void navigate(receivePaths.view(row.id)) : undefined
-      }
+      rowHref={view === 'receive' ? (row) => receivePaths.view(row.id) : undefined}
       exportFile={t('purchaseReport.exportFile')}
       fetchAll={() =>
         getPurchaseReport({ ...params, page: 1, pageSize: EXPORT_PAGE_SIZE }).then((r) => r.items)

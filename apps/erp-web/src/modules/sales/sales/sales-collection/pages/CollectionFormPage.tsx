@@ -5,6 +5,7 @@ import {
   useGetCollectableBills,
   useGetSalesCollection,
   useUpdateSalesCollection,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -54,7 +55,7 @@ export function CollectionFormPage() {
   });
   const { lookups, payFrom } = useCollectionLookups(allowed);
   const create = useCreateSalesCollection();
-  const update = useUpdateSalesCollection();
+  const update = useUpdateSalesCollection({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

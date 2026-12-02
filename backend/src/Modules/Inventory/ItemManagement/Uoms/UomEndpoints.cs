@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Core.Authorization;
 using Erp.Core.Domain.Inventory;
 using Erp.Core.Tenancy;
@@ -44,6 +45,7 @@ internal static class UomEndpoints
 
         uoms.MapPut("/{id:int}", Update)
             .WithName("UpdateUom")
+            .WithRecordVersion<UnitOfMeasure>()
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveUomRequest>()
             .ProducesProblem(StatusCodes.Status404NotFound)

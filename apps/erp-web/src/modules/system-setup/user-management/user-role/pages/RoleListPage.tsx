@@ -196,7 +196,7 @@ export function RoleListPage() {
       rowKey="id"
       total={data?.total}
       loading={query.isFetching}
-      onRowClick={(role) => navigate(rolePaths.edit(role.id))}
+      rowHref={(role) => rolePaths.edit(role.id)}
       empty={{ title: t('role.empty') }}
       drafts={drafts}
     />

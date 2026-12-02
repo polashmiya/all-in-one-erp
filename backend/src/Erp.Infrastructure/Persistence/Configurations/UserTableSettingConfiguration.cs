@@ -13,6 +13,7 @@ internal sealed class UserTableSettingConfiguration : IEntityTypeConfiguration<U
         builder.Property(s => s.HiddenColumns).HasMaxLength(UserTableSetting.ValueMax);
         builder.Property(s => s.ColumnOrder).HasMaxLength(UserTableSetting.ValueMax);
         builder.Property(s => s.ColumnWidths).HasMaxLength(UserTableSetting.ValueMax);
+        builder.Property(s => s.SavedViews).HasMaxLength(UserTableSetting.ValueMax);
         builder.HasIndex(s => new { s.AccountId, s.UserId, s.TableKey }).IsUnique();
     }
 }

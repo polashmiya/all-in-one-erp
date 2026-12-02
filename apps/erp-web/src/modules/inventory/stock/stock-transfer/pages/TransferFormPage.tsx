@@ -4,6 +4,7 @@ import {
   useGetStockTransfer,
   useUpdateStockTransfer,
   type StructureOption,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues, type LookupItem } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -39,7 +40,7 @@ export function TransferFormPage() {
   const inOffice = (item: LookupItem, officeId: unknown) =>
     !officeId || (item as StructureOption).officeId === officeId;
   const create = useCreateStockTransfer();
-  const update = useUpdateStockTransfer();
+  const update = useUpdateStockTransfer({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

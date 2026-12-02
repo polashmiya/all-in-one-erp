@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Accounting;
 using Erp.Api.Procurement;
 using Erp.Api.Procurement.PurchaseOrders;
@@ -61,6 +62,7 @@ internal static class SupplierEndpoints
 
         suppliers.MapPut("/{id:int}", Update)
             .WithName("UpdateSupplier")
+            .WithRecordVersion<Supplier>()
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveSupplierRequest>()
             .ProducesProblem(StatusCodes.Status404NotFound);

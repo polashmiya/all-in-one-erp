@@ -4,6 +4,7 @@ import {
   useCreateSalesQuotation,
   useGetSalesQuotation,
   useUpdateSalesQuotation,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -39,7 +40,7 @@ export function QuotationFormPage() {
   });
   const lookups = useQuotationLookups(allowed);
   const create = useCreateSalesQuotation();
-  const update = useUpdateSalesQuotation();
+  const update = useUpdateSalesQuotation({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

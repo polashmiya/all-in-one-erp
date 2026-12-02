@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Accounting;
 using Erp.Api.Approvals;
 using Erp.Api.Documents;
@@ -50,6 +51,7 @@ internal static class SalesOrderEndpoints
 
         orders.MapPut("/{id:int}", Update)
             .WithName("UpdateSalesOrder")
+            .WithRecordVersion<SalesOrder>()
             .WithSummary("Change a pending sales order")
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveSalesOrderRequest>()

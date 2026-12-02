@@ -166,7 +166,7 @@ public sealed class TenantFilterTests(TenancyDatabase database) : IClassFixture<
     {
         var userId = Guid.NewGuid();
         var context = new TestContext { UserId = userId, AccountId = database.AccountA, BusinessUnitId = database.UnitA1 };
-        await using var db = database.CreateContext(context, new AuditingInterceptor(context, TimeProvider.System));
+        await using var db = database.CreateContext(context, new AuditingInterceptor(context, TimeProvider.System, new RecordVersion()));
 
         var note = new StockNote { AccountId = database.AccountA, BusinessUnitId = database.UnitA1, Text = "audit" };
         db.StockNotes.Add(note);

@@ -693,6 +693,52 @@ Left open, ask the owner: a logo on prints (no logo is stored for an account), p
   form and Item Department modal; drags within a section, to another section, to another tab, sections across tabs
   and tab order.
 
+## Done: UX standards pass (2026-12-02)
+
+Asked by the owner after a review of the frontend: twelve standard ERP features, in this order.
+
+1. **Lost updates.** Business records have no `RowVersion`, so `ModifiedAt ?? CreatedAt` is the version. Update hooks
+   send it as `X-Record-Version` (`recordVersion(record)` in `@erp/api-client`); `.WithRecordVersion<T>()` on every
+   `PUT /{id}` of a `MasterRecord` stores it in the scoped `RecordVersion`, and `AuditingInterceptor` compares it with
+   the loaded value before saving (also when only lines changed, the header is then stamped). A mismatch is a 409 with
+   `type: record-changed`; the ERP shows `RecordChangedModal` (reload or keep editing). Roles and users (`BaseEntity`)
+   are not covered yet.
+2. **Real dashboard.** `GET /api/erp/dashboard?range=&chart=` (`Erp.Api/Dashboard`): sales and collections with the
+   previous period and a trend, customer due and overdue, stock value, sales vs purchases by month or week, stock
+   value by category, out-of-stock items and documents waiting for approval. Each part needs the view permission of
+   its report and is left out otherwise. The mock, the reorder card and the fake activity list are gone (no reorder
+   level exists on items).
+3. **Notifications.** The bell shows the user's waiting approvals (`useApprovalNotifications`, polled every
+   `appConfig.notificationPollMs`) with a link to each document and to My Approvals.
+4. **Open in a new tab.** `ListPageLayout` and `ReportPage` take `rowHref`; Ctrl, Cmd, Shift or middle click opens the
+   row in a new tab. `MasterListPage` takes `viewHref` instead of `onView`.
+5. **Date presets.** Report periods are one range picker (`DateRangeFilter`, filter type `dateRange` with `toKey`) with
+   today, yesterday, this week, this and last month, this quarter, this and last fiscal year. The fiscal year start
+   comes from the session (`fiscalYearStartMonth`, `useFiscalYearStart`).
+6. **Report print.** Every `ReportPage` has Print: it loads all rows like Export and prints them on A4 landscape with
+   the account, unit, period, totals and who printed it (`ReportPrint`).
+7. **Quick create.** The customer picker on sales documents offers "Create …" and opens the configured customer form
+   in a modal (`QuickCustomerModal`); the new customer is picked. Items and suppliers are not done.
+8. **CSV import.** Item, Customer and Supplier lists have Import (`ImportModal`, `import.ts`): a template from the
+   screen's configuration, lookups by name or code, each row saved through the normal create API so every rule
+   applies, and the rows not imported can be downloaded with the reason. No new endpoint.
+9. **Who changed it.** `GET /api/erp/record-audit?feature=&id=` gives created and last changed with names;
+   `RecordInfo` shows it on documents, customers, suppliers and employees.
+10. **Browser errors.** `POST /api/client-errors` (anonymous, 30 a minute per IP) logs errors from both apps
+    (`setErrorReporter`, `watchWindowErrors`, route errors and the error boundary). API errors are not sent again.
+11. **Linked documents.** `GET /api/erp/document-links?feature=&id=` walks quotation → order → delivery → return and
+    collection, and requisition → order → receive → return and payment (3 steps, 50 documents). Document views show
+    the list when there is one.
+12. **Saved views.** Migration `TableSavedViews` (`UserTableSettings.SavedViews`). The Views button on list pages saves
+    the search, filters and sort under a name and opens them again; a column reset keeps the views.
+
+Checked with API tests (`ItemManagementTests` conflict, `DashboardTests`, `RecordAuditAndLinkTests`,
+`TableSettingTests`), web tests (`import.test.ts`, `date-presets.test.ts`), typecheck, lint and a temporary
+Playwright run in Chrome.
+
+Left open, ask the owner: a reorder level on items (for a low-stock card), import for more screens, quick create for
+items and suppliers, the version check for roles and users.
+
 ## Plan: phase 30 — line items: add form, grid and Panel line fields
 
 Chosen by the owner on 2026-11-30 (option F on the line grid design page). Every document screen with item rows
@@ -887,7 +933,7 @@ Last updated 2026-12-02. Phases 0 to 29, 31 and 32 are done (30 mostly, see its 
 Panel ERP users, ERP roles, users and employees), drafts on create forms, Partner Management (customer and
 supplier profiles), Procurement (Purchase Requisition, Purchase Order, Purchase Receive, Purchase Return, Purchase
 Payment, Purchase Report), Inventory, Accounting,
-multi-level approval and Sales (Quotation, Order, Delivery, Return, Collection, reports, Price List, Discounts & Offers).
+multi-level approval, Sales (Quotation, Order, Delivery, Return, Collection, reports, Price List, Discounts & Offers) and the UX standards pass.
 Next: the rest of phase 30, the "Left for later" items of phases 31 and 32 when the owner asks,
 then "Still open for later".
 
@@ -897,7 +943,7 @@ Migrations added after phase 5, all applied automatically by `pnpm dev:api`: `Cu
 `DistrictsThanasAndItemSupplier`, `PurchaseRequisition`, `PurchaseOrder`, `Approvals`, `PurchaseReceive`,
 `PurchaseReturn`, `PurchasePayment`, `InventoryAndAccounting`, `CancelBanksAndClosing`, `AccountGroupNames`,
 `SalesQuotation`, `SalesOrderAndDelivery`, `SalesReturnAndCollection`,
-`SalesReturnWithoutReference`, `UserTableSettings`, `PriceList`, `PricingRule`.
+`SalesReturnWithoutReference`, `UserTableSettings`, `PriceList`, `PricingRule`, `TableSavedViews`.
 
 ## Working on another machine
 

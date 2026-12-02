@@ -5,6 +5,7 @@ import {
   type ItemLookup,
   type ItemSubCategoryRow,
   type SaveItemSubCategoryRequest,
+  recordVersion,
 } from '@erp/api-client';
 import { Form } from 'antd';
 import { useMemo } from 'react';
@@ -38,7 +39,7 @@ export function SubCategoryFormModal({
   const { t } = useTranslation();
   const [form] = Form.useForm<SubCategoryFormValues>();
   const create = useCreateItemSubCategory();
-  const update = useUpdateItemSubCategory();
+  const update = useUpdateItemSubCategory({ request: recordVersion(subCategory) });
   const initialValues = useMemo<Partial<SubCategoryFormValues>>(
     () => subCategory ?? { departmentId: defaults.departmentId, categoryId: defaults.categoryId },
     [subCategory, defaults.departmentId, defaults.categoryId],

@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Documents;
 using Erp.Api.PartnerManagement;
 using Erp.Api.Pricing;
@@ -42,6 +43,7 @@ internal static class PriceListEndpoints
 
         lists.MapPut("/{id:int}", Update)
             .WithName("UpdatePriceList")
+            .WithRecordVersion<PriceList>()
             .WithSummary("Change a price list; a list used by saved documents keeps its target, start date and prices")
             .RequirePermission($"{Feature}.edit")
             .Validate<SavePriceListRequest>()

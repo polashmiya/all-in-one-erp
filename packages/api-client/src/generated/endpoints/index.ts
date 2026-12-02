@@ -1,5 +1,7 @@
 export * from './accounting/accounting.ts';
 export * from './approvals/approvals.ts';
+export * from './audit/audit.ts';
+export * from './dashboard/dashboard.ts';
 export * from './documents/documents.ts';
 export * from './drafts/drafts.ts';
 export * from './erp-auth/erp-auth.ts';

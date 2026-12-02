@@ -8,7 +8,6 @@ import {
 import { formatMoney, formatNumber, TitleCell, useListState } from '@erp/ui';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { appConfig } from '@/common/config/app.config';
 import { useFeatureAccess } from '@/common/hooks/useFeatureAccess';
 import { EXPORT_PAGE_SIZE, idParam, listParams, useUnitKey } from '@/common/master-data';
@@ -30,7 +29,6 @@ const YES = 'yes';
 
 export function CustomerDuePage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const unit = useAuthStore(selectCurrentUnit);
   const access = useFeatureAccess(CUSTOMER_DUE_FEATURE);
   const collections = useFeatureAccess(COLLECTION_FEATURE);
@@ -110,9 +108,9 @@ export function CustomerDuePage() {
 
   const open =
     view === 'bill'
-      ? (row: CustomerDueRow) => void navigate(deliveryPaths.view(row.id))
+      ? (row: CustomerDueRow) => deliveryPaths.view(row.id)
       : collections.create
-        ? (row: CustomerDueRow) => void navigate(collectionPaths.fromCustomer(row.id))
+        ? (row: CustomerDueRow) => collectionPaths.fromCustomer(row.id)
         : undefined;
 
   return (
@@ -180,7 +178,7 @@ export function CustomerDuePage() {
       total={query.data?.total}
       rowKey={(row) => `${view}:${row.key}`}
       loading={query.isFetching}
-      onRowClick={open}
+      rowHref={open}
       exportFile={t('customerDue.exportFile')}
       fetchAll={() =>
         getCustomerDueReport({ ...params, page: 1, pageSize: EXPORT_PAGE_SIZE }).then(

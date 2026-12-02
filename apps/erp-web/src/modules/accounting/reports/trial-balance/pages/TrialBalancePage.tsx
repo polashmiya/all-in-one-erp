@@ -7,7 +7,6 @@ import {
 import { formatMoney, TitleCell, useListState } from '@erp/ui';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { useFeatureAccess } from '@/common/hooks/useFeatureAccess';
 import { EXPORT_PAGE_SIZE, useUnitKey } from '@/common/master-data';
 import { dateParams, NO_DATES, useDateFilters, type DateRange } from '@/common/reports/report';
@@ -19,7 +18,6 @@ import { TRIAL_BALANCE_FEATURE } from '../constants';
 
 export function TrialBalancePage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const unit = useAuthStore(selectCurrentUnit);
   const access = useFeatureAccess(TRIAL_BALANCE_FEATURE);
   const balance = useBalanceText();
@@ -109,7 +107,7 @@ export function TrialBalancePage() {
       total={data?.total}
       rowKey={(row) => row.id}
       loading={query.isFetching}
-      onRowClick={(row) => navigate(accountLedgerLink(row.id, list.filters))}
+      rowHref={(row) => accountLedgerLink(row.id, list.filters)}
       exportFile={t('trialBalance.exportFile')}
       fetchAll={() => Promise.resolve(data?.items ?? [])}
       empty={{ title: t('report.emptyTitle'), description: t('report.emptyText') }}

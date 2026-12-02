@@ -92,6 +92,7 @@ export function CardList<T>({
                 key={key}
                 className={`erp-cards__item${props.className ? ` ${props.className}` : ''}${checked ? ' is-selected' : ''}`}
                 onClick={props.onClick}
+                onAuxClick={props.onAuxClick}
                 onMouseEnter={props.onMouseEnter}
               >
                 {selection && (

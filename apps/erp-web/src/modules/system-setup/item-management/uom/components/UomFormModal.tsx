@@ -4,6 +4,7 @@ import {
   type FeatureConfig,
   type SaveUomRequest,
   type UomRow,
+  recordVersion,
 } from '@erp/api-client';
 import type { FieldBehavior } from '@erp/metadata-engine';
 import { Form } from 'antd';
@@ -36,7 +37,7 @@ export function UomFormModal({
   const { t } = useTranslation();
   const [form] = Form.useForm<SaveUomRequest>();
   const create = useCreateUom();
-  const update = useUpdateUom();
+  const update = useUpdateUom({ request: recordVersion(uom) });
   const initialValues = useMemo<Partial<SaveUomRequest>>(() => {
     if (!uom) return {};
     const { roundingLength, ...rest } = uom;

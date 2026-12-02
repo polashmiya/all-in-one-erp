@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Accounting;
 using Erp.Api.Accounting.BankAccounts;
 using Erp.Api.Approvals;
@@ -52,6 +53,7 @@ internal static class SalesCollectionEndpoints
 
         collections.MapPut("/{id:int}", Update)
             .WithName("UpdateSalesCollection")
+            .WithRecordVersion<SalesCollection>()
             .WithSummary("Change a pending sales collection")
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveSalesCollectionRequest>()

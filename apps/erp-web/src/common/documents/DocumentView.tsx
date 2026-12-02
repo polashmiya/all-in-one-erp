@@ -64,7 +64,7 @@ export function DocumentView<T extends ViewDocument>({
     queryKey: useUnitKey(calls.progressKey(document.id)),
     queryFn: () => calls.progress(document.id),
   });
-  const recordSections = useDocumentSections(document, progress.data);
+  const recordSections = useDocumentSections(feature, document, progress.data);
   const { actions, modal } = useApprovalActions(feature, calls, (action) => {
     if (action === 'deleted') void navigate(paths.list, { replace: true });
   });

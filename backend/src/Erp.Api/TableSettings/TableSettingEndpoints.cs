@@ -8,11 +8,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Erp.Api.TableSettings;
 
+public sealed record SavedTableView(string Name, string Query);
+
 public sealed record TableSettingRow(
-    string TableKey, List<string> HiddenColumns, List<string> ColumnOrder, Dictionary<string, int> ColumnWidths);
+    string TableKey,
+    List<string> HiddenColumns,
+    List<string> ColumnOrder,
+    Dictionary<string, int> ColumnWidths,
+    List<SavedTableView> SavedViews);
 
 public sealed record SaveTableSettingRequest(
-    string TableKey, List<string> HiddenColumns, List<string> ColumnOrder, Dictionary<string, int> ColumnWidths);
+    string TableKey,
+    List<string> HiddenColumns,
+    List<string> ColumnOrder,
+    Dictionary<string, int> ColumnWidths,
+    List<SavedTableView>? SavedViews = null);
 
 public static class TableSettingsModule
 {
@@ -35,7 +45,7 @@ internal sealed class TableSettingEndpoints : IErpEndpoints
 
         settings.MapPut("", Save)
             .WithName("SaveTableSetting")
-            .WithSummary("Saves the caller's hidden columns, column order and widths of one table");
+            .WithSummary("Saves the caller's hidden columns, column order, widths and saved views of one table");
 
         settings.MapDelete("", Reset)
             .WithName("ResetTableSetting")
@@ -57,6 +67,8 @@ internal sealed class TableSettingEndpoints : IErpEndpoints
         var hidden = JsonSerializer.Serialize(request.HiddenColumns.Distinct());
         var order = JsonSerializer.Serialize(request.ColumnOrder.Distinct());
         var widths = JsonSerializer.Serialize(request.ColumnWidths);
+        var savedViews = request.SavedViews ?? [];
+        var views = JsonSerializer.Serialize(savedViews);
 
         var errors = new Dictionary<string, string[]>();
         if (string.IsNullOrWhiteSpace(request.TableKey) || request.TableKey.Length > UserTableSetting.TableKeyMax)
@@ -66,6 +78,10 @@ internal sealed class TableSettingEndpoints : IErpEndpoints
         if (widths.Length > UserTableSetting.ValueMax) errors["columnWidths"] = ["Too many columns."];
         else if (request.ColumnWidths.Values.Any(w => w is < WidthMin or > WidthMax))
             errors["columnWidths"] = [$"A column is {WidthMin} to {WidthMax} pixels wide."];
+        if (views.Length > UserTableSetting.ValueMax || savedViews.Count > UserTableSetting.ViewsMax)
+            errors["savedViews"] = [$"Keep up to {UserTableSetting.ViewsMax} saved views."];
+        else if (savedViews.Any(v => string.IsNullOrWhiteSpace(v.Name) || v.Name.Length > UserTableSetting.ViewNameMax))
+            errors["savedViews"] = [$"A view name is 1 to {UserTableSetting.ViewNameMax} characters."];
         if (errors.Count > 0) return TypedResults.ValidationProblem(errors);
 
         var setting = await Mine(db, current).SingleOrDefaultAsync(s => s.TableKey == request.TableKey, ct);
@@ -84,6 +100,7 @@ internal sealed class TableSettingEndpoints : IErpEndpoints
         setting.HiddenColumns = hidden;
         setting.ColumnOrder = order;
         setting.ColumnWidths = widths;
+        setting.SavedViews = views;
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(ToRow(setting));
     }
@@ -101,7 +118,8 @@ internal sealed class TableSettingEndpoints : IErpEndpoints
         s.TableKey,
         Parse<List<string>>(s.HiddenColumns) ?? [],
         Parse<List<string>>(s.ColumnOrder) ?? [],
-        Parse<Dictionary<string, int>>(s.ColumnWidths) ?? []);
+        Parse<Dictionary<string, int>>(s.ColumnWidths) ?? [],
+        Parse<List<SavedTableView>>(s.SavedViews) ?? []);
 
     private static T? Parse<T>(string? json) => string.IsNullOrEmpty(json) ? default : JsonSerializer.Deserialize<T>(json);
 }

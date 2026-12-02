@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Approvals;
 using Erp.Api.Documents;
 using Erp.Api.PartnerManagement;
@@ -45,6 +46,7 @@ internal static class SalesQuotationEndpoints
 
         quotations.MapPut("/{id:int}", Update)
             .WithName("UpdateSalesQuotation")
+            .WithRecordVersion<SalesQuotation>()
             .WithSummary("Change a pending sales quotation")
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveSalesQuotationRequest>()

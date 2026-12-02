@@ -1,6 +1,7 @@
 using Erp.Api.Hosting;
 using Erp.Api.Panel.Accounts;
 using Erp.Core.Authorization;
+using Erp.Core.Domain.Accounting;
 using Erp.Core.Domain.Identity;
 using Erp.Core.Tenancy;
 using Erp.Core.Validation;
@@ -88,7 +89,9 @@ public static class ErpAuthEndpoints
 
         var units = await GetBusinessUnitsAsync(db, user, cancellationToken);
         var granted = await permissions.GetCurrentAsync(cancellationToken);
-        return TypedResults.Ok(new ErpSessionResponse(ToDto(user), units, LastUsed(user, units), Sorted(granted)));
+        var fiscalStart = await db.AccountingSettings.Select(a => (int?)a.FiscalYearStartMonth).SingleOrDefaultAsync(cancellationToken)
+            ?? AccountingSetting.DefaultFiscalYearStartMonth;
+        return TypedResults.Ok(new ErpSessionResponse(ToDto(user), units, LastUsed(user, units), Sorted(granted), fiscalStart));
     }
 
     private static async Task<Results<Ok<SelectUnitResponse>, ProblemHttpResult, UnauthorizedHttpResult>> SelectUnit(

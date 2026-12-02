@@ -1626,6 +1626,10 @@ namespace Erp.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
+                    b.Property<string>("SavedViews")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
                     b.Property<string>("TableKey")
                         .IsRequired()
                         .HasMaxLength(150)

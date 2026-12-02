@@ -3,6 +3,7 @@ import {
   useCreateJournal,
   useGetJournal,
   useUpdateJournal,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -28,7 +29,7 @@ export function JournalFormPage() {
     query: { queryKey: useUnitKey(getGetJournalQueryKey(id)), enabled: allowed && id > 0 },
   });
   const create = useCreateJournal();
-  const update = useUpdateJournal();
+  const update = useUpdateJournal({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

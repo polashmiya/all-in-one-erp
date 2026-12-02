@@ -4,6 +4,7 @@ import {
   type BankAccountRow,
   type FeatureConfig,
   type SaveBankAccountRequest,
+  recordVersion,
 } from '@erp/api-client';
 import type { LookupItem } from '@erp/metadata-engine';
 import { Form } from 'antd';
@@ -34,7 +35,7 @@ export function BankAccountFormModal({
   const [form] = Form.useForm<SaveBankAccountRequest>();
   const accounts = useAccountOptions(open);
   const create = useCreateBankAccount();
-  const update = useUpdateBankAccount();
+  const update = useUpdateBankAccount({ request: recordVersion(bank) });
   const initialValues = useMemo<Partial<SaveBankAccountRequest>>(() => bank ?? {}, [bank]);
 
   const save = async (values: SaveBankAccountRequest) => {

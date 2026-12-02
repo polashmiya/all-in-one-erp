@@ -3,6 +3,7 @@ import {
   useCreatePurchaseRequisition,
   useGetPurchaseRequisition,
   useUpdatePurchaseRequisition,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -38,7 +39,7 @@ export function RequisitionFormPage() {
   });
   const lookups = useRequisitionLookups(allowed);
   const create = useCreatePurchaseRequisition();
-  const update = useUpdatePurchaseRequisition();
+  const update = useUpdatePurchaseRequisition({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

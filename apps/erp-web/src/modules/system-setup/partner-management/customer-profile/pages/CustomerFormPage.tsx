@@ -4,6 +4,7 @@ import {
   useGetCustomer,
   useUpdateCustomer,
   type SaveCustomerRequest,
+  recordVersion,
 } from '@erp/api-client';
 import { ForbiddenResult, PageState } from '@erp/ui';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +29,7 @@ export function CustomerFormPage() {
   });
   const lookups = useCustomerLookups(allowed);
   const create = useCreateCustomer();
-  const update = useUpdateCustomer();
+  const update = useUpdateCustomer({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

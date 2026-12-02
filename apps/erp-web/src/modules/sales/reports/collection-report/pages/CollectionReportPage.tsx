@@ -13,7 +13,6 @@ import {
 import { formatDate, formatMoney, TitleCell, useListState } from '@erp/ui';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { appConfig } from '@/common/config/app.config';
 import { useFeatureAccess } from '@/common/hooks/useFeatureAccess';
 import { EXPORT_PAGE_SIZE, idParam, listParams, useUnitKey } from '@/common/master-data';
@@ -39,7 +38,6 @@ const LISTS = [SALES_LOOKUPS.paymentMethod];
 
 export function CollectionReportPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const unit = useAuthStore(selectCurrentUnit);
   const access = useFeatureAccess(COLLECTION_REPORT_FEATURE);
   const options = useReportLookups(LISTS, access.view);
@@ -202,9 +200,9 @@ export function CollectionReportPage() {
       total={query.data?.total}
       rowKey={(row) => `${view}:${row.key}`}
       loading={query.isFetching}
-      onRowClick={
+      rowHref={
         view === 'collection'
-          ? (row) => row.id !== null && void navigate(collectionPaths.view(row.id))
+          ? (row) => (row.id !== null ? collectionPaths.view(row.id) : null)
           : undefined
       }
       exportFile={t('collectionReport.exportFile')}

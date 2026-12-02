@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Core.Authorization;
 using Erp.Core.Domain.Inventory;
 using Erp.Core.Tenancy;
@@ -45,6 +46,7 @@ internal static class ItemMinorCategoryEndpoints
 
         minorCategories.MapPut("/{id:int}", Update)
             .WithName("UpdateItemMinorCategory")
+            .WithRecordVersion<ItemMinorCategory>()
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveItemMinorCategoryRequest>()
             .ProducesProblem(StatusCodes.Status404NotFound)

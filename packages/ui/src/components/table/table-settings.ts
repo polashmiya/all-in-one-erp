@@ -3,10 +3,16 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { COLUMN_MAX_WIDTH, COLUMN_MIN_WIDTH } from './constants';
 
+export interface SavedView {
+  name: string;
+  query: string;
+}
+
 export interface TableSettings {
   hidden: string[];
   order: string[];
   widths: Record<string, number>;
+  views: SavedView[];
 }
 
 export interface TableSettingsSource {
@@ -34,12 +40,29 @@ export function useTableSettings(key: string, defaultHidden: string[] = []) {
   const local = useLocalTableSettings();
   const source = useContext(TableSettingsContext) ?? local;
   const saved = source.tables[key];
-  const settings: TableSettings = { hidden: defaultHidden, order: [], widths: {}, ...saved };
+  const settings: TableSettings = {
+    hidden: defaultHidden,
+    order: [],
+    widths: {},
+    views: [],
+    ...saved,
+  };
+  const columnsChanged =
+    !!saved &&
+    (settings.hidden.join() !== defaultHidden.join() ||
+      settings.order.length > 0 ||
+      Object.keys(settings.widths).length > 0);
   return {
     settings,
-    customized: !!saved,
+    customized: columnsChanged,
     update: (patch: Partial<TableSettings>) => source.save(key, { ...settings, ...patch }),
-    reset: () => source.save(key, null),
+    reset: () =>
+      source.save(
+        key,
+        settings.views.length
+          ? { hidden: defaultHidden, order: [], widths: {}, views: settings.views }
+          : null,
+      ),
   };
 }
 

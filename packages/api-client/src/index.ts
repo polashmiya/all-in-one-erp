@@ -5,6 +5,8 @@ export {
   errorStatus,
   getApiBaseUrl,
   isTokenActive,
+  RECORD_CHANGED,
+  recordVersion,
 } from './http/client';
 export type { ApiClientConfig, ApiProblemDetails } from './http/client';
 export { applyFieldErrors, problemMessage } from './http/errors';

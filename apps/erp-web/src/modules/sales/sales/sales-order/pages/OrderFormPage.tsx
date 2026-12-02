@@ -4,6 +4,7 @@ import {
   useCreateSalesOrder,
   useGetSalesOrder,
   useUpdateSalesOrder,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -43,7 +44,7 @@ export function OrderFormPage() {
   });
   const { lookups, payFrom, quotations } = useOrderLookups(allowed);
   const create = useCreateSalesOrder();
-  const update = useUpdateSalesOrder();
+  const update = useUpdateSalesOrder({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

@@ -3,6 +3,7 @@ import {
   useCreatePurchasePayment,
   useGetPurchasePayment,
   useUpdatePurchasePayment,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues, type FieldBehavior } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -36,7 +37,7 @@ export function PaymentFormPage() {
   });
   const { lookups, suppliers, payFrom } = usePaymentLookups(allowed);
   const create = useCreatePurchasePayment();
-  const update = useUpdatePurchasePayment();
+  const update = useUpdatePurchasePayment({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

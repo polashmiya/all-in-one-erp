@@ -12,18 +12,11 @@ import {
   type SupplierDetail,
 } from '@erp/api-client';
 import { useViewTabs } from '@erp/metadata-engine';
-import {
-  DescriptionList,
-  DetailSection,
-  DetailsPageLayout,
-  formatDateTime,
-  formatMoney,
-  StatusTag,
-  type Tint,
-} from '@erp/ui';
+import { DetailsPageLayout, formatMoney, StatusTag, type Tint } from '@erp/ui';
 import { App } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RecordInfo } from '@/common/master-data';
 import { useCustomLookups } from '@/common/hooks/useCustomLookups';
 import { useFeatureAccess } from '@/common/hooks/useFeatureAccess';
 import { useRefreshPartners, type PartnerPaths } from '../partner-management';
@@ -89,22 +82,7 @@ export function PartnerView({
     .join(' · ');
 
   const recordInfo = (
-    <DetailSection title={t('partner.side.recordInfo')}>
-      <DescriptionList
-        items={[
-          {
-            key: 'created',
-            label: t('partner.side.created'),
-            value: formatDateTime(partner.createdAt),
-          },
-          {
-            key: 'updated',
-            label: t('partner.side.updated'),
-            value: partner.modifiedAt ? formatDateTime(partner.modifiedAt) : null,
-          },
-        ]}
-      />
-    </DetailSection>
+    <RecordInfo feature={feature} id={partner.id} title={t('partner.side.recordInfo')} />
   );
 
   return (

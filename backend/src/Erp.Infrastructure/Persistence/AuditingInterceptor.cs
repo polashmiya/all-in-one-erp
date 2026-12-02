@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 namespace Erp.Infrastructure.Persistence;
 
 /// <summary>Stamps CreatedAt/By and UpdatedAt/By on every <see cref="BaseEntity"/> being saved.</summary>
-public sealed class AuditingInterceptor(ICurrentContext current, TimeProvider clock) : SaveChangesInterceptor
+public sealed class AuditingInterceptor(ICurrentContext current, TimeProvider clock, RecordVersion version) : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
@@ -25,6 +25,7 @@ public sealed class AuditingInterceptor(ICurrentContext current, TimeProvider cl
     {
         if (context is null) return;
 
+        CheckVersion(context);
         var now = clock.GetUtcNow();
         var userId = current.UserId;
 
@@ -58,6 +59,23 @@ public sealed class AuditingInterceptor(ICurrentContext current, TimeProvider cl
                     entry.Entity.ModifiedById = userId;
                     break;
             }
+        }
+    }
+
+    private void CheckVersion(DbContext context)
+    {
+        if (version.Type is null) return;
+        var entry = context.ChangeTracker.Entries<MasterRecord>()
+            .FirstOrDefault(e => e.Metadata.ClrType == version.Type && e.Entity.Id == version.Id);
+        if (entry is null) return;
+
+        version.Clear();
+        var saved = entry.OriginalValues.GetValue<DateTime?>(nameof(MasterRecord.ModifiedAt)) ??
+            entry.OriginalValues.GetValue<DateTime?>(nameof(MasterRecord.CreatedAt));
+        if (saved != version.Expected) throw new RecordChangedException();
+        if (entry.State == EntityState.Unchanged && context.ChangeTracker.HasChanges())
+        {
+            entry.Property(e => e.ModifiedAt).IsModified = true;
         }
     }
 }

@@ -76,10 +76,7 @@ export function MyApprovalsPage() {
   const waiting = list.query.view === 'waiting';
   const counts = query.data?.counts;
   const documentOf = (row: ApprovalInboxRow) => APPROVAL_DOCUMENTS[row.feature];
-  const open = (row: ApprovalInboxRow) => {
-    const document = documentOf(row);
-    if (document) void navigate(document.path(row.id));
-  };
+  const open = (row: ApprovalInboxRow) => documentOf(row)?.path(row.id);
 
   const decide = async (comment: string | null) => {
     if (!review) return;
@@ -213,7 +210,10 @@ export function MyApprovalsPage() {
             key: 'open',
             label: t('myApprovals.open'),
             icon: <EyeOutlined />,
-            onClick: () => open(row),
+            onClick: () => {
+              const to = open(row);
+              if (to) void navigate(to);
+            },
           },
           {
             key: 'approve',
@@ -236,7 +236,7 @@ export function MyApprovalsPage() {
         rowKey={(row) => `${row.feature}:${row.id}:${row.level}`}
         total={query.data?.total}
         loading={query.isFetching}
-        onRowClick={open}
+        rowHref={open}
         empty={
           waiting
             ? {

@@ -92,7 +92,7 @@ export function PricingRuleListPage() {
       empty={{ title: t('pricingRule.emptyTitle'), description: t('pricingRule.emptyText') }}
       onCreate={(draftId) => navigate(withDraft(pricingRulePaths.create, draftId))}
       onEdit={(row) => navigate(pricingRulePaths.edit(row.id))}
-      onView={(row) => navigate(pricingRulePaths.view(row.id))}
+      viewHref={(row) => pricingRulePaths.view(row.id)}
       onSetStatus={(ids, isActive) =>
         setStatus.mutateAsync({ data: { ids, isActive } }).then(refresh)
       }

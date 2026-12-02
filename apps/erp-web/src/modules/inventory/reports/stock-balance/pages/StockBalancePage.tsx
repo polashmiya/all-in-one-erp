@@ -8,7 +8,6 @@ import {
 import { formatMoney, formatNumber, TitleCell, useListState } from '@erp/ui';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { appConfig } from '@/common/config/app.config';
 import { QUANTITY_DECIMALS_SHOWN, useUnitWarehouses } from '@/common/documents/documents';
 import { useFeatureAccess } from '@/common/hooks/useFeatureAccess';
@@ -22,7 +21,6 @@ type Filters = { warehouseId: string | null };
 
 export function StockBalancePage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const unit = useAuthStore(selectCurrentUnit);
   const access = useFeatureAccess(STOCK_BALANCE_FEATURE);
   const warehouses = useUnitWarehouses(access.view);
@@ -136,7 +134,7 @@ export function StockBalancePage() {
       total={data?.total}
       rowKey={(row) => `${row.itemId}:${row.warehouseId}`}
       loading={query.isFetching}
-      onRowClick={(row) => navigate(stockLedgerLink(row.itemId, row.warehouseId))}
+      rowHref={(row) => stockLedgerLink(row.itemId, row.warehouseId)}
       exportFile={t('stockBalance.exportFile')}
       fetchAll={() =>
         getStockBalance({ ...params, page: 1, pageSize: EXPORT_PAGE_SIZE }).then((r) => r.items)

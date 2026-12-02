@@ -1,16 +1,18 @@
 import { useGetErpSession, useSelectBusinessUnit, useSystemStatus } from '@erp/api-client';
-import { AppShell, BusinessUnitSwitcher } from '@erp/ui';
+import { AppShell, BusinessUnitSwitcher, useFiscalYearStart } from '@erp/ui';
 import { useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
+import { useApprovalNotifications } from '@/common/approval/useApprovalNotifications';
 import { appConfig } from '@/common/config/app.config';
 import { CHANGE_PASSWORD_PATH, FORGOT_PASSWORD_PATH } from '@/common/constants/routes';
 import { footerMenu } from '@/common/navigation/footer-menu';
 import { useErpNavigation } from '@/common/navigation/useErpNavigation';
 import { endSession } from '@/common/services/api-client';
+import { RecordChangedModal } from './RecordChangedModal';
 import { TableSettingsProvider } from '@/common/services/TableSettingsProvider';
 import { selectCurrentUnit, useAuthStore } from '@/common/store/auth-store';
 
@@ -34,9 +36,12 @@ export function ShellLayout() {
   });
   const select = useSelectBusinessUnit();
   const navigation = useErpNavigation();
+  const notifications = useApprovalNotifications();
 
   useEffect(() => {
-    if (session.data) refreshSession(session.data);
+    if (!session.data) return;
+    refreshSession(session.data);
+    useFiscalYearStart.getState().setMonth(session.data.fiscalYearStartMonth);
   }, [session.data, refreshSession]);
 
   const switchBusinessUnit = async (businessUnitId: string) => {
@@ -59,6 +64,7 @@ export function ShellLayout() {
       footerMenu={footerMenu}
       menuLoading={navigation.loading}
       version={status?.version}
+      notifications={notifications}
       user={{
         name: user?.fullName ?? '',
         email: user?.email,
@@ -91,6 +97,7 @@ export function ShellLayout() {
       <TableSettingsProvider>
         <Outlet />
       </TableSettingsProvider>
+      <RecordChangedModal />
     </AppShell>
   );
 }

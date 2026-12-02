@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Documents;
 using Erp.Api.PartnerManagement;
 using Erp.Api.Pricing;
@@ -43,6 +44,7 @@ internal static class PricingRuleEndpoints
 
         rules.MapPut("/{id:int}", Update)
             .WithName("UpdatePricingRule")
+            .WithRecordVersion<PricingRule>()
             .WithSummary("Change a rule; a rule used by saved documents keeps its targets, slabs and settings")
             .RequirePermission($"{Feature}.edit")
             .Validate<SavePricingRuleRequest>()

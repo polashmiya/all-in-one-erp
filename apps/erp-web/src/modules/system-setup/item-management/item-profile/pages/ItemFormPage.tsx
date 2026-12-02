@@ -7,6 +7,7 @@ import {
   type DraftState,
   type FeatureConfig,
   type ItemDetail,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues, useFormSections } from '@erp/metadata-engine';
 import { ForbiddenResult, FormPageLayout, PageState, useGoBack } from '@erp/ui';
@@ -83,7 +84,7 @@ function ItemForm({
   const [form] = Form.useForm<ItemFormValues>();
   const lookups = { ...useCustomLookups(config), ...useItemLookups() };
   const create = useCreateItem();
-  const update = useUpdateItem();
+  const update = useUpdateItem({ request: recordVersion(item) });
   const refresh = useRefreshItemManagement();
   const source = item ?? copyFrom;
   const goBack = useGoBack(item ? itemPaths.view(item.id) : itemPaths.list);

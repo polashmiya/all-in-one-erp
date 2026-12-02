@@ -3,7 +3,6 @@ import { getGetBalanceSheetQueryKey, useGetBalanceSheet } from '@erp/api-client'
 import { formatMoney, useListState } from '@erp/ui';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { useFeatureAccess } from '@/common/hooks/useFeatureAccess';
 import { EXPORT_PAGE_SIZE, useUnitKey } from '@/common/master-data';
 import { ReportPage } from '@/common/reports/ReportPage';
@@ -21,7 +20,6 @@ type Filters = { to: string | null };
 
 export function BalanceSheetPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const unit = useAuthStore(selectCurrentUnit);
   const access = useFeatureAccess(BALANCE_SHEET_FEATURE);
   const columns = useStatementColumns();
@@ -83,9 +81,8 @@ export function BalanceSheetPage() {
       total={rows?.length}
       rowKey={(row) => row.key}
       loading={query.isFetching}
-      onRowClick={(row) =>
-        row.accountId &&
-        void navigate(accountLedgerLink(row.accountId, { from: null, to: list.filters.to }))
+      rowHref={(row) =>
+        row.accountId ? accountLedgerLink(row.accountId, { from: null, to: list.filters.to }) : null
       }
       exportFile={t('balanceSheet.exportFile')}
       fetchAll={() => Promise.resolve(rows ?? [])}

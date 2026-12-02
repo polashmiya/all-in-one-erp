@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Accounting;
 using Erp.Api.Accounting.Journals;
 using Erp.Api.Sales;
@@ -46,6 +47,7 @@ internal static class CustomerEndpoints
 
         customers.MapPut("/{id:int}", Update)
             .WithName("UpdateCustomer")
+            .WithRecordVersion<Customer>()
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveCustomerRequest>()
             .ProducesProblem(StatusCodes.Status404NotFound);

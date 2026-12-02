@@ -1,14 +1,15 @@
 import { FilterFilled, FilterOutlined } from '@ant-design/icons';
 import { Button, Grid, Tooltip, type InputRef, type TableColumnsType } from 'antd';
-import { useRef, useState, type Key, type ReactNode } from 'react';
+import { useRef, useState, type Key, type MouseEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import type { ActionItem } from '../../components/actions/types';
 import { useRunAction } from '../../components/actions/useRunAction';
 import { useHotkey } from '../../hooks/useHotkey';
 import { FilterSelect, type FilterOption } from '../../components/dropdown/FilterSelect';
 import { formatNumber } from '../../utils/format';
 import { DateFilter } from '../../components/filters/DateFilter';
+import { DateRangeFilter } from '../../components/filters/DateRangeFilter';
 import { SearchInput } from '../../components/filters/filters';
 import { DataTable, type DataTableEmpty } from '../../components/table/DataTable';
 import { RowActions } from '../../components/table/RowActions';
@@ -18,12 +19,14 @@ import type { ListFilters, ListSort, ListState } from '../../hooks/useListState'
 import { PageContainer } from '../page/PageContainer';
 import { DRAFT_VIEW, type ListDrafts } from './drafts';
 import { DraftTable } from './DraftTable';
+import { SavedViews } from './SavedViews';
 
 export interface ListFilterDef<F> {
   key: Extract<keyof F, string>;
   label: string;
   options?: FilterOption[];
-  type?: 'date';
+  type?: 'date' | 'dateRange';
+  toKey?: Extract<keyof F, string>;
   render?: (value: string | null, onChange: (value: string | null) => void) => ReactNode;
 }
 
@@ -57,6 +60,7 @@ export interface ListPageLayoutProps<
   bulkActions?: (keys: Key[]) => ActionItem[];
   empty?: DataTableEmpty;
   onRowClick?: (row: T) => void;
+  rowHref?: (row: T) => string | null | undefined;
   onRowHover?: (row: T) => void;
   drafts?: ListDrafts;
   extra?: ReactNode;
@@ -65,6 +69,11 @@ export interface ListPageLayoutProps<
 }
 
 const SEARCH_KEY = '/';
+const MIDDLE_BUTTON = 1;
+const DEFAULT_HIDDEN = [SERIAL_COLUMN_KEY];
+
+const inControl = (event: MouseEvent) =>
+  !!(event.target as HTMLElement).closest('a, button, input, label, .ant-checkbox-wrapper');
 
 function viewLabel({ label, count }: { label: string; count?: number }) {
   return (
@@ -99,6 +108,7 @@ export function ListPageLayout<
   bulkActions,
   empty,
   onRowClick,
+  rowHref,
   onRowHover,
   drafts,
   extra,
@@ -110,8 +120,19 @@ export function ListPageLayout<
   const [filtersOpen, setFiltersOpen] = useState(false);
   const searchRef = useRef<InputRef>(null);
   const runAction = useRunAction();
+  const navigate = useNavigate();
   const phone = Grid.useBreakpoint().md === false;
   const newAction = actions?.find((a) => a.key === 'new' && !a.hidden && !a.disabled);
+
+  const openRow = (row: T, event: MouseEvent) => {
+    const href = rowHref?.(row);
+    if (!href) return onRowClick?.(row);
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button === MIDDLE_BUTTON) {
+      if (!inControl(event)) window.open(href, '_blank', 'noopener');
+      return;
+    }
+    void navigate(href);
+  };
 
   useHotkey(SEARCH_KEY, () => searchRef.current?.focus(), { enabled: !!search });
   useHotkey('n', () => newAction && void runAction(newAction), { enabled: !!newAction });
@@ -168,6 +189,21 @@ export function ListPageLayout<
           const change = (next: string | null) =>
             state.setFilter(filter.key, next as F[typeof filter.key]);
           if (filter.render) return <div key={filter.key}>{filter.render(value, change)}</div>;
+          if (filter.type === 'dateRange' && filter.toKey) {
+            const toKey = filter.toKey;
+            return (
+              <DateRangeFilter
+                key={filter.key}
+                label={filter.label}
+                from={value}
+                to={(state.filters[toKey] as string | null | undefined) ?? null}
+                onChange={(from, to) => {
+                  change(from);
+                  state.setFilter(toKey, to as F[typeof toKey]);
+                }}
+              />
+            );
+          }
           const Control = filter.type === 'date' ? DateFilter : FilterSelect;
           return (
             <Control
@@ -205,6 +241,9 @@ export function ListPageLayout<
           />
         </Tooltip>
       )}
+      {(search || hasPanel) && !showDrafts && !body && (
+        <SavedViews settingsKey={pathname} defaultHidden={DEFAULT_HIDDEN} onOpen={state.load} />
+      )}
       {state.hasActiveFilters && (
         <button type="button" className="erp-linkbtn" onClick={state.reset}>
           {t('common.reset')}
@@ -226,7 +265,7 @@ export function ListPageLayout<
           mobileCards={mobileCards}
           header={filterRow}
           settingsKey={pathname}
-          defaultHidden={[SERIAL_COLUMN_KEY]}
+          defaultHidden={DEFAULT_HIDDEN}
           rowKey={rowKey}
           columns={[serialColumn, ...columns, ...actionColumns]}
           dataSource={rows}
@@ -239,9 +278,10 @@ export function ListPageLayout<
           bulkActions={bulkActions}
           empty={state.hasActiveFilters ? filteredEmpty : empty}
           onRow={(row) => ({
-            onClick: onRowClick && (() => onRowClick(row)),
+            onClick: (event) => openRow(row, event),
+            onAuxClick: (event) => event.button === MIDDLE_BUTTON && openRow(row, event),
             onMouseEnter: onRowHover && (() => onRowHover(row)),
-            className: onRowClick ? 'is-clickable' : undefined,
+            className: onRowClick || rowHref?.(row) ? 'is-clickable' : undefined,
           })}
           pagination={{
             page: state.page,

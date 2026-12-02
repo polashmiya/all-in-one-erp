@@ -1,4 +1,11 @@
-import { configureApiClient, panelLogout, panelRefresh } from '@erp/api-client';
+import {
+  ApiError,
+  configureApiClient,
+  reportClientError,
+  panelLogout,
+  panelRefresh,
+} from '@erp/api-client';
+import { setErrorReporter, watchWindowErrors } from '@erp/ui';
 import { QueryClient } from '@tanstack/react-query';
 import { appConfig } from '@/common/config/app.config';
 import { useAuthStore } from '@/common/store/auth-store';
@@ -13,6 +20,13 @@ const clearSession = () => {
   useAuthStore.getState().signOut();
   queryClient.clear();
 };
+
+setErrorReporter(
+  (report) =>
+    void reportClientError({ app: 'panel', version: null, ...report }).catch(() => undefined),
+  (error) => error instanceof ApiError,
+);
+watchWindowErrors();
 
 configureApiClient({
   baseUrl: import.meta.env.VITE_API_BASE_URL,

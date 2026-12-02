@@ -3,6 +3,7 @@ import {
   useCreatePricingRule,
   useGetPricingRule,
   useUpdatePricingRule,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -36,7 +37,7 @@ export function PricingRuleFormPage() {
   });
   const lookups = useRuleLookups();
   const create = useCreatePricingRule();
-  const update = useUpdatePricingRule();
+  const update = useUpdatePricingRule({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Core.Authorization;
 using Erp.Core.Domain.Inventory;
 using Erp.Core.Tenancy;
@@ -45,6 +46,7 @@ internal static class ItemSubCategoryEndpoints
 
         subCategories.MapPut("/{id:int}", Update)
             .WithName("UpdateItemSubCategory")
+            .WithRecordVersion<ItemSubCategory>()
             .WithSummary("Update a sub category; moving it to another category moves its minor categories too")
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveItemSubCategoryRequest>()

@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Accounting.ChartOfAccounts;
 using Erp.Api.Documents;
 using Erp.Core.Authorization;
@@ -38,6 +39,7 @@ internal static class BankAccountEndpoints
 
         banks.MapPut("/{id:int}", Update)
             .WithName("UpdateBankAccount")
+            .WithRecordVersion<BankAccount>()
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveBankAccountRequest>()
             .ProducesProblem(StatusCodes.Status404NotFound);

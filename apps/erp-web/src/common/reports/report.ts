@@ -13,7 +13,6 @@ export const dateParams = ({ from, to }: DateRange) => ({
 export function useDateFilters<F extends DateRange>(): ListFilterDef<F>[] {
   const { t } = useTranslation();
   return [
-    { key: 'from', label: t('report.from'), type: 'date' },
-    { key: 'to', label: t('report.to'), type: 'date' },
+    { key: 'from', toKey: 'to', label: t('report.period'), type: 'dateRange' },
   ] as ListFilterDef<F>[];
 }

@@ -1,22 +1,27 @@
-import { DownloadOutlined, PlusOutlined } from '@ant-design/icons';
-import { CardGrid, downloadCsv, PageContainer, PageState } from '@erp/ui';
+import { getGetDashboardQueryKey, useGetDashboard } from '@erp/api-client';
+import { CardGrid, PageContainer, PageState } from '@erp/ui';
+import { keepPreviousData } from '@tanstack/react-query';
 import { Segmented } from 'antd';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useUnitKey } from '@/common/master-data/master-data';
 import { selectCurrentUnit, useAuthStore } from '@/common/store/auth-store';
-import { itemPaths } from '@/modules/system-setup/item-management/item-profile/constants';
 import {
   KpiGrid,
-  RecentActivityCard,
-  ReorderCard,
+  OutOfStockCard,
+  PendingCard,
   SalesChartCard,
   StockByCategoryCard,
 } from '../components/DashboardCards';
-import { useDashboard } from '../services/dashboard.service';
-import type { DashboardRange, SalesRange } from '../services/dashboard.types';
+import {
+  DEFAULT_CHART,
+  DEFAULT_RANGE,
+  RANGES,
+  type ChartRange,
+  type DashboardRange,
+} from '../constants';
 
-const RANGES: DashboardRange[] = ['today', '7d', '30d', 'qtr'];
 const LONG_DATE = 'dddd, D MMMM YYYY';
 
 function greetingKey(hour: number) {
@@ -29,19 +34,17 @@ export function DashboardPage() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const unit = useAuthStore(selectCurrentUnit);
-  const [range, setRange] = useState<DashboardRange>('30d');
-  const [salesRange, setSalesRange] = useState<SalesRange>('12m');
-  const { data, isPending } = useDashboard(range, salesRange);
+  const [range, setRange] = useState<DashboardRange>(DEFAULT_RANGE);
+  const [chart, setChart] = useState<ChartRange>(DEFAULT_CHART);
+  const params = { range, chart };
+  const { data, isPending } = useGetDashboard(params, {
+    query: {
+      queryKey: useUnitKey(getGetDashboardQueryKey(params)),
+      placeholderData: keepPreviousData,
+    },
+  });
   const now = dayjs();
-
-  const exportReorder = () =>
-    data &&
-    downloadCsv(t('dashboard.exportFile'), data.reorder, [
-      { header: t('dashboard.colItem'), value: (r) => r.name },
-      { header: t('dashboard.colCode'), value: (r) => r.id },
-      { header: t('dashboard.colOnHandOnly'), value: (r) => r.onHand },
-      { header: t('dashboard.colReorderLevel'), value: (r) => r.reorderLevel },
-    ]);
+  const showChart = !!data && (data.sales !== null || data.chart.some((p) => p.purchases !== null));
 
   return (
     <PageState loading={isPending || !data}>
@@ -56,32 +59,21 @@ export function DashboardPage() {
             options={RANGES.map((value) => ({ value, label: t(`dashboard.${value}`) }))}
           />
         }
-        actions={[
-          {
-            key: 'export',
-            label: t('dashboard.export'),
-            icon: <DownloadOutlined />,
-            onClick: exportReorder,
-          },
-          {
-            key: 'new',
-            label: t('dashboard.newItem'),
-            icon: <PlusOutlined />,
-            variant: 'primary',
-            to: itemPaths.create,
-          },
-        ]}
       >
         {data && (
           <>
-            <KpiGrid kpis={data.kpis} />
+            <KpiGrid data={data} />
             <CardGrid columns="2-1">
-              <SalesChartCard data={data.sales} range={salesRange} onRangeChange={setSalesRange} />
-              <StockByCategoryCard rows={data.stockByCategory} />
+              {showChart && (
+                <SalesChartCard points={data.chart} range={chart} onRangeChange={setChart} />
+              )}
+              {data.stockByCategory && <StockByCategoryCard rows={data.stockByCategory} />}
             </CardGrid>
             <CardGrid columns="2-1">
-              <ReorderCard rows={data.reorder} total={data.kpis.lowStock.value} />
-              <RecentActivityCard events={data.activity} />
+              <PendingCard rows={data.pending} total={data.pendingCount} />
+              {data.outOfStock && (
+                <OutOfStockCard rows={data.outOfStock} total={data.outOfStockCount ?? 0} />
+              )}
             </CardGrid>
           </>
         )}

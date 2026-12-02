@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Approvals;
 using Erp.Api.Documents;
 using Erp.Api.PartnerManagement;
@@ -50,6 +51,7 @@ internal static class PurchaseOrderEndpoints
 
         orders.MapPut("/{id:int}", Update)
             .WithName("UpdatePurchaseOrder")
+            .WithRecordVersion<PurchaseOrder>()
             .WithSummary("Change a pending purchase order")
             .RequirePermission($"{Feature}.edit")
             .Validate<SavePurchaseOrderRequest>()

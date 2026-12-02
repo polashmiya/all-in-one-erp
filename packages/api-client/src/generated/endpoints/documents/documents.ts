@@ -18,7 +18,13 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query';
 
-import type { DocumentItemOption, GetDocumentItemOptionsParams, ProblemDetails } from '../../model';
+import type {
+  DocumentItemOption,
+  DocumentLink,
+  GetDocumentItemOptionsParams,
+  GetDocumentLinksParams,
+  ProblemDetails,
+} from '../../model';
 
 import { customFetch } from '../../../http/client.ts';
 import type { ErrorType } from '../../../http/client.ts';
@@ -181,6 +187,139 @@ export function useGetDocumentItemOptions<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetDocumentItemOptionsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetDocumentLinksUrl = (params: GetDocumentLinksParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/erp/document-links?${stringifiedParams}`
+    : `/api/erp/document-links`;
+};
+
+/**
+ * @summary The documents a sales or purchase document came from and the ones made from it
+ */
+export const getDocumentLinks = async (
+  params: GetDocumentLinksParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<DocumentLink[]> => {
+  return customFetch<DocumentLink[]>(getGetDocumentLinksUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetDocumentLinksQueryKey = (params?: GetDocumentLinksParams) => {
+  return [`/api/erp/document-links`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetDocumentLinksQueryOptions = <
+  TData = Awaited<ReturnType<typeof getDocumentLinks>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: GetDocumentLinksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDocumentLinks>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetDocumentLinksQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getDocumentLinks>>> = ({ signal }) =>
+    getDocumentLinks(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getDocumentLinks>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetDocumentLinksQueryResult = NonNullable<Awaited<ReturnType<typeof getDocumentLinks>>>;
+export type GetDocumentLinksQueryError = ErrorType<ProblemDetails>;
+
+export function useGetDocumentLinks<
+  TData = Awaited<ReturnType<typeof getDocumentLinks>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: GetDocumentLinksParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDocumentLinks>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDocumentLinks>>,
+          TError,
+          Awaited<ReturnType<typeof getDocumentLinks>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetDocumentLinks<
+  TData = Awaited<ReturnType<typeof getDocumentLinks>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: GetDocumentLinksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDocumentLinks>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getDocumentLinks>>,
+          TError,
+          Awaited<ReturnType<typeof getDocumentLinks>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetDocumentLinks<
+  TData = Awaited<ReturnType<typeof getDocumentLinks>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: GetDocumentLinksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDocumentLinks>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary The documents a sales or purchase document came from and the ones made from it
+ */
+
+export function useGetDocumentLinks<
+  TData = Awaited<ReturnType<typeof getDocumentLinks>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: GetDocumentLinksParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDocumentLinks>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetDocumentLinksQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

@@ -114,7 +114,7 @@ export function buildTheme({ mode, compact, brand, prefs }: ThemeOptions): Theme
         headerColor: head.fg,
         headerSplitColor: 'transparent',
         headerBorderRadius: 0,
-        borderColor: brand.divider,
+        borderColor: surfaces[mode].tableLine,
         rowHoverBg: brand.rowHoverBg,
         rowSelectedBg: brand.tintBg,
         rowSelectedHoverBg: brand.tintBg,
@@ -150,7 +150,7 @@ export function buildTheme({ mode, compact, brand, prefs }: ThemeOptions): Theme
       Modal: { borderRadiusLG: radius.xl },
       Popover: { borderRadiusLG: radius.xl },
       Drawer: { colorBgElevated: brand.containerBg },
-      Pagination: { itemSize: controlHeight.sm, itemActiveBg: brand.textStrong },
+      Pagination: { itemSize: controlHeight.sm, itemActiveBg: brand.primary },
     },
   };
 }

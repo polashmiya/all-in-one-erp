@@ -3,6 +3,7 @@ import {
   useCreateTaxDeposit,
   useGetTaxDeposit,
   useUpdateTaxDeposit,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -36,7 +37,7 @@ export function DepositFormPage() {
   });
   const { lookups, types, payFrom } = useDepositLookups(allowed);
   const create = useCreateTaxDeposit();
-  const update = useUpdateTaxDeposit();
+  const update = useUpdateTaxDeposit({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

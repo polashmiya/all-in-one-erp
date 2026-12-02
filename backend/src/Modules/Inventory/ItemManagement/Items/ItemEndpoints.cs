@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Core.Authorization;
 using Erp.Core.Domain.Inventory;
 using Erp.Core.Tenancy;
@@ -46,6 +47,7 @@ internal static class ItemEndpoints
 
         items.MapPut("/{id:int}", Update)
             .WithName("UpdateItem")
+            .WithRecordVersion<Item>()
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveItemRequest>()
             .ProducesProblem(StatusCodes.Status404NotFound)

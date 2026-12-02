@@ -35,13 +35,11 @@ export function useListState<
   const [params, setParams] = useSearchParams();
   const [initial] = useState(() => ({ ...options, pageSize: options.pageSize ?? 25 }));
   const [search, setSearchValue] = useState(() => params.get('q') ?? '');
-  const [filters, setFilters] = useState<Filters>(() => {
-    const fromUrl = Object.keys(initial.filters).map((key) => [
-      key,
-      params.get(key) ?? initial.filters[key],
-    ]);
-    return Object.fromEntries(fromUrl) as Filters;
-  });
+  const filtersFrom = (source: URLSearchParams) =>
+    Object.fromEntries(
+      Object.keys(initial.filters).map((key) => [key, source.get(key) ?? initial.filters[key]]),
+    ) as Filters;
+  const [filters, setFilters] = useState<Filters>(() => filtersFrom(params));
   const [view, setViewValue] = useState<View | undefined>(
     () => (params.get('view') as View | null) ?? initial.view,
   );
@@ -95,6 +93,16 @@ export function useListState<
     setPageSize(nextSize);
   }, []);
 
+  const load = (query: string) => {
+    const source = new URLSearchParams(query);
+    setSearchValue(source.get('q') ?? '');
+    setFilters(filtersFrom(source));
+    setViewValue((source.get('view') as View | null) ?? initial.view);
+    setSortValue(sortFromParam<SortField>(source.get('sort')) ?? initial.sort);
+    setPage(1);
+    setPageSize(Number(source.get('size')) || initial.pageSize);
+  };
+
   const reset = useCallback(() => {
     setSearchValue('');
     setFilters(initial.filters);
@@ -125,6 +133,7 @@ export function useListState<
     selected,
     setSelected,
     reset,
+    load,
     hasActiveFilters,
     query,
   };

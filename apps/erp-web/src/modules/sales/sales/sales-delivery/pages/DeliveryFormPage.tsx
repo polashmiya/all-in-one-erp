@@ -4,6 +4,7 @@ import {
   useCreateSalesDelivery,
   useGetSalesDelivery,
   useUpdateSalesDelivery,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -43,7 +44,7 @@ export function DeliveryFormPage() {
   });
   const { lookups, payFrom, orders } = useDeliveryLookups(allowed);
   const create = useCreateSalesDelivery();
-  const update = useUpdateSalesDelivery();
+  const update = useUpdateSalesDelivery({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

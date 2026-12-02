@@ -13,7 +13,6 @@ import {
 import { formatMoney, TitleCell, useListState } from '@erp/ui';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { appConfig } from '@/common/config/app.config';
 import { useFeatureAccess } from '@/common/hooks/useFeatureAccess';
 import { EXPORT_PAGE_SIZE, idParam, listParams, useUnitKey } from '@/common/master-data';
@@ -38,7 +37,6 @@ const ITEM_VIEWS: SalesView[] = ['item', 'category'];
 
 export function SalesReportPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const unit = useAuthStore(selectCurrentUnit);
   const access = useFeatureAccess(SALES_REPORT_FEATURE);
   const options = useReportLookups([], access.view);
@@ -228,12 +226,14 @@ export function SalesReportPage() {
       total={query.data?.total}
       rowKey={(row) => `${view}:${row.key}`}
       loading={query.isFetching}
-      onRowClick={
+      rowHref={
         view === 'delivery'
-          ? (row) => {
-              if (row.returnId) void navigate(returnPaths.view(row.returnId));
-              else if (row.id) void navigate(deliveryPaths.view(row.id));
-            }
+          ? (row) =>
+              row.returnId
+                ? returnPaths.view(row.returnId)
+                : row.id
+                  ? deliveryPaths.view(row.id)
+                  : null
           : undefined
       }
       exportFile={t('salesReport.exportFile')}

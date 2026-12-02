@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Accounting;
 using Erp.Api.Approvals;
 using Erp.Api.Documents;
@@ -44,6 +45,7 @@ internal static class StockTransferEndpoints
 
         transfers.MapPut("/{id:int}", Update)
             .WithName("UpdateStockTransfer")
+            .WithRecordVersion<StockTransfer>()
             .WithSummary("Change a pending transfer")
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveStockTransferRequest>()

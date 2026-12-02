@@ -17,7 +17,7 @@ import type { ShellUser } from './ProfileMenu';
 import { useRecentPages } from './recent-pages';
 import { ShellContext, usePreloadRoute } from './ShellContext';
 import { Sidebar, type SidebarWorkspace } from './Sidebar';
-import { Topbar } from './Topbar';
+import { Topbar, type ShellNotifications } from './Topbar';
 
 export interface AppShellProps {
   workspace: SidebarWorkspace;
@@ -26,7 +26,7 @@ export interface AppShellProps {
   menuLoading?: boolean;
   user: ShellUser;
   businessUnit?: ReactNode;
-  notifications?: number;
+  notifications?: ShellNotifications;
   version?: string;
   onProfile?: () => void;
   onChangePassword?: () => void;

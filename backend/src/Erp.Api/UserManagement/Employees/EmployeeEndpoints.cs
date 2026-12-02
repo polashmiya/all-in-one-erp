@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Auth;
 using Erp.Api.Panel.Configuration;
 using Erp.Api.Inventory;
@@ -54,6 +55,7 @@ internal static class EmployeeEndpoints
 
         employees.MapPut("/{id:int}", Update)
             .WithName("UpdateEmployee")
+            .WithRecordVersion<Employee>()
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveEmployeeRequest>()
             .ProducesProblem(StatusCodes.Status404NotFound);

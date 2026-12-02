@@ -4,6 +4,7 @@ import {
   type FeatureConfig,
   type ItemDepartmentRow,
   type SaveItemDepartmentRequest,
+  recordVersion,
 } from '@erp/api-client';
 import { Form } from 'antd';
 import { useMemo } from 'react';
@@ -28,7 +29,7 @@ export function DepartmentFormModal({
   const { t } = useTranslation();
   const [form] = Form.useForm<SaveItemDepartmentRequest>();
   const create = useCreateItemDepartment();
-  const update = useUpdateItemDepartment();
+  const update = useUpdateItemDepartment({ request: recordVersion(department) });
   const initialValues = useMemo(() => department ?? {}, [department]);
 
   const save = async (values: SaveItemDepartmentRequest) => {

@@ -51,6 +51,21 @@ public sealed class TableSettingTests(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Saved_views_are_kept_with_the_columns_and_checked()
+    {
+        var admin = await AdminAsync();
+        var key = $"/table/{Guid.NewGuid():N}";
+        List<SavedTableView> views = [new("Dhaka customers", "?districtId=1"), new("Inactive", "?view=inactive")];
+
+        await admin.PutAsJsonAsync(Settings, new SaveTableSettingRequest(key, [], [], [], views));
+        var row = Assert.Single((await admin.GetFromJsonAsync<List<TableSettingRow>>(Settings))!, r => r.TableKey == key);
+        var blank = await admin.PutAsJsonAsync(Settings, new SaveTableSettingRequest(key, [], [], [], [new(" ", "?x=1")]));
+
+        Assert.Equal(views, row.SavedViews);
+        Assert.Equal(HttpStatusCode.BadRequest, blank.StatusCode);
+    }
+
+    [Fact]
     public async Task A_width_out_of_range_is_rejected()
     {
         var admin = await AdminAsync();

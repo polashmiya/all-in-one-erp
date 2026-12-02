@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Approvals;
 using Erp.Api.Documents;
 using Erp.Api.PartnerManagement;
@@ -46,6 +47,7 @@ internal static class PurchaseRequisitionEndpoints
 
         requisitions.MapPut("/{id:int}", Update)
             .WithName("UpdatePurchaseRequisition")
+            .WithRecordVersion<PurchaseRequisition>()
             .WithSummary("Change a pending requisition")
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveRequisitionRequest>()

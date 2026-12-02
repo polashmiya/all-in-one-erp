@@ -117,7 +117,7 @@ Every screen in both apps looks and works the same way. The shared templates alr
 - Column order: checkbox, then the identity column (`RecordNameCell` or `TitleCell`: avatar or image, name, one sub-line such as code or barcode), then data, then status (`StatusTag` with `dot`). The template adds the actions column last and pins it to the right.
 - The row-number column (SL) is hidden by default and can be turned on from the column picker, which sits in the last column's header; do not add your own. Money and numbers are right-aligned (`formatMoney`, `formatNumber`).
 - Row actions: `view` and `edit` stay as inline icons. Everything else uses `inMenu: true` (activate or deactivate, duplicate, delete with `confirm`). Never put a switch in a row.
-- Clicking a row opens the record (`onRowClick`; `MasterListPage` does this).
+- Clicking a row opens the record. Give the row its link with `rowHref` (`viewHref` on `MasterListPage`) so Ctrl or middle click opens a new tab; use `onRowClick` only when the row opens a modal or drawer.
 - On phones `ListPageLayout` shows each row as a card built from the columns: the identity column on top, then the status (`status` / `isActive`), the next two columns and the first right-aligned amount; all row actions go in the ⋮ menu. So keep the column order above. Reports keep the table (`mobileCards={false}`).
 - The status filter is `views` (All / Active / Inactive with counts), shown as the "View" dropdown. Other filters are `filters`. The template keeps both in a collapsed panel at the top of the table card that the header's filter icon opens and closes. Search has the `/` shortcut and New has `n`.
 
@@ -137,7 +137,9 @@ Every screen in both apps looks and works the same way. The shared templates alr
 
 - Status changes can be undone from a toast (`useUndoMessage`). Only delete asks for confirmation.
 - Server field errors go on the inputs (`applyFieldErrors`). The form scrolls to the first error and focuses it.
-- List search, filters, sort and page live in the URL (`useListState`). Do not keep them in local state.
+- List search, filters, sort and page live in the URL (`useListState`). Do not keep them in local state. Saved views (the Views button) store that URL per user, so they only work when everything is in the URL.
+- Update hooks pass `{ request: recordVersion(record) }` and the update endpoint has `.WithRecordVersion<T>()`, so a save over someone else's change is refused.
+- Report periods use `useDateFilters()` (one range picker with presets). Reports get Print and Export from `ReportPage`.
 - Templates already wire the shortcuts (`/` search, `n` new, Ctrl+S save, Esc close). Do not add your own.
 - Every label exists in English and Bangla, and the screen still fits with the longer Bangla text.
 - Colors only come from tokens. In dark mode, the primary color and the text on primary buttons come from `theme/brand.ts`, which keeps them readable for every preset.

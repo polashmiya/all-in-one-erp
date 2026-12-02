@@ -25,3 +25,5 @@ export {
 export type { LeafWithTrail, MenuNode } from './menu';
 export { downloadCsv, toCsv } from './download';
 export type { CsvColumn } from './download';
+export { reportError, setErrorReporter, watchWindowErrors } from './error-reporting';
+export type { ErrorReport } from './error-reporting';

@@ -1,6 +1,6 @@
 import { BellOutlined, MenuOutlined, QuestionCircleOutlined } from '@ant-design/icons';
 import { Empty, Popover, Tooltip } from 'antd';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useLanguageStore } from '../../i18n/i18n';
@@ -8,6 +8,8 @@ import { localize } from '../../i18n/language';
 import { ProfileMenu, type ShellUser } from './ProfileMenu';
 import { useShell } from './ShellContext';
 import { ThemePopover } from './ThemePopover';
+
+const MAX_COUNT = 99;
 
 function Breadcrumbs({ crumbs }: { crumbs: string[] }) {
   const { t } = useTranslation();
@@ -49,11 +51,58 @@ function Breadcrumbs({ crumbs }: { crumbs: string[] }) {
   );
 }
 
+export interface ShellNotification {
+  key: string;
+  title: ReactNode;
+  description?: ReactNode;
+  to: string;
+}
+
+export interface ShellNotifications {
+  count: number;
+  items: ShellNotification[];
+  viewAllTo?: string;
+}
+
+function NotificationList({
+  notifications,
+  onNavigate,
+}: {
+  notifications?: ShellNotifications;
+  onNavigate: () => void;
+}) {
+  const { t } = useTranslation();
+  if (!notifications?.items.length) {
+    return (
+      <Empty
+        image={Empty.PRESENTED_IMAGE_SIMPLE}
+        description={t('shell.noNotifications')}
+        className="erp-notifications-empty"
+      />
+    );
+  }
+  return (
+    <div className="erp-notifications">
+      {notifications.items.map((item) => (
+        <Link key={item.key} to={item.to} className="erp-notification" onClick={onNavigate}>
+          <span className="erp-notification__title">{item.title}</span>
+          {item.description && <span className="erp-notification__text">{item.description}</span>}
+        </Link>
+      ))}
+      {notifications.viewAllTo && (
+        <Link to={notifications.viewAllTo} className="erp-notifications__all" onClick={onNavigate}>
+          {t('shell.notificationsAll', { count: notifications.count })}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export interface TopbarProps {
   crumbs: string[];
   user: ShellUser;
   businessUnit?: ReactNode;
-  notifications?: number;
+  notifications?: ShellNotifications;
   themeOpen: boolean;
   onThemeOpenChange: (open: boolean) => void;
   onShortcuts: () => void;
@@ -68,7 +117,7 @@ export function Topbar({
   crumbs,
   user,
   businessUnit,
-  notifications = 0,
+  notifications,
   themeOpen,
   onThemeOpenChange,
   onShortcuts,
@@ -79,6 +128,8 @@ export function Topbar({
   onOpenMenu,
 }: TopbarProps) {
   const { t } = useTranslation();
+  const [bellOpen, setBellOpen] = useState(false);
+  const unread = notifications?.count ?? 0;
 
   return (
     <header className="erp-topbar">
@@ -101,26 +152,24 @@ export function Topbar({
         trigger="click"
         placement="bottomRight"
         arrow={false}
+        open={bellOpen}
+        onOpenChange={setBellOpen}
         title={t('shell.notifications')}
         content={
-          <Empty
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description={t('shell.noNotifications')}
-            className="erp-notifications-empty"
-          />
+          <NotificationList notifications={notifications} onNavigate={() => setBellOpen(false)} />
         }
       >
         <button
           type="button"
           className="erp-tbtn"
           aria-label={
-            notifications
-              ? t('shell.notificationsUnread', { count: notifications })
-              : t('shell.notifications')
+            unread ? t('shell.notificationsUnread', { count: unread }) : t('shell.notifications')
           }
         >
           <BellOutlined />
-          {notifications > 0 && <span className="erp-tbtn__dot is-alert" />}
+          {unread > 0 && (
+            <span className="erp-tbtn__count">{unread > MAX_COUNT ? `${MAX_COUNT}+` : unread}</span>
+          )}
         </button>
       </Popover>
       <Tooltip title={t('shell.help')}>

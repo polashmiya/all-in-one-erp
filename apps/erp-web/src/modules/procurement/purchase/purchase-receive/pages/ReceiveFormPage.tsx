@@ -4,6 +4,7 @@ import {
   useGetPurchaseReceive,
   useUpdatePurchaseReceive,
   type ReceiveOrderOption,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -38,7 +39,7 @@ export function ReceiveFormPage() {
   });
   const { lookups, orders } = useReceiveLookups(allowed);
   const create = useCreatePurchaseReceive();
-  const update = useUpdatePurchaseReceive();
+  const update = useUpdatePurchaseReceive({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

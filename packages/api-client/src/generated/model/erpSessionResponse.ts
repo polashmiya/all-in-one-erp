@@ -14,4 +14,5 @@ export interface ErpSessionResponse {
   /** @nullable */
   lastBusinessUnitId: string | null;
   permissions: string[];
+  fiscalYearStartMonth: number;
 }

@@ -173,7 +173,7 @@ export const getSaveTableSettingUrl = () => {
 };
 
 /**
- * @summary Saves the caller's hidden columns, column order and widths of one table
+ * @summary Saves the caller's hidden columns, column order, widths and saved views of one table
  */
 export const saveTableSetting = async (
   saveTableSettingRequest: SaveTableSettingRequest,
@@ -254,7 +254,7 @@ export type SaveTableSettingMutationError = ErrorType<
 export type SaveTableSettingMutationVariables = { data: BodyType<SaveTableSettingRequest> };
 
 /**
- * @summary Saves the caller's hidden columns, column order and widths of one table
+ * @summary Saves the caller's hidden columns, column order, widths and saved views of one table
  */
 export const useSaveTableSetting = <
   TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,

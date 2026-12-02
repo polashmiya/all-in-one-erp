@@ -4,6 +4,7 @@ import {
   useGetSupplier,
   useUpdateSupplier,
   type SaveSupplierRequest,
+  recordVersion,
 } from '@erp/api-client';
 import { ForbiddenResult, PageState } from '@erp/ui';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +29,7 @@ export function SupplierFormPage() {
   });
   const lookups = useSupplierLookups(allowed);
   const create = useCreateSupplier();
-  const update = useUpdateSupplier();
+  const update = useUpdateSupplier({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Accounting;
 using Erp.Api.Accounting.BankAccounts;
 using Erp.Api.Approvals;
@@ -51,6 +52,7 @@ internal static class PurchasePaymentEndpoints
 
         payments.MapPut("/{id:int}", Update)
             .WithName("UpdatePurchasePayment")
+            .WithRecordVersion<PurchasePayment>()
             .WithSummary("Change a pending payment")
             .RequirePermission($"{Feature}.edit")
             .Validate<SavePurchasePaymentRequest>()

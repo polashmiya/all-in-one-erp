@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Accounting.BankAccounts;
 using Erp.Api.Approvals;
 using Erp.Api.Documents;
@@ -52,6 +53,7 @@ internal static class TaxDepositEndpoints
 
         deposits.MapPut("/{id:int}", Update)
             .WithName("UpdateTaxDeposit")
+            .WithRecordVersion<TaxDeposit>()
             .WithSummary("Change a pending deposit")
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveTaxDepositRequest>()

@@ -141,7 +141,7 @@ export function EmployeeListPage() {
       empty={{ title: t('employee.emptyTitle'), description: t('employee.emptyText') }}
       onCreate={(draftId) => navigate(withDraft(employeePaths.create, draftId))}
       onEdit={(row) => navigate(employeePaths.edit(row.id))}
-      onView={(row) => navigate(employeePaths.view(row.id))}
+      viewHref={(row) => employeePaths.view(row.id)}
       onSetStatus={(ids, isActive) =>
         setStatus.mutateAsync({ data: { ids, isActive } }).then(refresh)
       }

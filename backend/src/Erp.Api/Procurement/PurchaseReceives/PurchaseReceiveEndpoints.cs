@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Accounting;
 using Erp.Api.Approvals;
 using Erp.Api.Documents;
@@ -50,6 +51,7 @@ internal static class PurchaseReceiveEndpoints
 
         receives.MapPut("/{id:int}", Update)
             .WithName("UpdatePurchaseReceive")
+            .WithRecordVersion<PurchaseReceive>()
             .WithSummary("Change a pending receive")
             .RequirePermission($"{Feature}.edit")
             .Validate<SavePurchaseReceiveRequest>()

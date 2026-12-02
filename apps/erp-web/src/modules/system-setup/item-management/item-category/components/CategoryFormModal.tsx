@@ -5,6 +5,7 @@ import {
   type ItemCategoryRow,
   type ItemLookup,
   type SaveItemCategoryRequest,
+  recordVersion,
 } from '@erp/api-client';
 import { Form } from 'antd';
 import { useMemo } from 'react';
@@ -34,7 +35,7 @@ export function CategoryFormModal({
   const { t } = useTranslation();
   const [form] = Form.useForm<SaveItemCategoryRequest>();
   const create = useCreateItemCategory();
-  const update = useUpdateItemCategory();
+  const update = useUpdateItemCategory({ request: recordVersion(category) });
   const initialValues = useMemo(
     () => category ?? { departmentId: defaultDepartmentId },
     [category, defaultDepartmentId],

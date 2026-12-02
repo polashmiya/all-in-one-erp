@@ -4,6 +4,7 @@ import {
   useCreateSalesReturn,
   useGetSalesReturn,
   useUpdateSalesReturn,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -43,7 +44,7 @@ export function ReturnFormPage() {
   });
   const { lookups, payFrom, deliveries } = useReturnLookups(allowed);
   const create = useCreateSalesReturn();
-  const update = useUpdateSalesReturn();
+  const update = useUpdateSalesReturn({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

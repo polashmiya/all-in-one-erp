@@ -4,6 +4,7 @@ export interface ApiClientConfig {
   getBusinessUnitId?: () => string | null | undefined;
   refreshSession?: () => Promise<boolean>;
   onUnauthorized?: () => void;
+  onRecordChanged?: () => void;
 }
 
 export interface ApiProblemDetails {
@@ -30,6 +31,8 @@ export class ApiError extends Error {
     return this.problem?.errors ?? {};
   }
 }
+
+export const RECORD_CHANGED = 'record-changed';
 
 const NO_REFRESH_PATHS = ['/auth/login', '/auth/refresh'];
 
@@ -88,10 +91,18 @@ export async function customFetch<T>(
     }
     if (response.status === 401) config.onUnauthorized?.();
     const problem = body && typeof body === 'object' ? (body as ApiProblemDetails) : undefined;
+    if (response.status === 409 && problem?.type === RECORD_CHANGED) config.onRecordChanged?.();
     throw new ApiError(response.status, problem, body);
   }
 
   return body as T;
+}
+
+export function recordVersion(
+  record?: { modifiedAt?: string | null; createdAt?: string | null } | null,
+): RequestInit | undefined {
+  const version = record?.modifiedAt ?? record?.createdAt;
+  return version ? { headers: { 'X-Record-Version': version } } : undefined;
 }
 
 export function errorStatus(error: unknown): number {

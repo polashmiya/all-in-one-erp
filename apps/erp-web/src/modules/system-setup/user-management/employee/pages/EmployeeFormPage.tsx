@@ -9,6 +9,7 @@ import {
   type DraftState,
   type EmployeeDetail,
   type FeatureConfig,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues, useFormSections } from '@erp/metadata-engine';
 import { ForbiddenResult, FormPageLayout, PageState, useGoBack } from '@erp/ui';
@@ -78,7 +79,7 @@ function EmployeeForm({
   const unitId = useAuthStore((s) => s.currentBusinessUnitId);
   const lookups = { ...useCustomLookups(config), ...useEmployeeLookups() };
   const create = useCreateEmployee();
-  const update = useUpdateEmployee();
+  const update = useUpdateEmployee({ request: recordVersion(employee) });
   const refresh = useRefreshUserManagement();
   const goBack = useGoBack(employee ? employeePaths.view(employee.id) : employeePaths.list);
 

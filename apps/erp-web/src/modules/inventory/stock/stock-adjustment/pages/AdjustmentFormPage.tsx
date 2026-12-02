@@ -3,6 +3,7 @@ import {
   useCreateStockAdjustment,
   useGetStockAdjustment,
   useUpdateStockAdjustment,
+  recordVersion,
 } from '@erp/api-client';
 import { defaultValues } from '@erp/metadata-engine';
 import { ForbiddenResult, PageState } from '@erp/ui';
@@ -38,7 +39,7 @@ export function AdjustmentFormPage() {
   });
   const lookups = useAdjustmentLookups(allowed);
   const create = useCreateStockAdjustment();
-  const update = useUpdateStockAdjustment();
+  const update = useUpdateStockAdjustment({ request: recordVersion(source.data) });
 
   if (!allowed) return <ForbiddenResult />;
 

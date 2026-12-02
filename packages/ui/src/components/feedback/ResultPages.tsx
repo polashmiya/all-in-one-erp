@@ -1,8 +1,9 @@
 import { Button, Result } from 'antd';
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isRouteErrorResponse, useNavigate, useRouteError } from 'react-router';
 import { useHomePath } from '../../layout/app-shell/ShellContext';
+import { reportError } from '../../utils/error-reporting';
 
 export function NotFoundResult() {
   const { t } = useTranslation();
@@ -61,6 +62,11 @@ export function ErrorResult({ detail }: { detail?: string }) {
 
 export function RouteErrorResult() {
   const error = useRouteError();
+  const reportable = !isRouteErrorResponse(error);
+
+  useEffect(() => {
+    if (reportable) reportError(error);
+  }, [error, reportable]);
 
   if (isRouteErrorResponse(error)) {
     if (error.status === 404) return <NotFoundResult />;
@@ -87,6 +93,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
 
   override componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Unhandled render error', error, info.componentStack);
+    reportError(error);
   }
 
   override render() {

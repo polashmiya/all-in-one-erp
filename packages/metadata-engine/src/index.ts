@@ -1,8 +1,10 @@
 export {
+  CUSTOM_DATA,
   defaultValues,
   defaultsOf,
   fieldMap,
   fieldsOf,
+  isNumeric,
   lineSection,
   sectionColumns,
   useText,

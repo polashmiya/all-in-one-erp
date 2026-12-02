@@ -103,7 +103,7 @@ function siderColors(
   palette: string[],
 ): SiderColors {
   if (style === 'brand') {
-    const bg = shade(primary, 0.66);
+    const bg = shade(primary, 0.35);
     const activeBg = mix(WHITE, bg, 0.16);
     return {
       bg,

@@ -1,4 +1,5 @@
 using Erp.Core.Authorization;
+using Erp.Core.Domain;
 using Erp.Core.Modules;
 using Erp.Core.Security;
 using Erp.Core.Notifications;
@@ -38,6 +39,7 @@ public static class DependencyInjection
         services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.Section));
         services.TryAddSingleton(TimeProvider.System);
 
+        services.AddScoped<RecordVersion>();
         services.AddScoped<AuditingInterceptor>();
         services.AddDbContext<ErpDbContext>((provider, options) => options
             .UseSqlServer(connectionString, sql => sql.MigrationsAssembly(typeof(ErpDbContext).Assembly.FullName))

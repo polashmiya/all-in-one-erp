@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Accounting;
 using Erp.Api.Approvals;
 using Erp.Api.Documents;
@@ -46,6 +47,7 @@ internal static class StockAdjustmentEndpoints
 
         adjustments.MapPut("/{id:int}", Update)
             .WithName("UpdateStockAdjustment")
+            .WithRecordVersion<StockAdjustment>()
             .WithSummary("Change a pending adjustment")
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveStockAdjustmentRequest>()

@@ -31,8 +31,6 @@ export const employeeResources: AppResources = {
     'employee.user.password': 'Password',
 
     'employee.side.recordInfo': 'Record info',
-    'employee.side.created': 'Created',
-    'employee.side.updated': 'Last updated',
     'employee.v.joined': 'Joined {{date}}',
     'employee.v.noJoiningDate': 'No joining date',
   },
@@ -65,8 +63,6 @@ export const employeeResources: AppResources = {
     'employee.user.password': 'পাসওয়ার্ড',
 
     'employee.side.recordInfo': 'রেকর্ড তথ্য',
-    'employee.side.created': 'তৈরির সময়',
-    'employee.side.updated': 'সর্বশেষ হালনাগাদ',
     'employee.v.joined': '{{date}} যোগদান',
     'employee.v.noJoiningDate': 'যোগদানের তারিখ নেই',
   },

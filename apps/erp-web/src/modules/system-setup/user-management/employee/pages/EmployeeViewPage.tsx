@@ -15,22 +15,14 @@ import {
   type FeatureConfig,
 } from '@erp/api-client';
 import { useViewTabs } from '@erp/metadata-engine';
-import {
-  DescriptionList,
-  DetailSection,
-  DetailsPageLayout,
-  ForbiddenResult,
-  formatDate,
-  formatDateTime,
-  StatusTag,
-} from '@erp/ui';
+import { DetailsPageLayout, ForbiddenResult, formatDate, StatusTag } from '@erp/ui';
 import { App } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useCustomLookups } from '@/common/hooks/useCustomLookups';
 import { useFeatureAccess } from '@/common/hooks/useFeatureAccess';
 import { useFeatureConfig } from '@/common/hooks/useFeatureConfig';
-import { useUnitKey } from '@/common/master-data';
+import { useUnitKey, RecordInfo } from '@/common/master-data';
 import {
   EMPLOYEE_FEATURE,
   employeePaths,
@@ -88,29 +80,20 @@ function EmployeeView({ employee, config }: { employee: EmployeeDetail; config: 
   };
 
   const recordInfo = (
-    <DetailSection title={t('employee.side.recordInfo')}>
-      <DescriptionList
-        items={[
-          {
-            key: 'user',
-            label: t('employee.col.user'),
-            value: employee.userId ? (
-              <Link to={userPaths.edit(employee.userId)}>@{employee.username}</Link>
-            ) : null,
-          },
-          {
-            key: 'created',
-            label: t('employee.side.created'),
-            value: formatDateTime(employee.createdAt),
-          },
-          {
-            key: 'updated',
-            label: t('employee.side.updated'),
-            value: employee.modifiedAt ? formatDateTime(employee.modifiedAt) : null,
-          },
-        ]}
-      />
-    </DetailSection>
+    <RecordInfo
+      feature={EMPLOYEE_FEATURE}
+      id={employee.id}
+      title={t('employee.side.recordInfo')}
+      items={[
+        {
+          key: 'user',
+          label: t('employee.col.user'),
+          value: employee.userId ? (
+            <Link to={userPaths.edit(employee.userId)}>@{employee.username}</Link>
+          ) : null,
+        },
+      ]}
+    />
   );
 
   return (

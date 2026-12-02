@@ -1794,7 +1794,7 @@ html[data-content-width='boxed'] .erp-page {
 }
 
 .erp-table .ant-table-tbody > tr > td {
-  border-inline-end: 1px solid var(--erp-divider);
+  border-inline-end: 1px solid var(--erp-table-line);
 }
 
 .erp-table .ant-table-thead > tr > th:last-child,
@@ -1841,7 +1841,7 @@ html[data-table-header='solid'] .erp-table .ant-table-thead .ant-checkbox-inner 
 }
 
 .erp-table .ant-table-cell-fix-right {
-  box-shadow: -1px 0 0 var(--erp-divider);
+  box-shadow: -1px 0 0 var(--erp-table-line);
 }
 
 .erp-table tr.is-clickable {
@@ -2069,13 +2069,13 @@ html[data-table-header='solid'] .erp-table .ant-table-thead .ant-checkbox-inner 
 }
 
 .erp-pagination .ant-pagination-item-active {
-  background: var(--erp-text-strong);
-  border-color: var(--erp-text-strong);
+  background: var(--erp-primary);
+  border-color: var(--erp-primary);
 }
 
 .erp-pagination .ant-pagination-item-active a,
 .erp-pagination .ant-pagination-item-active:hover a {
-  color: var(--erp-surface) !important;
+  color: var(--erp-primary-ink) !important;
   font-weight: 600;
 }
 
@@ -2103,7 +2103,7 @@ html[data-table-header='solid'] .erp-table .ant-table-thead .ant-checkbox-inner 
 
 html[data-table-border='grid'] .erp-subtable th:not(:last-child),
 html[data-table-border='grid'] .erp-subtable td:not(:last-child) {
-  border-inline-end: 1px solid var(--erp-divider);
+  border-inline-end: 1px solid var(--erp-table-line);
 }
 
 html[data-table-border='grid'] .erp-subtable th:not(:last-child) {
@@ -2112,7 +2112,7 @@ html[data-table-border='grid'] .erp-subtable th:not(:last-child) {
 
 .erp-subtable td {
   padding: var(--erp-space-sm) var(--erp-space-md);
-  border-top: 1px solid var(--erp-divider);
+  border-top: 1px solid var(--erp-table-line);
   color: var(--erp-text);
   vertical-align: middle;
 }

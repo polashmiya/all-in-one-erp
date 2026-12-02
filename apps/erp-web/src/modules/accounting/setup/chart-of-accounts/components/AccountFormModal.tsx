@@ -5,6 +5,7 @@ import {
   type ChartOfAccountRow,
   type FeatureConfig,
   type SaveChartOfAccountRequest,
+  recordVersion,
 } from '@erp/api-client';
 import { Form } from 'antd';
 import { useMemo } from 'react';
@@ -36,7 +37,7 @@ export function AccountFormModal({
   const [form] = Form.useForm<SaveChartOfAccountRequest>();
   const types = useAccountTypes();
   const create = useCreateChartOfAccount();
-  const update = useUpdateChartOfAccount();
+  const update = useUpdateChartOfAccount({ request: recordVersion(account) });
   const initialValues = useMemo<Partial<SaveChartOfAccountRequest>>(
     () => account ?? (parent ? { type: parent.type, parentId: parent.id } : {}),
     [account, parent],

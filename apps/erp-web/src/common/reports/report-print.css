@@ -1,0 +1,94 @@
+.erp-report-print {
+  display: none;
+}
+
+@media print {
+  @page report {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  body:has(.erp-report-print) > :not(.erp-report-print) {
+    display: none !important;
+  }
+
+  .erp-report-print {
+    --erp-print-line: color-mix(in srgb, CanvasText 30%, Canvas);
+    --erp-print-muted: color-mix(in srgb, CanvasText 65%, Canvas);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--erp-space-md);
+    background: Canvas;
+    color: CanvasText;
+    color-scheme: light;
+    font-size: var(--erp-font-xs);
+    page: report;
+  }
+
+  .erp-report-print p,
+  .erp-report-print h2,
+  .erp-report-print h3 {
+    margin: 0;
+    color: inherit;
+  }
+
+  .erp-report-print__head {
+    text-align: center;
+  }
+
+  .erp-report-print__head h2 {
+    font-size: var(--erp-font-h2);
+  }
+
+  .erp-report-print__head h3 {
+    margin-top: var(--erp-space-xs);
+    font-size: var(--erp-font-lg);
+  }
+
+  .erp-report-print__muted {
+    color: var(--erp-print-muted);
+  }
+
+  .erp-report-print__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--erp-space-xl);
+    margin: 0;
+  }
+
+  .erp-report-print__stats dt {
+    color: var(--erp-print-muted);
+  }
+
+  .erp-report-print__stats dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .erp-report-print__table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .erp-report-print__table th,
+  .erp-report-print__table td {
+    padding: var(--erp-space-xxs) var(--erp-space-xs);
+    border: 1px solid var(--erp-print-line);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .erp-report-print__table thead {
+    display: table-header-group;
+  }
+
+  .erp-report-print__table tr {
+    break-inside: avoid;
+  }
+
+  .erp-report-print__table .is-end {
+    text-align: end;
+    white-space: nowrap;
+  }
+}

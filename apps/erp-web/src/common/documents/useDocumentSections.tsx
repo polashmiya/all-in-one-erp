@@ -1,42 +1,40 @@
-import type { ApprovalProgress } from '@erp/api-client';
-import { DescriptionList, DetailSection, formatDateTime, type DetailsSection } from '@erp/ui';
+import {
+  getGetDocumentLinksQueryKey,
+  useGetDocumentLinks,
+  type ApprovalProgress,
+} from '@erp/api-client';
+import type { DetailsSection } from '@erp/ui';
 import { useTranslation } from 'react-i18next';
 import { ApprovalSteps } from '@/common/approval/ApprovalSteps';
-
-interface RecordDates {
-  createdAt: string | null;
-  modifiedAt: string | null;
-}
+import { RecordInfo } from '@/common/master-data/components/RecordInfo';
+import { useUnitKey } from '@/common/master-data/master-data';
+import { LinkedDocuments } from './LinkedDocuments';
 
 export function useDocumentSections(
-  document: RecordDates,
+  feature: string,
+  document: { id: number },
   progress?: ApprovalProgress,
 ): DetailsSection[] {
   const { t } = useTranslation();
+  const params = { feature, id: document.id };
+  const links = useGetDocumentLinks(params, {
+    query: { queryKey: useUnitKey(getGetDocumentLinksQueryKey(params)) },
+  });
 
   const record: DetailsSection = {
     key: 'record',
     content: (
-      <DetailSection title={t('document.side.recordInfo')}>
-        <DescriptionList
-          items={[
-            {
-              key: 'created',
-              label: t('document.side.created'),
-              value: formatDateTime(document.createdAt),
-            },
-            {
-              key: 'updated',
-              label: t('document.side.updated'),
-              value: document.modifiedAt ? formatDateTime(document.modifiedAt) : null,
-            },
-          ]}
-        />
-      </DetailSection>
+      <RecordInfo feature={feature} id={document.id} title={t('document.side.recordInfo')} />
     ),
   };
 
-  return progress?.steps.length
-    ? [{ key: 'approval', content: <ApprovalSteps steps={progress.steps} /> }, record]
-    : [record];
+  return [
+    ...(progress?.steps.length
+      ? [{ key: 'approval', content: <ApprovalSteps steps={progress.steps} /> }]
+      : []),
+    ...(links.data?.length
+      ? [{ key: 'links', content: <LinkedDocuments links={links.data} /> }]
+      : []),
+    record,
+  ];
 }

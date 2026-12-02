@@ -68,7 +68,7 @@ describe('buildBrand', () => {
     expect(brand.sider.bg).toBe(mix('#0F766E', '#FFFFFF', 0.14));
     expect(brand.frameBg).toBe(brand.sider.bg);
     expect(tableHeadColors(brand, 'tinted').bg).toBe(brand.sider.bg);
-    expect(brand.layoutBg).toBe('#F7F8FA');
+    expect(brand.layoutBg).toBe('#EEF0F3');
     expect(brand.sider.activeIcon).toBe('#0F766E');
     expect(brand.sider.inverse).toBe(false);
   });
@@ -76,7 +76,7 @@ describe('buildBrand', () => {
   it('derives the brand sidebar from the primary', () => {
     const brand = buildBrand(findPreset('teal'), 'light', 'brand');
 
-    expect(brand.sider.bg).toBe(shade('#0F766E', 0.66));
+    expect(brand.sider.bg).toBe(shade('#0F766E', 0.35));
     expect(brand.sider.inverse).toBe(true);
     expect(brand.sider.panelBorder).toBe('transparent');
   });
@@ -105,7 +105,7 @@ describe('buildTheme', () => {
 
     expect(config.algorithm).toEqual([theme.defaultAlgorithm]);
     expect(config.token?.colorPrimary).toBe('#0F766E');
-    expect(config.token?.colorBgLayout).toBe('#F7F8FA');
+    expect(config.token?.colorBgLayout).toBe('#EEF0F3');
     expect(config.token?.borderRadius).toBe(8);
     expect(config.token?.controlHeight).toBe(30);
     expect(config.token?.fontFamily).toBe(fontFamily);

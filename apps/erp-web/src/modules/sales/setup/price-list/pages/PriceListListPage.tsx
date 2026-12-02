@@ -102,7 +102,7 @@ export function PriceListListPage() {
       empty={{ title: t('priceList.emptyTitle'), description: t('priceList.emptyText') }}
       onCreate={(draftId) => navigate(withDraft(priceListPaths.create, draftId))}
       onEdit={(row) => navigate(priceListPaths.edit(row.id))}
-      onView={(row) => navigate(priceListPaths.view(row.id))}
+      viewHref={(row) => priceListPaths.view(row.id)}
       onSetStatus={(ids, isActive) =>
         setStatus.mutateAsync({ data: { ids, isActive } }).then(refresh)
       }

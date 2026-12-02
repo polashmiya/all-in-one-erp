@@ -3,7 +3,6 @@ import { getGetIncomeStatementQueryKey, useGetIncomeStatement } from '@erp/api-c
 import { formatMoney, useListState } from '@erp/ui';
 import { keepPreviousData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 import { useFeatureAccess } from '@/common/hooks/useFeatureAccess';
 import { EXPORT_PAGE_SIZE, useUnitKey } from '@/common/master-data';
 import { dateParams, NO_DATES, useDateFilters, type DateRange } from '@/common/reports/report';
@@ -20,7 +19,6 @@ import { INCOME_STATEMENT_FEATURE } from '../constants';
 
 export function IncomeStatementPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const unit = useAuthStore(selectCurrentUnit);
   const access = useFeatureAccess(INCOME_STATEMENT_FEATURE);
   const columns = useStatementColumns();
@@ -80,9 +78,7 @@ export function IncomeStatementPage() {
       total={rows?.length}
       rowKey={(row) => row.key}
       loading={query.isFetching}
-      onRowClick={(row) =>
-        row.accountId && void navigate(accountLedgerLink(row.accountId, list.filters))
-      }
+      rowHref={(row) => (row.accountId ? accountLedgerLink(row.accountId, list.filters) : null)}
       exportFile={t('incomeStatement.exportFile')}
       fetchAll={() => Promise.resolve(rows ?? [])}
       empty={{ title: t('report.emptyTitle'), description: t('report.emptyText') }}

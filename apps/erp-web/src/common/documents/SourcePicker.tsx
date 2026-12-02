@@ -1,4 +1,7 @@
+import { PlusOutlined } from '@ant-design/icons';
 import { Form, Select } from 'antd';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface SourceOption {
   id: number;
@@ -20,6 +23,7 @@ export function SourcePicker<O extends SourceOption, V extends object>({
   labelOf = sourceLabel,
   value,
   onChange,
+  onCreate,
 }: {
   id?: string;
   options?: O[];
@@ -31,8 +35,12 @@ export function SourcePicker<O extends SourceOption, V extends object>({
   labelOf?: (option: O) => string;
   value?: number | null;
   onChange?: (value: number | null) => void;
+  onCreate?: (query: string) => void;
 }) {
+  const { t } = useTranslation();
   const form = Form.useFormInstance<V>();
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
   const items = (options ?? []).map((o) => ({
     value: o.id,
     label: labelOf(o),
@@ -58,6 +66,30 @@ export function SourcePicker<O extends SourceOption, V extends object>({
       value={value ?? undefined}
       onChange={pick}
       options={items}
+      open={open}
+      onOpenChange={setOpen}
+      onSearch={onCreate && setQuery}
+      popupRender={
+        onCreate &&
+        ((menu) => (
+          <>
+            {menu}
+            {query.trim() && (
+              <button
+                type="button"
+                className="erp-menu-item erp-menu-item--create"
+                onClick={() => {
+                  setOpen(false);
+                  onCreate(query.trim());
+                }}
+              >
+                <PlusOutlined />
+                {t('field.create', { value: query.trim() })}
+              </button>
+            )}
+          </>
+        ))
+      }
     />
   );
 }

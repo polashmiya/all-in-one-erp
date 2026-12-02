@@ -6,6 +6,7 @@ import {
   EditOutlined,
   EyeOutlined,
   PlusOutlined,
+  UploadOutlined,
   StopOutlined,
 } from '@ant-design/icons';
 import {
@@ -26,6 +27,7 @@ import {
 import { App, type TableColumnsType } from 'antd';
 import { useState, type Key, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { useListDrafts } from '@/common/hooks/useDrafts';
 import { useFeatureAccess } from '@/common/hooks/useFeatureAccess';
 import { problemMessage } from '@erp/api-client';
@@ -50,8 +52,9 @@ export interface MasterListPageProps<T extends MasterRow, F extends ListFilters>
   fetchAll: () => Promise<T[]>;
   empty: { title: string; description: string };
   onCreate: (draftId?: string) => void;
+  onImport?: () => void;
   onEdit: (row: T) => void;
-  onView?: (row: T) => void;
+  viewHref?: (row: T) => string;
   onDuplicate?: (row: T) => void;
   onSetStatus: (ids: number[], isActive: boolean) => Promise<unknown>;
   onDelete?: (ids: number[]) => Promise<unknown>;
@@ -77,8 +80,9 @@ export function MasterListPage<T extends MasterRow, F extends ListFilters>({
   fetchAll,
   empty,
   onCreate,
+  onImport,
   onEdit,
-  onView,
+  viewHref,
   onDuplicate,
   onSetStatus,
   onDelete,
@@ -88,6 +92,7 @@ export function MasterListPage<T extends MasterRow, F extends ListFilters>({
   children,
 }: MasterListPageProps<T, F>) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { message } = App.useApp();
   const access = useFeatureAccess(feature);
   const canDelete = access.delete && !!onDelete;
@@ -226,6 +231,7 @@ export function MasterListPage<T extends MasterRow, F extends ListFilters>({
     },
   ];
 
+  const onView = viewHref && ((row: T) => void navigate(viewHref(row)));
   const openRow = onView ?? (access.edit ? onEdit : undefined);
 
   const allColumns: TableColumnsType<T> = [
@@ -269,6 +275,13 @@ export function MasterListPage<T extends MasterRow, F extends ListFilters>({
             hidden: !access.export,
             onClick: () => exportRows(),
           },
+          {
+            key: 'import',
+            label: t('master.import'),
+            icon: <UploadOutlined />,
+            hidden: !onImport || !access.create,
+            onClick: onImport,
+          },
           newAction,
         ]}
         state={list}
@@ -282,6 +295,7 @@ export function MasterListPage<T extends MasterRow, F extends ListFilters>({
         columns={allColumns}
         rowActions={onView || access.edit || canDelete ? rowActions : undefined}
         onRowClick={openRow}
+        rowHref={viewHref}
         rows={rows}
         rowKey={(row) => row.id}
         total={data?.total}

@@ -80,6 +80,7 @@ describe('auth store', () => {
       businessUnits: [dhaka],
       lastBusinessUnitId: 'dhk',
       permissions: [],
+      fiscalYearStartMonth: 7,
     });
 
     expect(store().currentBusinessUnitId).toBeNull();
@@ -95,6 +96,7 @@ describe('auth store', () => {
       businessUnits: [dhaka, ctg],
       lastBusinessUnitId: 'dhk',
       permissions: ['procurement.purchase-order.view'],
+      fiscalYearStartMonth: 7,
     });
 
     expect(store().currentBusinessUnitId).toBe('dhk');

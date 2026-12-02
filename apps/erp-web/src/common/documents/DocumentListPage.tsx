@@ -184,7 +184,7 @@ export function DocumentListPage<T extends DocumentRow, F extends ListFilters>({
         rowKey={(row) => row.id}
         total={data?.total}
         loading={loading}
-        onRowClick={(row) => navigate(paths.view(row.id))}
+        rowHref={(row) => paths.view(row.id)}
         empty={{ ...empty, actions: access.create ? [newAction] : undefined }}
         drafts={drafts}
       />

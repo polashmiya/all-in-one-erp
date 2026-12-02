@@ -20,7 +20,12 @@ export function TableSettingsProvider({ children }: { children: ReactNode }) {
       tables: Object.fromEntries(
         (list.data ?? []).map((row) => [
           row.tableKey,
-          { hidden: row.hiddenColumns, order: row.columnOrder, widths: row.columnWidths },
+          {
+            hidden: row.hiddenColumns,
+            order: row.columnOrder,
+            widths: row.columnWidths,
+            views: row.savedViews,
+          },
         ]),
       ),
       save: (tableKey, settings) => {
@@ -29,6 +34,7 @@ export function TableSettingsProvider({ children }: { children: ReactNode }) {
           hiddenColumns: settings.hidden,
           columnOrder: settings.order,
           columnWidths: settings.widths,
+          savedViews: settings.views,
         };
         queryClient.setQueryData<TableSettingRow[]>(queryKey, (rows = []) => [
           ...rows.filter((r) => r.tableKey !== tableKey),

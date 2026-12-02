@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Accounting;
 using Erp.Api.Accounting.BankAccounts;
 using Erp.Api.Approvals;
@@ -56,6 +57,7 @@ internal static class SalesReturnEndpoints
 
         returns.MapPut("/{id:int}", Update)
             .WithName("UpdateSalesReturn")
+            .WithRecordVersion<SalesReturn>()
             .WithSummary("Change a pending sales return")
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveSalesReturnRequest>()

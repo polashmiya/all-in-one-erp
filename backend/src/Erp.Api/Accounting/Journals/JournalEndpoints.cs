@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using Erp.Api.Approvals;
 using Erp.Api.Documents;
 using Erp.Core.Authorization;
@@ -43,6 +44,7 @@ internal static class JournalEndpoints
 
         journals.MapPut("/{id:int}", Update)
             .WithName("UpdateJournal")
+            .WithRecordVersion<Journal>()
             .WithSummary("Change a pending manual journal")
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveJournalRequest>()

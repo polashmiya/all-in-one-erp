@@ -1,3 +1,4 @@
+using Erp.Core.Domain;
 using System.Text.Json;
 using Erp.Api.Documents;
 using Erp.Core.Authorization;
@@ -37,6 +38,7 @@ internal static class ChartOfAccountEndpoints
 
         accounts.MapPut("/{id:int}", Update)
             .WithName("UpdateChartOfAccount")
+            .WithRecordVersion<ChartOfAccount>()
             .RequirePermission($"{Feature}.edit")
             .Validate<SaveChartOfAccountRequest>()
             .ProducesProblem(StatusCodes.Status404NotFound);

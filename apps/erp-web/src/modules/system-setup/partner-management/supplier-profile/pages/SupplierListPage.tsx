@@ -4,10 +4,13 @@ import {
   useListSuppliers,
   useSetSuppliersStatus,
   type SupplierRow,
+  useCreateSupplier,
+  type SaveSupplierRequest,
 } from '@erp/api-client';
 import { useConfigColumns } from '@erp/metadata-engine';
 import { useListState, withDraft } from '@erp/ui';
 import { keepPreviousData } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { appConfig } from '@/common/config/app.config';
@@ -19,6 +22,7 @@ import {
   EXPORT_PAGE_SIZE,
   idParam,
   listParams,
+  ImportModal,
   MasterListPage,
   RecordNameCell,
   useUnitKey,
@@ -30,7 +34,7 @@ import {
   supplierPaths,
   useRefreshPartners,
 } from '../../partner-management';
-import { useSupplierLookups } from '../supplier-form';
+import { toRequest, useSupplierLookups } from '../supplier-form';
 
 type Filters = {
   groupId: string | null;
@@ -61,6 +65,8 @@ export function SupplierListPage() {
       enabled: access.view,
     },
   });
+  const [importing, setImporting] = useState(false);
+  const createRecord = useCreateSupplier();
   const config = useFeatureConfig(SUPPLIER_FEATURE, access.view);
   const lookups = useSupplierLookups(access.view);
   const setStatus = useSetSuppliersStatus();
@@ -84,29 +90,45 @@ export function SupplierListPage() {
   });
 
   return (
-    <MasterListPage<SupplierRow, Filters>
-      feature={SUPPLIER_FEATURE}
-      title={t('supplier.title')}
-      subtitle={t('supplier.subtitle', { unit: unit?.name ?? '' })}
-      newLabel={t('supplier.new')}
-      search={{ label: t('supplier.searchLabel'), placeholder: t('supplier.search') }}
-      list={list}
-      filters={filters}
-      data={query.data}
-      loading={query.isFetching || config.isPending}
-      columns={columns}
-      csvColumns={csvColumns}
-      exportFile={t('supplier.exportFile')}
-      fetchAll={() =>
-        listSuppliers({ ...params, page: 1, pageSize: EXPORT_PAGE_SIZE }).then((r) => r.items)
-      }
-      empty={{ title: t('supplier.emptyTitle'), description: t('supplier.emptyText') }}
-      onCreate={(draftId) => navigate(withDraft(supplierPaths.create, draftId))}
-      onEdit={(row) => navigate(supplierPaths.edit(row.id))}
-      onView={(row) => navigate(supplierPaths.view(row.id))}
-      onSetStatus={(ids, isActive) =>
-        setStatus.mutateAsync({ data: { ids, isActive } }).then(refresh)
-      }
-    />
+    <>
+      <MasterListPage<SupplierRow, Filters>
+        feature={SUPPLIER_FEATURE}
+        title={t('supplier.title')}
+        subtitle={t('supplier.subtitle', { unit: unit?.name ?? '' })}
+        newLabel={t('supplier.new')}
+        search={{ label: t('supplier.searchLabel'), placeholder: t('supplier.search') }}
+        list={list}
+        filters={filters}
+        data={query.data}
+        loading={query.isFetching || config.isPending}
+        columns={columns}
+        csvColumns={csvColumns}
+        exportFile={t('supplier.exportFile')}
+        fetchAll={() =>
+          listSuppliers({ ...params, page: 1, pageSize: EXPORT_PAGE_SIZE }).then((r) => r.items)
+        }
+        empty={{ title: t('supplier.emptyTitle'), description: t('supplier.emptyText') }}
+        onCreate={(draftId) => navigate(withDraft(supplierPaths.create, draftId))}
+        onImport={config.data ? () => setImporting(true) : undefined}
+        onEdit={(row) => navigate(supplierPaths.edit(row.id))}
+        viewHref={(row) => supplierPaths.view(row.id)}
+        onSetStatus={(ids, isActive) =>
+          setStatus.mutateAsync({ data: { ids, isActive } }).then(refresh)
+        }
+      />
+      {importing && config.data && (
+        <ImportModal<SaveSupplierRequest>
+          title={t('supplier.title')}
+          fileName={t('supplier.exportFile')}
+          config={config.data}
+          lookups={lookups}
+          onSave={(values) => createRecord.mutateAsync({ data: toRequest(values) })}
+          onClose={() => {
+            setImporting(false);
+            void refresh();
+          }}
+        />
+      )}
+    </>
   );
 }

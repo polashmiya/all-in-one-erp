@@ -55,6 +55,36 @@ public sealed class ItemManagementTests(ApiFactory factory)
             HttpStatusCode.Created);
 
     [Fact]
+    public async Task Saving_a_record_someone_else_changed_returns_conflict()
+    {
+        var client = await AdminAsync();
+        var created = await CreateDepartmentAsync(client);
+        var opened = created.CreatedAt!.Value.ToString("O");
+
+        Task<HttpResponseMessage> SaveAsync(string version, string name)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Put, $"{Base}/departments/{created.Id}")
+            {
+                Content = JsonContent.Create(new SaveItemDepartmentRequest(created.Code, name, null, null, true)),
+            };
+            request.Headers.Add("X-Record-Version", version);
+            return client.SendAsync(request);
+        }
+
+        var first = await ReadAsync<ItemDepartmentRow>(await SaveAsync(opened, $"First {Unique()}"));
+
+        var stale = await ReadAsync<ProblemDetails>(await SaveAsync(opened, $"Second {Unique()}"), HttpStatusCode.Conflict);
+        Assert.Equal("record-changed", stale.Type);
+
+        var fresh = await SaveAsync(first.ModifiedAt!.Value.ToString("O"), $"Third {Unique()}");
+        Assert.Equal(HttpStatusCode.OK, fresh.StatusCode);
+
+        var noHeader = await client.PutAsJsonAsync($"{Base}/departments/{created.Id}",
+            new SaveItemDepartmentRequest(created.Code, $"Fourth {Unique()}", null, null, true));
+        Assert.Equal(HttpStatusCode.OK, noHeader.StatusCode);
+    }
+
+    [Fact]
     public async Task Department_create_edit_status_and_delete_round_trip()
     {
         var client = await AdminAsync();
