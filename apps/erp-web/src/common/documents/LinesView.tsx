@@ -20,11 +20,13 @@ export function LinesView<T extends ViewLine>({
   columns,
   totals,
   details,
+  quantityTitle,
 }: {
   rows: T[];
   columns: TableColumnsType<T>;
   totals: LineTotal[];
   details?: (line: T) => ReactNode;
+  quantityTitle?: string;
 }) {
   const { t } = useTranslation();
   const settingsKey = useTableKey(LINES_VIEW);
@@ -38,7 +40,7 @@ export function LinesView<T extends ViewLine>({
     { key: 'uom', title: t('document.lines.uom'), render: (_, line) => line.uomName },
     {
       key: 'quantity',
-      title: t('document.lines.quantity'),
+      title: quantityTitle ?? t('document.lines.quantity'),
       align: 'end',
       render: (_, line) => formatNumber(line.quantity, QUANTITY_DECIMALS_SHOWN),
     },

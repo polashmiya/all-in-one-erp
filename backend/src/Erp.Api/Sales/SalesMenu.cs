@@ -14,11 +14,17 @@ public sealed class SalesMenu : IErpMenuProvider
     public const string SalesReport = "sales.sales-report";
     public const string CollectionReport = "sales.collection-report";
     public const string CustomerDue = "sales.customer-due";
+    public const string PriceList = "sales.price-list";
 
     public IEnumerable<MenuModule> GetModules() =>
     [
         new(Module, new("Sales", "বিক্রয় ব্যবস্থাপনা"), "shop", 15,
         [
+            new("setup", new("Setup", "সেটআপ"), "setting", 5,
+            [
+                new("price-list", new("Price List", "মূল্য তালিকা"), 10,
+                    [FeatureActions.View, FeatureActions.Create, FeatureActions.Edit, FeatureActions.Export]),
+            ]),
             new("sales", new("Sales", "বিক্রয়"), "shop", 10,
             [
                 new("sales-quotation", new("Sales Quotation", "বিক্রয় কোটেশন"), 10, FeatureActions.Document),

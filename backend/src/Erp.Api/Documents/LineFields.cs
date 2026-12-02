@@ -1,3 +1,4 @@
+using Erp.Core.Modules;
 using Erp.Metadata;
 
 namespace Erp.Api.Documents;
@@ -6,10 +7,10 @@ internal static class LineFields
 {
     public static SectionDef Section(int order) => new(LineSection.Key, new("Items", "আইটেম"), order, "general", 4);
 
-    public static IEnumerable<FieldDef> ItemAndQuantity() =>
+    public static IEnumerable<FieldDef> ItemAndQuantity(MenuText? quantityLabel = null) =>
     [
         new("itemId", FieldTypes.Number, new("Item", "আইটেম"), LineSection.Key, 10) { Locked = true, ColSpan = 2, ListOrder = 10 },
-        new("quantity", FieldTypes.Decimal, new("Quantity", "পরিমাণ"), LineSection.Key, 20) { Locked = true, Min = 0, ListOrder = 20 },
+        new("quantity", FieldTypes.Decimal, quantityLabel ?? new("Quantity", "পরিমাণ"), LineSection.Key, 20) { Locked = true, Min = 0, ListOrder = 20 },
     ];
 
     public static IEnumerable<FieldDef> Priced() =>

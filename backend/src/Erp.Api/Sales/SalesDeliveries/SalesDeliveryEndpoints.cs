@@ -508,6 +508,12 @@ internal static class SalesDeliveryEndpoints
         delivery.IsExportSales = request.IsExportSales;
 
         await db.SaveChangesAsync(cancellationToken);
+        if (delivery.OrderId is null)
+        {
+            await SalesData.RecordPricesAsync(db, Feature, delivery, delivery.Id, delivery.OrderDate, delivery.CustomerId,
+                delivery.PriceTypeId, delivery.Lines, cancellationToken);
+        }
+
         await ApprovalFlow.StartAsync(db, current, Feature, delivery.Id, cancellationToken);
         await OrderDeliveries.SyncAsync(db, [previousOrder, delivery.OrderId], cancellationToken);
         await db.SaveChangesAsync(cancellationToken);

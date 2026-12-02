@@ -23,6 +23,7 @@ export * from './panel-feature-configuration/panel-feature-configuration.ts';
 export * from './panel-lookups/panel-lookups.ts';
 export * from './panel-navigation/panel-navigation.ts';
 export * from './partner-management/partner-management.ts';
+export * from './pricing/pricing.ts';
 export * from './procurement/procurement.ts';
 export * from './sales/sales.ts';
 export * from './system/system.ts';

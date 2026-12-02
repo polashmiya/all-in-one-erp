@@ -34,12 +34,16 @@ import type {
   GetCustomerDueReportParams,
   GetSalesReportParams,
   HttpValidationProblemDetails,
+  ListPriceListsParams,
   ListSalesCollectionsParams,
   ListSalesDeliveriesParams,
   ListSalesOrdersParams,
   ListSalesQuotationsParams,
   ListSalesReturnsParams,
   OrderQuotationOption,
+  PartnerStatusRequest,
+  PriceListDetail,
+  PriceListList,
   PrintParties,
   ProblemDetails,
   ReturnDeliveryOption,
@@ -55,6 +59,7 @@ import type {
   SalesReport,
   SalesReturnDetail,
   SalesReturnList,
+  SavePriceListRequest,
   SaveSalesCollectionRequest,
   SaveSalesDeliveryRequest,
   SaveSalesOrderRequest,
@@ -6834,3 +6839,584 @@ export function useGetPrintParties<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export const getListPriceListsUrl = (params?: ListPriceListsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/erp/sales/price-lists?${stringifiedParams}`
+    : `/api/erp/sales/price-lists`;
+};
+
+/**
+ * @summary Sales price lists of the selected business unit with counts by status
+ */
+export const listPriceLists = async (
+  params?: ListPriceListsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<PriceListList> => {
+  return customFetch<PriceListList>(getListPriceListsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListPriceListsQueryKey = (params?: ListPriceListsParams) => {
+  return [`/api/erp/sales/price-lists`, ...(params ? [params] : [])] as const;
+};
+
+export const getListPriceListsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPriceLists>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: ListPriceListsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceLists>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPriceListsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPriceLists>>> = ({ signal }) =>
+    listPriceLists(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPriceLists>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListPriceListsQueryResult = NonNullable<Awaited<ReturnType<typeof listPriceLists>>>;
+export type ListPriceListsQueryError = ErrorType<ProblemDetails>;
+
+export function useListPriceLists<
+  TData = Awaited<ReturnType<typeof listPriceLists>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params: undefined | ListPriceListsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceLists>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPriceLists>>,
+          TError,
+          Awaited<ReturnType<typeof listPriceLists>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPriceLists<
+  TData = Awaited<ReturnType<typeof listPriceLists>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: ListPriceListsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceLists>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPriceLists>>,
+          TError,
+          Awaited<ReturnType<typeof listPriceLists>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPriceLists<
+  TData = Awaited<ReturnType<typeof listPriceLists>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: ListPriceListsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceLists>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+/**
+ * @summary Sales price lists of the selected business unit with counts by status
+ */
+
+export function useListPriceLists<
+  TData = Awaited<ReturnType<typeof listPriceLists>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  params?: ListPriceListsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPriceLists>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListPriceListsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCreatePriceListUrl = () => {
+  return `/api/erp/sales/price-lists`;
+};
+
+/**
+ * @summary Prices for one customer, customer group or price type; an empty number gets the next PL- number
+ */
+export const createPriceList = async (
+  savePriceListRequest: SavePriceListRequest,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<PriceListDetail> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return customFetch<PriceListDetail>(getCreatePriceListUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(savePriceListRequest),
+  });
+};
+
+export const getCreatePriceListMutationKey = () => ['createPriceList'] as const;
+
+export const getCreatePriceListMutationOptions = <
+  TError = ErrorType<HttpValidationProblemDetails | ProblemDetails | void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPriceList>>,
+    TError,
+    CreatePriceListMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createPriceList>>,
+  TError,
+  CreatePriceListMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreatePriceListMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createPriceList>>,
+    CreatePriceListMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createPriceList(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreatePriceListMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createPriceList>>
+>;
+export type CreatePriceListMutationBody = BodyType<SavePriceListRequest>;
+export type CreatePriceListMutationError = ErrorType<
+  HttpValidationProblemDetails | ProblemDetails | void
+>;
+export type CreatePriceListMutationVariables = { data: BodyType<SavePriceListRequest> };
+
+/**
+ * @summary Prices for one customer, customer group or price type; an empty number gets the next PL- number
+ */
+export const useCreatePriceList = <
+  TError = ErrorType<HttpValidationProblemDetails | ProblemDetails | void>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createPriceList>>,
+      TError,
+      CreatePriceListMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createPriceList>>,
+  TError,
+  CreatePriceListMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreatePriceListMutationOptions(options), queryClient);
+};
+export const getGetPriceListUrl = (id: number) => {
+  return `/api/erp/sales/price-lists/${id}`;
+};
+
+export const getPriceList = async (
+  id: number,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<PriceListDetail> => {
+  return customFetch<PriceListDetail>(getGetPriceListUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetPriceListQueryKey = (id: number) => {
+  return [`/api/erp/sales/price-lists/${id}`] as const;
+};
+
+export const getGetPriceListQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPriceList>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPriceList>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPriceListQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPriceList>>> = ({ signal }) =>
+    getPriceList(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getPriceList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetPriceListQueryResult = NonNullable<Awaited<ReturnType<typeof getPriceList>>>;
+export type GetPriceListQueryError = ErrorType<ProblemDetails>;
+
+export function useGetPriceList<
+  TData = Awaited<ReturnType<typeof getPriceList>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: number,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPriceList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPriceList>>,
+          TError,
+          Awaited<ReturnType<typeof getPriceList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPriceList<
+  TData = Awaited<ReturnType<typeof getPriceList>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPriceList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPriceList>>,
+          TError,
+          Awaited<ReturnType<typeof getPriceList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPriceList<
+  TData = Awaited<ReturnType<typeof getPriceList>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPriceList>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+export function useGetPriceList<
+  TData = Awaited<ReturnType<typeof getPriceList>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPriceList>>, TError, TData>>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPriceListQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getUpdatePriceListUrl = (id: number) => {
+  return `/api/erp/sales/price-lists/${id}`;
+};
+
+/**
+ * @summary Change a price list; a list used by saved documents keeps its target, start date and prices
+ */
+export const updatePriceList = async (
+  id: number,
+  savePriceListRequest: SavePriceListRequest,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<PriceListDetail> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return customFetch<PriceListDetail>(getUpdatePriceListUrl(id), {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(savePriceListRequest),
+  });
+};
+
+export const getUpdatePriceListMutationKey = () => ['updatePriceList'] as const;
+
+export const getUpdatePriceListMutationOptions = <
+  TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePriceList>>,
+    TError,
+    UpdatePriceListMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updatePriceList>>,
+  TError,
+  UpdatePriceListMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdatePriceListMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updatePriceList>>,
+    UpdatePriceListMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updatePriceList(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdatePriceListMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updatePriceList>>
+>;
+export type UpdatePriceListMutationBody = BodyType<SavePriceListRequest>;
+export type UpdatePriceListMutationError = ErrorType<HttpValidationProblemDetails | ProblemDetails>;
+export type UpdatePriceListMutationVariables = { id: number; data: BodyType<SavePriceListRequest> };
+
+/**
+ * @summary Change a price list; a list used by saved documents keeps its target, start date and prices
+ */
+export const useUpdatePriceList = <
+  TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updatePriceList>>,
+      TError,
+      UpdatePriceListMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updatePriceList>>,
+  TError,
+  UpdatePriceListMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdatePriceListMutationOptions(options), queryClient);
+};
+export const getSetPriceListsStatusUrl = () => {
+  return `/api/erp/sales/price-lists/status`;
+};
+
+/**
+ * @summary Turn price lists on or off; a list turned on must not overlap another active list
+ */
+export const setPriceListsStatus = async (
+  partnerStatusRequest: PartnerStatusRequest,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<void> => {
+  const getHeaders = (
+    h?: NonNullable<RequestInit['headers']>,
+  ): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(
+          h as Iterable<Iterable<string>>,
+          (entry) => Array.from(entry) as [string, string],
+        ),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+  return customFetch<void>(getSetPriceListsStatusUrl(), {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(partnerStatusRequest),
+  });
+};
+
+export const getSetPriceListsStatusMutationKey = () => ['setPriceListsStatus'] as const;
+
+export const getSetPriceListsStatusMutationOptions = <
+  TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setPriceListsStatus>>,
+    TError,
+    SetPriceListsStatusMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setPriceListsStatus>>,
+  TError,
+  SetPriceListsStatusMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSetPriceListsStatusMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setPriceListsStatus>>,
+    SetPriceListsStatusMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return setPriceListsStatus(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SetPriceListsStatusMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setPriceListsStatus>>
+>;
+export type SetPriceListsStatusMutationBody = BodyType<PartnerStatusRequest>;
+export type SetPriceListsStatusMutationError = ErrorType<
+  HttpValidationProblemDetails | ProblemDetails
+>;
+export type SetPriceListsStatusMutationVariables = { data: BodyType<PartnerStatusRequest> };
+
+/**
+ * @summary Turn price lists on or off; a list turned on must not overlap another active list
+ */
+export const useSetPriceListsStatus = <
+  TError = ErrorType<HttpValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof setPriceListsStatus>>,
+      TError,
+      SetPriceListsStatusMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof setPriceListsStatus>>,
+  TError,
+  SetPriceListsStatusMutationVariables,
+  TContext
+> => {
+  return useMutation(getSetPriceListsStatusMutationOptions(options), queryClient);
+};

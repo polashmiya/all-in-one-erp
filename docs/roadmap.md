@@ -799,42 +799,36 @@ to grow: a new kind of offer adds a constant, a row or a step, and never changes
 - **Plain code:** constants and `switch`, no plugin interfaces or registries. Table names have no `Sales` prefix so a
   purchase side can use them later.
 
-### Phase 31 — Price List
+### Phase 31 — Price List (done 2026-12-02)
 
-Menu: Sales › Setup › Price List (`sales.price-list`), a configurable screen like the other documents.
+Owner's answers (2026-12-02): no approval (active or inactive only); prices by customer, customer group and price type;
+every user can still change a price on a document; no bulk setup for now. `Item.IsMultipleSalesPrice` is not used.
 
-Tables (migration `PriceList`):
+- Menu: Sales › Setup › Price List (`sales.price-list`, view, create, edit, export), a configurable screen (manifest
+  `PriceListManifest`, line fields Item, From quantity, Price). List, form (`DocumentForm` without a status) and view
+  pages; the list uses `MasterListPage` with All / Active / Inactive.
+- Tables (migration `PriceList`): `PriceList` (code `PL-00001`, name, customer, customer group, price type, valid from,
+  valid to, remarks, active, `CustomData`), `PriceListLine` (item, UOM of the item, from quantity, price) and
+  `PricingAdjustment` (feature, document, line, source kind and id, source line, amount). "Prices include VAT" was
+  dropped: a list price is entered like the item's sales price.
+- A list has exactly one of customer, customer group or price type (the form disables the other two). Two active lists
+  for the same target cannot overlap in dates; turning a list back on checks this too. An item can repeat with
+  different from quantities (`LineEditor` `repeat`).
+- `PricingEngine.PriceAsync` (`Erp.Api/Pricing`): customer list, then the customer's group list, then the price type
+  list (the document's, else the customer's), else `Item.SalesPrice`; inside a list the highest from quantity that
+  fits. `POST /api/erp/pricing/apply` gives the price and the list of each line.
+- Sales quotation, order and direct delivery: new lines get the list price when the item, quantity, customer, price
+  type or date changes (`useListPrices`); a price the user types, and every saved line, is kept. "Price from" shows
+  the list. Picking a customer sets the document's price type to the customer's (`CustomerOption.priceTypeId`), so
+  a customer's price type beats the lookup default. On save the server records which lines used a list (`PricingAdjustment`). A used list keeps its target,
+  start date and prices; only its name, end date and remarks can change.
+- Shared: `ICodedRecord` (code helpers for records without approval), `PartnerData.ByStatusAsync`/`SetStatusAsync` for
+  any `MasterRecord`, `LinesView` `quantityTitle`, E2E helpers in `e2e/support.ts`.
+- Checked with `PriceListTests` (winner and slabs, one target and no overlap, a used list keeps its prices), all other
+  tests, typecheck, lint, web tests and the E2E `price-list.spec.ts` (create a list in the ERP, an order picks the
+  list price, a bigger quantity gets the slab price, a typed price is kept).
 
-- `PriceList`: code (`PL-00001`), name, price type (lookup `price-type`), customer (optional), valid from, valid to
-  (optional), prices include VAT, remarks, active, business unit, `CustomData`, audit columns.
-- `PriceListLine`: item, UOM, from quantity (default 1), price.
-- A list is for one price type, or for one customer when the customer is set. Two active lists for the same price type
-  (or the same customer) cannot have overlapping dates, so there is never a tie.
-
-Which price a line gets (first match wins, on the document date):
-
-1. The price list of the customer.
-2. The price list of the document's price type (it comes from the customer and can be changed on the document).
-3. `Item.SalesPrice`.
-
-Inside a list, the line with the same item and UOM and the highest "from quantity" that is not more than the line
-quantity wins (slab price). No line for that UOM means the next level. A price the user typed is kept.
-
-Steps:
-
-1. Backend: tables, manifest, CRUD, list filters (price type, customer, active, date); `PricingEngine` with the price
-   step and `PricingAdjustment`; `POST /api/erp/pricing/apply`; saving a quotation, order or direct delivery runs the
-   engine. Unit tests for the engine, API tests, `pnpm gen:api`.
-2. ERP: list, form (header + lines) and view pages. The sales forms call apply when an item, quantity, customer, price
-   type or date changes and show where the price came from.
-3. E2E: a customer price beats a price type price, a slab changes with the quantity, an expired list is not used.
-
-Ask the owner before building:
-
-- Should a price list need approval before it is used?
-- Bulk setup: add all items of a category, copy a list with +/- %, Excel import?
-- Is `Item.IsMultipleSalesPrice` needed (only such items in price lists), or can it go?
-- Can every user change the price on a document, or only with a permission?
+Left for later: bulk setup (category, copy with +/- %, Excel), a permission to change prices, a purchase price list.
 
 ### Phase 32 — Pricing Rule (discounts and offers)
 
@@ -906,12 +900,12 @@ Ask the owner before building:
 
 ## Where we are
 
-Last updated 2026-11-30. Phases 0 to 29 are done, plus table column settings per user: account editing, user access (sessions, username and reset codes,
+Last updated 2026-12-02. Phases 0 to 29 and 31 are done (30 mostly, see its progress), plus table column settings per user: account editing, user access (sessions, username and reset codes,
 Panel ERP users, ERP roles, users and employees), drafts on create forms, Partner Management (customer and
 supplier profiles), Procurement (Purchase Requisition, Purchase Order, Purchase Receive, Purchase Return, Purchase
 Payment, Purchase Report), Inventory, Accounting,
-multi-level approval and Sales (Quotation, Order, Delivery, Return, Collection, reports).
-Next: phase 30, line items (plan above), then phases 31 and 32, prices, discounts and offers (plan above),
+multi-level approval and Sales (Quotation, Order, Delivery, Return, Collection, reports, Price List).
+Next: phase 32, Pricing Rule (plan above; ask the owner its open questions first), the rest of phase 30,
 then "Still open for later".
 
 Migrations added after phase 5, all applied automatically by `pnpm dev:api`: `CustomFields`,
@@ -920,7 +914,7 @@ Migrations added after phase 5, all applied automatically by `pnpm dev:api`: `Cu
 `DistrictsThanasAndItemSupplier`, `PurchaseRequisition`, `PurchaseOrder`, `Approvals`, `PurchaseReceive`,
 `PurchaseReturn`, `PurchasePayment`, `InventoryAndAccounting`, `CancelBanksAndClosing`, `AccountGroupNames`,
 `SalesQuotation`, `SalesOrderAndDelivery`, `SalesReturnAndCollection`,
-`SalesReturnWithoutReference`, `UserTableSettings`.
+`SalesReturnWithoutReference`, `UserTableSettings`, `PriceList`.
 
 ## Working on another machine
 

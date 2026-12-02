@@ -46,6 +46,8 @@ export interface SalesLineValue extends SalesLine, Partial<SharedLine> {
   itemCode?: string;
   itemName?: string;
   uomName?: string;
+  priceManual?: boolean;
+  priceListName?: string | null;
 }
 
 type OwnOrderFields =
@@ -103,6 +105,7 @@ export function fromCustomer(customer: CustomerOption) {
     shippingContactPerson: customer.contactPerson,
     shippingAddressName: customer.address,
     ...(customer.salesRepresentativeId && { salesForceId: customer.salesRepresentativeId }),
+    ...(customer.priceTypeId && { priceTypeId: customer.priceTypeId }),
   };
 }
 
@@ -179,6 +182,7 @@ export function lineValue(line: SavedLine): SalesLineValue {
     uomName: line.uomName,
     quantity: line.quantity,
     price: line.price,
+    priceManual: true,
     ...discountOf(line),
     sdPercentage: line.sdPercentage,
     vatPercentage: line.vatPercentage,

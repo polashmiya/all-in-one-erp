@@ -18,5 +18,7 @@ export interface CustomerOption {
   address: string | null;
   /** @nullable */
   salesRepresentativeId: number | null;
+  /** @nullable */
+  priceTypeId: number | null;
   isActive: boolean;
 }

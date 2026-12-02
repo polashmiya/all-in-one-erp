@@ -9,12 +9,15 @@ public enum ApprovalStatus
     Cancelled = 5,
 }
 
-public interface IApprovalDocument
+public interface ICodedRecord
 {
     int Id { get; }
 
     string Code { get; set; }
+}
 
+public interface IApprovalDocument : ICodedRecord
+{
     bool IsActive { get; set; }
 
     ApprovalStatus Status { get; set; }

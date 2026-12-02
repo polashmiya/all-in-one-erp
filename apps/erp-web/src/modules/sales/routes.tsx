@@ -7,6 +7,7 @@ import { salesDeliveryRoutes } from './sales/sales-delivery/routes';
 import { salesOrderRoutes } from './sales/sales-order/routes';
 import { salesQuotationRoutes } from './sales/sales-quotation/routes';
 import { salesReturnRoutes } from './sales/sales-return/routes';
+import { priceListRoutes } from './setup/price-list/routes';
 
 export const salesRoutes: RouteObject[] = [
   ...salesQuotationRoutes,
@@ -17,4 +18,5 @@ export const salesRoutes: RouteObject[] = [
   ...salesReportRoutes,
   ...collectionReportRoutes,
   ...customerDueRoutes,
+  ...priceListRoutes,
 ];

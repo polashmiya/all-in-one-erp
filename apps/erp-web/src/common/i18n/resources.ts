@@ -25,6 +25,7 @@ import { salesReturnResources } from '@/modules/sales/sales/sales-return/i18n';
 import { salesDeliveryResources } from '@/modules/sales/sales/sales-delivery/i18n';
 import { salesOrderResources } from '@/modules/sales/sales/sales-order/i18n';
 import { salesQuotationResources } from '@/modules/sales/sales/sales-quotation/i18n';
+import { priceListResources } from '@/modules/sales/setup/price-list/i18n';
 import { purchaseRequisitionResources } from '@/modules/procurement/purchase/purchase-requisition/i18n';
 import { purchaseOrderResources } from '@/modules/procurement/purchase/purchase-order/i18n';
 import { purchaseReceiveResources } from '@/modules/procurement/purchase/purchase-receive/i18n';
@@ -108,6 +109,7 @@ export const erpResources = mergeResources(
   salesReturnResources,
   salesCollectionResources,
   salesReportsResources,
+  priceListResources,
   purchaseRequisitionResources,
   purchaseOrderResources,
   purchaseReceiveResources,

@@ -19,7 +19,7 @@ type Saved = { id: number; code: string };
 
 export interface DocumentFormProps<T extends object> {
   config: FeatureConfig;
-  record?: Saved & { status: string };
+  record?: Saved & { status?: string };
   draft: DraftState<T>;
   initialValues: Partial<T>;
   options: FormOptions;
@@ -82,7 +82,7 @@ export function DocumentForm<T extends object>({
       initialValues={initialValues}
       title={record ? texts.editTitle : texts.newTitle}
       status={
-        record
+        record?.status
           ? {
               tone: STATUS_TONES[record.status] ?? 'neutral',
               label: t(`document.status.${record.status}`),

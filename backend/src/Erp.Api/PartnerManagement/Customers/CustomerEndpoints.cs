@@ -108,7 +108,8 @@ internal static class CustomerEndpoints
         db.Customers.AsNoTracking()
             .OrderBy(c => c.Name)
             .Select(c => new CustomerOption(
-                c.Id, c.Code, c.Name, c.ContactPerson, c.ContactMobile ?? c.Mobile, c.Address, c.SalesRepresentativeId, c.IsActive))
+                c.Id, c.Code, c.Name, c.ContactPerson, c.ContactMobile ?? c.Mobile, c.Address, c.SalesRepresentativeId, c.PriceTypeId,
+                c.IsActive))
             .ToListAsync(cancellationToken);
 
     private static async Task<Results<Ok<CustomerDetail>, NotFound>> Get(int id, ErpDbContext db, CancellationToken cancellationToken) =>

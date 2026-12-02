@@ -14,6 +14,7 @@ export function QuotationLines() {
 
   return (
     <SalesLines<QuotationLine>
+      priceDate="quotationDate"
       description={t('quotation.lines.description')}
       newLine={emptyLine}
       header={{

@@ -3,6 +3,8 @@ using Erp.Api.Accounting.BankAccounts;
 using Erp.Api.Documents;
 using Erp.Api.PartnerManagement;
 using Erp.Api.Procurement;
+using Erp.Api.Pricing;
+using Erp.Core.Domain;
 using Erp.Core.Domain.Sales;
 using Erp.Infrastructure.Persistence;
 using Erp.Metadata;
@@ -12,6 +14,18 @@ namespace Erp.Api.Sales;
 
 internal static class SalesData
 {
+    public static Task RecordPricesAsync(
+        ErpDbContext db, string feature, IBusinessUnitOwned document, int documentId, DateOnly date, int customerId,
+        int? priceTypeId, IEnumerable<SalesLine> lines, CancellationToken cancellationToken)
+    {
+        var ordered = lines.OrderBy(l => l.Sequence).ToList();
+        return PricingEngine.RecordAsync(
+            db, feature, documentId, document.AccountId, document.BusinessUnitId,
+            new PricingRequest(date, customerId, priceTypeId, [.. ordered.Select(l => new PricingLine(l.ItemId, l.Quantity))]),
+            [.. ordered.Select(l => (decimal?)l.Price)],
+            cancellationToken);
+    }
+
     public static async Task CheckAsync(
         ErpDbContext db, SaveSalesDocumentRequest request, SaveSalesDocumentRequest? existing, Dictionary<string, string[]> errors,
         CancellationToken cancellationToken)

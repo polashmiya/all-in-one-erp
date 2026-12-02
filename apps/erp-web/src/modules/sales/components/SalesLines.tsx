@@ -9,13 +9,14 @@ import {
 } from '@erp/ui';
 import { Form, InputNumber } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { QUANTITY_DECIMALS_SHOWN, VAT_MAX } from '@/common/documents/documents';
+import { LINES, QUANTITY_DECIMALS_SHOWN, VAT_MAX } from '@/common/documents/documents';
 import { LineEditor } from '@/common/documents/LineEditor';
 import { textLine, type LineField, type LineInfo } from '@/common/documents/line-fields';
 import type { LineTotal } from '@/common/documents/LineTotals';
 import { salesPrices, salesTotals, type SalesHeader } from '../pricing';
 import { DESCRIPTION_MAX, SD_MAX, WARRANTY_MAX, type SalesLineValue } from '../sales-document';
 import { DiscountInput } from './DiscountInput';
+import { useListPrices } from './useListPrices';
 import './sales.css';
 
 function LockedPrice({ line }: { line: SalesLineValue | undefined }) {
@@ -36,6 +37,7 @@ export function SalesLines<L extends SalesLineValue>({
   locked,
   warranty = true,
   settlement = [],
+  priceDate,
 }: {
   description: string;
   header: SalesHeader;
@@ -45,12 +47,15 @@ export function SalesLines<L extends SalesLineValue>({
   locked?: boolean;
   warranty?: boolean;
   settlement?: LineTotal[];
+  priceDate?: string;
 }) {
   const { t } = useTranslation();
   const placeholder = usePlaceholder();
   const form = Form.useFormInstance();
   const lines: L[] = Form.useWatch('lines', form) ?? [];
   const prices = salesPrices(lines, header);
+  const listPrices = !!priceDate && !locked;
+  useListPrices(priceDate ?? '', listPrices);
 
   const percent = (
     key: 'sdPercentage' | 'vatPercentage' | 'aitPercentage',
@@ -77,7 +82,7 @@ export function SalesLines<L extends SalesLineValue>({
       align: 'end',
       width: sizes.lineColumn.money,
       own: locked,
-      input: (_path, line) =>
+      input: (_path, line, index) =>
         locked ? (
           <LockedPrice line={line as L} />
         ) : (
@@ -86,6 +91,7 @@ export function SalesLines<L extends SalesLineValue>({
             disabled={line?.isOfferItem}
             className="erp-w-full"
             placeholder={placeholder('enter', t('document.lines.price'))}
+            onChange={() => form.setFieldValue([LINES, index, 'priceManual'], true)}
           />
         ),
     },
@@ -152,6 +158,15 @@ export function SalesLines<L extends SalesLineValue>({
       fields={shared}
       info={[
         ...info,
+        ...(listPrices
+          ? [
+              {
+                key: 'priceFrom',
+                title: t('sales.lines.priceFrom'),
+                view: (line: L) => line.priceListName ?? '—',
+              },
+            ]
+          : []),
         {
           key: 'amount',
           title: t('sales.lines.amount'),

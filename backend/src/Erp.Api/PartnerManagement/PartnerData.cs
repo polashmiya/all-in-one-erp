@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Erp.Core.Domain;
 using Erp.Core.Domain.Partners;
 using Erp.Infrastructure.Persistence;
 using Erp.Metadata;
@@ -73,7 +74,7 @@ internal static class PartnerData
     }
 
     public static async Task<(IQueryable<T> Partners, PartnerCounts Counts)> ByStatusAsync<T>(
-        IQueryable<T> partners, string? status, CancellationToken cancellationToken) where T : PartnerRecord
+        IQueryable<T> partners, string? status, CancellationToken cancellationToken) where T : MasterRecord
     {
         var counts = new PartnerCounts(
             await partners.CountAsync(cancellationToken),
@@ -104,7 +105,7 @@ internal static class PartnerData
     }
 
     public static async Task<ValidationProblem?> SetStatusAsync<T>(
-        IQueryable<T> partners, PartnerStatusRequest request, ErpDbContext db, CancellationToken cancellationToken) where T : PartnerRecord
+        IQueryable<T> partners, PartnerStatusRequest request, ErpDbContext db, CancellationToken cancellationToken) where T : MasterRecord
     {
         var found = await partners.Where(p => request.Ids.Contains(p.Id)).ToListAsync(cancellationToken);
         if (found.Count != request.Ids.Distinct().Count())

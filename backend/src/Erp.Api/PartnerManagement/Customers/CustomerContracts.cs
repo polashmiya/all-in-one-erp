@@ -31,6 +31,7 @@ public sealed record CustomerOption(
     string? Phone,
     string? Address,
     int? SalesRepresentativeId,
+    int? PriceTypeId,
     bool IsActive);
 
 public sealed record CustomerList(IReadOnlyList<CustomerRow> Items, int Total, PartnerCounts Counts);

@@ -31,6 +31,7 @@ export function LineEditor<L extends BaseLine>({
   totals,
   fixed,
   saleable,
+  repeat,
 }: {
   description: string;
   fields: LineField<L>[];
@@ -40,6 +41,7 @@ export function LineEditor<L extends BaseLine>({
   totals: (lines: L[]) => LineTotal[];
   fixed?: boolean;
   saleable?: boolean;
+  repeat?: boolean;
 }) {
   const { t } = useTranslation();
   const text = useText();
@@ -61,7 +63,7 @@ export function LineEditor<L extends BaseLine>({
 
   const pick = (option: DocumentItemOption, add: (line: Partial<L>) => void) => {
     setPicks((n) => n + 1);
-    const twin = lines.findIndex((l) => l?.itemId === option.id && !l?.isOfferItem);
+    const twin = repeat ? -1 : lines.findIndex((l) => l?.itemId === option.id && !l?.isOfferItem);
     setDuplicate(twin >= 0);
     if (twin >= 0) {
       focusQuantity(twin);

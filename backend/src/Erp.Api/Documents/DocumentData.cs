@@ -49,7 +49,7 @@ internal static class DocumentData
 
     public static async Task<string?> CodeAsync<T>(
         IQueryable<T> documents, T document, string? sent, Dictionary<string, string[]> errors, CancellationToken cancellationToken)
-        where T : class, IApprovalDocument
+        where T : class, ICodedRecord
     {
         var code = Trimmed(sent)?.ToUpperInvariant() ?? (document.Id > 0 ? document.Code : null);
         if (code is not null && await documents.AnyAsync(d => d.Id != document.Id && d.Code == code, cancellationToken))
@@ -61,7 +61,7 @@ internal static class DocumentData
     }
 
     public static async Task<string> NextCodeAsync<T>(IQueryable<T> documents, string prefix, CancellationToken cancellationToken)
-        where T : class, IApprovalDocument
+        where T : class, ICodedRecord
     {
         var last = await documents
             .Where(d => EF.Functions.Like(d.Code, prefix + "[0-9]%") && !EF.Functions.Like(d.Code, prefix + "%[^0-9]%") &&

@@ -180,6 +180,10 @@ public class ErpDbContext : DbContext
 
     public DbSet<SalesCollection> SalesCollections => Set<SalesCollection>();
 
+    public DbSet<PriceList> PriceLists => Set<PriceList>();
+
+    public DbSet<PricingAdjustment> PricingAdjustments => Set<PricingAdjustment>();
+
     public DbSet<InventoryTransaction> InventoryTransactions => Set<InventoryTransaction>();
 
     public DbSet<InventoryLine> InventoryLines => Set<InventoryLine>();
