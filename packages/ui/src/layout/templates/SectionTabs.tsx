@@ -53,6 +53,13 @@ export function SectionTabs({ tabs }: { tabs: SectionTab[] }) {
     };
   }, [tabKeys]);
 
+  useEffect(() => {
+    const nav = navRef.current;
+    const item = nav?.querySelector<HTMLElement>('[aria-current]');
+    if (nav && item && nav.scrollWidth > nav.clientWidth)
+      nav.scrollTo({ left: item.offsetLeft - (nav.clientWidth - item.offsetWidth) / 2 });
+  }, [active]);
+
   const goTo = (key: string) => {
     clickedTab.current = key;
     setActive(key);

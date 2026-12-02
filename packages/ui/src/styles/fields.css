@@ -127,3 +127,10 @@
 .ant-picker-input:has(> .ant-picker-clear) > input {
   padding-inline-end: calc(var(--erp-field-icon-size) + var(--erp-space-xs));
 }
+
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio']),
+  textarea {
+    font-size: var(--erp-font-touch) !important;
+  }
+}

@@ -54,7 +54,7 @@ export function AppShell({
   const navigating = useNavigation().state === 'loading';
   const preload = usePreloadRoute();
   const screens = Grid.useBreakpoint();
-  const mobile = screens.md === false;
+  const mobile = screens.lg === false;
   const rail = useThemeStore((s) => s.siderCollapsed);
   const setRail = useThemeStore((s) => s.setSiderCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);

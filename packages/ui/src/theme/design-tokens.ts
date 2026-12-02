@@ -23,6 +23,7 @@ export const sizes = {
   scrollbarWidth: 4,
   fieldMinWidth: 200,
   fieldMinWidthSet: 140,
+  touchFontSize: 16,
   lineColumn: { item: 280, number: 110, money: 140, text: 200, wide: 300, discount: 200 },
   authFormWidth: 400,
   modal: { sm: 420, md: 560, lg: 760 },
@@ -271,6 +272,7 @@ export function tokenVariables(mode: ThemeMode): Record<string, string> {
   vars['--erp-field-min-w'] = `${sizes.fieldMinWidth}px`;
   vars['--erp-field-min-w-set'] = `${sizes.fieldMinWidthSet}px`;
   vars['--erp-auth-w'] = `${sizes.authFormWidth}px`;
+  vars['--erp-font-touch'] = `${sizes.touchFontSize}px`;
   vars['--erp-font-family'] = fontFamily;
   return vars;
 }

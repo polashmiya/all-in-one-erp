@@ -17,7 +17,7 @@ Good for a demo, a portfolio or a small pilot. Not for real business data: free 
 Free plan limits (check the sites, they change):
 
 - MonsterASP.NET: up to 5 free websites and 5 free databases. Each website has 256 MB RAM and 5 GB disk, each database
-  1 GB. Europe datacenter only, no automatic backups, no outgoing email, HTTPS only on request (step 5). Windows (IIS)
+  1 GB. Europe datacenter only, no automatic backups, no outgoing email, free HTTPS only through a support ticket (step 5). Windows (IIS)
   hosting, 32-bit app pool by default.
 - Cloudflare Pages: unlimited static traffic, 500 builds a month.
 
@@ -102,16 +102,19 @@ is missing. Admin users are created once: changing these values later does not c
 Check `http://<your-site>.runasp.net/health`. It shows `Healthy` with the database check. If the site shows
 `HTTP Error 500.30`, a setting is missing or wrong, usually the connection string, the JWT key or a seed password.
 
-## Step 5: reach the API through Cloudflare
+## Step 5: HTTPS and the Cloudflare proxy
 
-The free plan serves the API on `http` only (HTTPS needs a support ticket). A web app on `https` cannot call an `http`
-API, so the web apps call `/api` on their own address instead. [functions/api/[[path]].ts](../functions/api/[[path]].ts)
-is a Cloudflare Pages Function that forwards every `/api/...` request to `API_ORIGIN`. Both Pages projects build from
-the repository root, so both pick it up.
+The free plan does not turn on HTTPS by itself. Dashboard → **New ticket** → related service: the website → ask to
+activate free HTTPS (Let's Encrypt). It is free; support turned it on within a few hours. Then
+`https://<your-site>.runasp.net/health` works.
 
-The hop from Cloudflare to MonsterASP is plain `http`, so logins and data travel unencrypted on that part. Fine for a
-demo, not for real data. If MonsterASP turns on HTTPS later (dashboard → **New ticket** → ask to activate free
-Let's Encrypt), change `API_ORIGIN` to the `https` address.
+The web apps do not call the API address directly. They call `/api` on their own address, and
+[functions/api/[[path]].ts](../functions/api/[[path]].ts), a Cloudflare Pages Function, forwards every `/api/...`
+request to `API_ORIGIN` without the `/api` prefix. Both Pages projects build from the repository root, so both pick it
+up. The API routes themselves start with `/api`, so the browser calls `/api/api/erp/...`; that is expected.
+
+`API_ORIGIN` is `https://<your-site>.runasp.net`. Before HTTPS is on, `http://` works too, but then the hop from
+Cloudflare to MonsterASP is unencrypted.
 
 ## Step 6: ERP web on Cloudflare Pages
 
@@ -129,13 +132,13 @@ Let's Encrypt), change `API_ORIGIN` to the `https` address.
    - Root directory: leave empty
 5. Environment variables:
 
-   | Name                | Value                                             |
-   | ------------------- | ------------------------------------------------- |
-   | `NODE_VERSION`      | `22`                                              |
-   | `PNPM_VERSION`      | `10.34.9`                                         |
-   | `VITE_API_BASE_URL` | `/api`                                            |
-   | `VITE_APP_NAME`     | `myErp`                                           |
-   | `API_ORIGIN`        | `http://<your-site>.runasp.net` (no slash at end) |
+   | Name                | Value                                              |
+   | ------------------- | -------------------------------------------------- |
+   | `NODE_VERSION`      | `22`                                               |
+   | `PNPM_VERSION`      | `10.34.9`                                          |
+   | `VITE_API_BASE_URL` | `/api`                                             |
+   | `VITE_APP_NAME`     | `myErp`                                            |
+   | `API_ORIGIN`        | `https://<your-site>.runasp.net` (no slash at end) |
 
 6. **Save and Deploy**.
 7. Project → **Settings** → **Build watch paths** → **Include paths** (remove `*` first):
@@ -178,6 +181,10 @@ Repeat step 6 from point 4. The repository shows **In use**; it can still be sel
 
 ## Good to know
 
+- A changed Cloudflare variable applies only to the next build: project → **Deployments** → latest → **⋯** →
+  **Retry deployment**.
+- All API calls arrive from Cloudflare addresses, so the login rate limit (`RateLimiting__LoginPerMinute`, 10 a
+  minute) is shared by everyone.
 - The first request after a quiet spell can be slow while the app starts.
 - 256 MB RAM is enough for a demo. If the site keeps restarting, the plan is too small.
 - The free plan cannot send email, so any feature that sends mail will not deliver it.

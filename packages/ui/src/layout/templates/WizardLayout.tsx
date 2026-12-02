@@ -54,7 +54,8 @@ export function WizardLayout({
     <Steps
       current={current}
       size="small"
-      direction={rail || screens.md === false ? 'vertical' : 'horizontal'}
+      direction={rail ? 'vertical' : 'horizontal'}
+      responsive={false}
       onChange={onStepChange}
       items={steps.map((step, index) => ({ ...step, disabled: index > reached }))}
     />
