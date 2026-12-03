@@ -13,6 +13,8 @@ accounting, the reports and the dashboard all show the same story. Status: ✅ b
 - It runs for every business unit the admin can open (Dhaka Depot and Chattogram Depot).
 - It can run again. For each feature it counts what is already there and only creates the rest up to the target. A run
   that stopped half way continues where it stopped. A second run creates nothing.
+- A feature the account or business unit does not have (Panel) is skipped with a note. Enable it and run again to
+  fill it.
 - The request bodies use the generated types of `@erp/api-client`, so a contract change shows up in
   `pnpm exec tsc -p scripts`.
 - Settings: `ERP_API_URL` (default `http://localhost:5000`), `ERP_DEMO_LOGIN` and `ERP_DEMO_PASSWORD` (default the

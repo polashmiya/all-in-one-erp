@@ -73,7 +73,11 @@ export async function ensure(
   target: number,
   create: (index: number) => Promise<unknown>,
 ) {
-  const count = await total(api, path);
+  const count = await total(api, path).catch((error: unknown) => {
+    if (String(error).includes('-> 403')) return null;
+    throw error;
+  });
+  if (count === null) return console.log(`  ${label}: skipped, the feature is not enabled here`);
   let made = 0;
   for (let index = count; index < target; index++) {
     if ((await create(index)) === false) break;
