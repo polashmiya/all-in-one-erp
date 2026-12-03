@@ -11,6 +11,7 @@ import {
 import {
   CUSTOM_PRESET,
   DEFAULT_PRESET,
+  DEFAULT_SIDER,
   Field,
   FieldGrid,
   findPreset,
@@ -36,7 +37,7 @@ const MODES = ['light', 'dark', 'system'] as const;
 const DEFAULT_THEME: AccountTheme = {
   preset: DEFAULT_PRESET,
   customPrimary: null,
-  sider: 'light',
+  sider: DEFAULT_SIDER,
   mode: 'light',
   compact: false,
 };

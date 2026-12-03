@@ -145,6 +145,7 @@ test('a Panel admin builds a role and a user who signs in by username and sees o
   await page.locator('input[type=password]').nth(1).fill(START_PASSWORD);
   await page.getByRole('button', { name: /Save user/ }).click();
   await expect(page).toHaveURL(/system-setup\/user$/);
+  await page.goto(`/app/system-setup/user?q=${encodeURIComponent(username)}`);
 
   const row = page.getByRole('row', { name: new RegExp(username) });
   await row.getByRole('button', { name: 'Assign' }).click();

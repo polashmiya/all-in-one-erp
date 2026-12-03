@@ -10,6 +10,8 @@ export type SiderStyle = 'light' | 'dark' | 'brand';
 
 export const siderStyles: SiderStyle[] = ['light', 'dark', 'brand'];
 
+export const DEFAULT_SIDER: SiderStyle = 'brand';
+
 export interface SiderColors {
   bg: string;
   divider: string;

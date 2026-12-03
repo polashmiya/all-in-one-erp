@@ -20,7 +20,7 @@ export const themePresets = [
 
 export type ThemePresetKey = (typeof themePresets)[number]['key'];
 
-export const DEFAULT_PRESET: ThemePresetKey = 'emerald';
+export const DEFAULT_PRESET: ThemePresetKey = 'teal';
 
 export const CUSTOM_PRESET = 'custom';
 

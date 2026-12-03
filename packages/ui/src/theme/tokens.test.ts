@@ -25,10 +25,10 @@ describe('colour helpers', () => {
 });
 
 describe('theme presets', () => {
-  it('defaults to emerald', () => {
-    expect(DEFAULT_PRESET).toBe('emerald');
-    expect(findPreset('unknown').key).toBe('emerald');
-    expect(findPreset(undefined).primary).toBe('#047857');
+  it('defaults to teal', () => {
+    expect(DEFAULT_PRESET).toBe('teal');
+    expect(findPreset('unknown').key).toBe('teal');
+    expect(findPreset(undefined).primary).toBe('#0F766E');
   });
 
   it('has unique keys', () => {

@@ -21,7 +21,8 @@
     "test": "pnpm test:web && pnpm test:api",
     "test:web": "vitest run",
     "test:api": "dotnet test backend/Erp.sln",
-    "test:e2e": "playwright test -c e2e/playwright.config.ts"
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "seed:demo": "node scripts/demo-data/index.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

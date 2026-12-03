@@ -2,6 +2,7 @@ import type { AccountTheme } from '@erp/api-client';
 import {
   CUSTOM_PRESET,
   DEFAULT_PRESET,
+  DEFAULT_SIDER,
   siderStyles,
   themePresets,
   useThemeStore,
@@ -16,7 +17,9 @@ export function applyAccountTheme(theme: AccountTheme) {
   useThemeStore.setState({
     preset: known ? theme.preset : DEFAULT_PRESET,
     customPrimary: theme.customPrimary ?? null,
-    sider: siderStyles.includes(theme.sider as SiderStyle) ? (theme.sider as SiderStyle) : 'light',
+    sider: siderStyles.includes(theme.sider as SiderStyle)
+      ? (theme.sider as SiderStyle)
+      : DEFAULT_SIDER,
     mode: MODES.includes(theme.mode as ModePreference) ? (theme.mode as ModePreference) : 'light',
     compact: theme.compact,
   });

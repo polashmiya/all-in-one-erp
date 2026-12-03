@@ -727,7 +727,8 @@ Asked by the owner after a review of the frontend: twelve standard ERP features,
 10. **Browser errors.** `POST /api/client-errors` (anonymous, 30 a minute per IP) logs errors from both apps
     (`setErrorReporter`, `watchWindowErrors`, route errors and the error boundary). API errors are not sent again.
 11. **Linked documents.** `GET /api/erp/document-links?feature=&id=` walks quotation → order → delivery → return and
-    collection, and requisition → order → receive → return and payment (3 steps, 50 documents). Document views show
+    collection, and requisition → order → receive → return and payment (3 steps, 50 documents). A collection or
+    payment reached on the way is listed but not followed, so the other bills it settles stay out. Document views show
     the list when there is one.
 12. **Saved views.** Migration `TableSavedViews` (`UserTableSettings.SavedViews`). The Views button on list pages saves
     the search, filters and sort under a name and opens them again; a column reset keeps the views.
@@ -937,6 +938,10 @@ multi-level approval, Sales (Quotation, Order, Delivery, Return, Collection, rep
 Next: the rest of phase 30, the "Left for later" items of phases 31 and 32 when the owner asks,
 then "Still open for later".
 
+Demo data (2026-12-03): `pnpm seed:demo` fills every ERP feature with 20+ connected records through the real API, for
+both business units. How it works, the targets and what was checked: [demo-data-plan.md](demo-data-plan.md). When a
+new ERP feature is added, add its step there and in `scripts/demo-data/`.
+
 Migrations added after phase 5, all applied automatically by `pnpm dev:api`: `CustomFields`,
 `MasterDataCustomFields`, `ConfigurationHistory`, `AccountTheme`, `UserSessions`, `UsernameAndResetCodes`,
 `AccountAdminsAndUnitFeatures`, `RoleStatus`, `EmployeesAndUserLink`, `Drafts`, `PartnerProfiles`,
@@ -952,7 +957,8 @@ After `git pull` on the other machine:
 1. `pnpm install` (new packages since phase 6: `@dnd-kit/*` in the Panel and `@erp/ui`, `@playwright/test` at the root).
 2. `dotnet tool restore` (only the first time).
 3. Stop any running API, then `pnpm dev:api`. It applies the new migrations to `myErp`, adds missing Panel menu items
-   (Accounts, Screen configuration) and seeds the demo data. Then `pnpm dev`.
+   (Accounts, Screen configuration) and seeds the demo data. Then `pnpm dev`. For demo transactions, run
+   `pnpm seed:demo` while the API is running.
 4. Optional check: `pnpm test:web`, `dotnet test backend/Erp.sln` and `pnpm test:e2e` (needs Chrome and LocalDB).
 5. Tell Claude: "read docs/roadmap.md and start <item> from Next" (or "continue where we stopped").
 

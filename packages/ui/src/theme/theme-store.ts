@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useShallow } from 'zustand/react/shallow';
 import { defaultUiPrefs, sanitizeUiPrefs, type UiPrefs } from './appearance';
-import { siderStyles, type SiderStyle, type ThemeMode } from './brand';
+import { DEFAULT_SIDER, siderStyles, type SiderStyle, type ThemeMode } from './brand';
 import { CUSTOM_PRESET, DEFAULT_PRESET, themePresets } from './presets';
 
 export type ModePreference = ThemeMode | 'system';
@@ -32,7 +32,7 @@ export const defaultAppearance: Appearance = {
   mode: 'light',
   preset: DEFAULT_PRESET,
   customPrimary: null,
-  sider: 'light',
+  sider: DEFAULT_SIDER,
   compact: false,
   ...defaultUiPrefs,
 };
@@ -62,7 +62,7 @@ export const useThemeStore = create<ThemeState>()(
         if (version < 3 && state.font === 'inter') state.font = defaultAppearance.font;
         if (version < 4) state.tableSize = defaultAppearance.tableSize;
         if (!modes.includes(state.mode)) state.mode = defaultAppearance.mode;
-        if (!siderStyles.includes(state.sider)) state.sider = 'light';
+        if (!siderStyles.includes(state.sider)) state.sider = DEFAULT_SIDER;
         if (state.preset !== CUSTOM_PRESET && !themePresets.some((p) => p.key === state.preset))
           state.preset = DEFAULT_PRESET;
         return state as ThemeState;

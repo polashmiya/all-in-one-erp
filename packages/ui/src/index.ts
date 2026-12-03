@@ -23,7 +23,7 @@ export * from './layout/auth';
 export * from './layout/page';
 export * from './layout/templates';
 export { UiProvider } from './providers/UiProvider';
-export { buildBrand, shade, siderStyles } from './theme/brand';
+export { buildBrand, DEFAULT_SIDER, shade, siderStyles } from './theme/brand';
 export type { Brand, SiderColors, SiderStyle, ThemeMode } from './theme/brand';
 export { useBrand } from './theme/brand-context';
 export { alpha, contrast, mix } from './theme/color';
