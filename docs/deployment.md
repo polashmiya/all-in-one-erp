@@ -137,7 +137,7 @@ Cloudflare to MonsterASP is unencrypted.
    | `NODE_VERSION`      | `22`                                               |
    | `PNPM_VERSION`      | `10.34.9`                                          |
    | `VITE_API_BASE_URL` | `/api`                                             |
-   | `VITE_APP_NAME`     | `myErp`                                            |
+   | `VITE_APP_NAME`     | `Polash ERP`                                       |
    | `API_ORIGIN`        | `https://<your-site>.runasp.net` (no slash at end) |
 
 6. **Save and Deploy**.
@@ -163,7 +163,7 @@ Repeat step 6 from point 4. The repository shows **In use**; it can still be sel
 - Project name: `polash-erp-panel`
 - Build command: `pnpm --filter @erp/panel-web build`
 - Build output directory: `apps/panel-web/dist`
-- `VITE_APP_NAME`: `myErp Panel`
+- `VITE_APP_NAME`: `Polash ERP Panel`
 - Build watch paths: `apps/panel-web/*`, `packages/*`, `functions/*`, `package.json`, `pnpm-lock.yaml`
 
 ## Step 8: first login and clean up

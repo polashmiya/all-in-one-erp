@@ -83,12 +83,12 @@ public static class PasswordResetEmail
     {
         var minutes = (int)lifetime.TotalMinutes;
         return language == Bangla
-            ? new EmailMessage(user.Email, "myErp পাসওয়ার্ড রিসেট কোড", Lines(
+            ? new EmailMessage(user.Email, "Polash ERP পাসওয়ার্ড রিসেট কোড", Lines(
                 $"প্রিয় {user.FullName},",
                 "আপনার পাসওয়ার্ড রিসেট কোড:",
                 code,
                 $"কোডটি {minutes} মিনিট কাজ করবে। আপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন।"))
-            : new EmailMessage(user.Email, "Your myErp password reset code", Lines(
+            : new EmailMessage(user.Email, "Your Polash ERP password reset code", Lines(
                 $"Hi {user.FullName},",
                 "Your password reset code is:",
                 code,

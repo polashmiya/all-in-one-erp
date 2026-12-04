@@ -52,7 +52,7 @@ import { purchaseReturnResources } from '@/modules/procurement/purchase/purchase
 
 const commonErpResources: AppResources = {
   en: {
-    'shell.productName': 'myErp · ERP',
+    'shell.productName': 'Polash ERP',
     'shell.accountAdmin': 'Account admin',
     'shell.businessUnitCount_one': '{{count}} business unit',
     'shell.businessUnitCount_other': '{{count}} business units',
@@ -67,7 +67,7 @@ const commonErpResources: AppResources = {
     'placeholder.status': 'Not configured',
   },
   bn: {
-    'shell.productName': 'myErp · ERP',
+    'shell.productName': 'Polash ERP',
     'shell.accountAdmin': 'অ্যাকাউন্ট অ্যাডমিন',
     'shell.businessUnitCount_one': '{{count}}টি বিজনেস ইউনিট',
     'shell.businessUnitCount_other': '{{count}}টি বিজনেস ইউনিট',
