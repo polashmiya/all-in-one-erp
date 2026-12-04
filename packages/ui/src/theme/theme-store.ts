@@ -86,9 +86,13 @@ function systemMode(): ThemeMode {
   return window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light';
 }
 
+export function useSystemMode(): ThemeMode {
+  return useSyncExternalStore(subscribeToSystemMode, systemMode, () => 'light' as const);
+}
+
 export function useResolvedMode(): ThemeMode {
   const preference = useThemeStore((s) => s.mode);
-  const system = useSyncExternalStore(subscribeToSystemMode, systemMode, () => 'light' as const);
+  const system = useSystemMode();
   return preference === 'system' ? system : preference;
 }
 

@@ -16,11 +16,11 @@ public sealed class FeatureConfigService(ErpDbContext db, IMemoryCache cache)
         var code = featureCode.ToLowerInvariant();
         var grant = await db.AccountFeatures.AcrossTenants().AsNoTracking()
             .Where(af => af.AccountId == accountId && af.Feature!.Code == code && af.Feature.IsActive)
-            .Select(af => new { af.FeatureId, af.ConfigVersion })
+            .Select(af => new { af.Id, af.FeatureId, af.ConfigVersion })
             .SingleOrDefaultAsync(cancellationToken);
         if (grant is null) return null;
 
-        return await cache.GetOrCreateAsync((nameof(FeatureConfig), accountId, businessUnitId, code, grant.ConfigVersion), entry =>
+        return await cache.GetOrCreateAsync((nameof(FeatureConfig), grant.Id, businessUnitId, grant.ConfigVersion), entry =>
         {
             entry.SlidingExpiration = CacheFor;
             return LoadAsync(accountId, businessUnitId, grant.FeatureId, code, grant.ConfigVersion, cancellationToken);

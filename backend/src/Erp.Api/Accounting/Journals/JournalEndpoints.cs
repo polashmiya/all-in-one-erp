@@ -182,7 +182,7 @@ internal static class JournalEndpoints
         var journal = await ManualAsync(db, id, cancellationToken);
         if (journal is null) return TypedResults.NotFound();
 
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = await db.TodayAsync(cancellationToken);
         var problem = await ApprovalFlow.CancelAsync(db, current, Feature, journal, request.Comment, async () =>
         {
             var (_, refused) = await AccountPosting.ReverseAsync(

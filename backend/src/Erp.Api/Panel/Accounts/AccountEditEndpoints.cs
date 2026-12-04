@@ -51,6 +51,7 @@ public static class AccountEditEndpoints
     {
         if (await db.Accounts.SingleOrDefaultAsync(a => a.Id == id, ct) is not { } account) return TypedResults.NotFound();
 
+        var before = Profile(account);
         var info = request.Account;
         account.Name = info.Name.Trim();
         account.Email = info.Email.Trim();
@@ -65,6 +66,7 @@ public static class AccountEditEndpoints
         account.TimeZone = info.TimeZone.Trim();
         account.IsActive = request.IsActive;
 
+        ConfigurationHistory.Record(db, id, null, null, ConfigurationAreas.Account, account.Code, before, Profile(account));
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
     }
@@ -94,9 +96,11 @@ public static class AccountEditEndpoints
             if (!request.IsActive && !units.Any(b => b != unit && b.IsActive))
                 return Invalid("isActive", "An account needs at least one active business unit.");
 
+            var unitBefore = nodeId is null ? null : Node(unit);
             (unit.Code, unit.Name, unit.IsActive) = (code, name, request.IsActive);
             (unit.Email, unit.Phone, unit.Address) = (Clean(request.Email), Clean(request.Phone), Clean(request.Address));
             if (nodeId is null) db.BusinessUnits.Add(unit);
+            ConfigurationHistory.Record(db, accountId, unit.Id, null, ConfigurationAreas.Structure, code, unitBefore, Node(unit));
             await db.SaveChangesAsync(ct);
             return TypedResults.Ok(new StructureNodeResult(unit.Id));
         }
@@ -112,9 +116,11 @@ public static class AccountEditEndpoints
             if (offices.Any(o => o != office && o.BusinessUnitId == unitId && o.Code == code))
                 return Invalid("code", "Another office in this business unit uses this code.");
 
+            var officeBefore = office is null ? null : Node(office);
             office ??= db.Offices.Add(new Office { AccountId = accountId, BusinessUnitId = unitId!.Value, Code = code, Name = name }).Entity;
             (office.Code, office.Name, office.IsActive) = (code, name, request.IsActive);
             (office.Email, office.Phone, office.Address) = (Clean(request.Email), Clean(request.Phone), Clean(request.Address));
+            ConfigurationHistory.Record(db, accountId, office.BusinessUnitId, null, ConfigurationAreas.Structure, code, officeBefore, Node(office));
             await db.SaveChangesAsync(ct);
             return TypedResults.Ok(new StructureNodeResult(office.Id));
         }
@@ -129,9 +135,11 @@ public static class AccountEditEndpoints
         if (warehouses.Any(w => w != warehouse && w.BusinessUnitId == ownerId && w.Code == code))
             return Invalid("code", "Another warehouse in this business unit uses this code.");
 
+        var warehouseBefore = warehouse is null ? null : Node(warehouse, offices);
         warehouse ??= db.Warehouses.Add(new Warehouse { AccountId = accountId, BusinessUnitId = ownerId!.Value, Code = code, Name = name }).Entity;
         (warehouse.Code, warehouse.Name, warehouse.IsActive) = (code, name, request.IsActive);
         (warehouse.OfficeId, warehouse.Address) = (request.OfficeId, Clean(request.Address));
+        ConfigurationHistory.Record(db, accountId, warehouse.BusinessUnitId, null, ConfigurationAreas.Structure, code, warehouseBefore, Node(warehouse, offices));
         await db.SaveChangesAsync(ct);
         return TypedResults.Ok(new StructureNodeResult(warehouse.Id));
     }
@@ -152,6 +160,18 @@ public static class AccountEditEndpoints
         await db.SaveChangesAsync(ct);
         return TypedResults.NoContent();
     }
+
+    private static object Profile(Account a) => new
+    {
+        a.Name, a.Email, a.Phone, a.Website, a.Industry, a.TaxId, a.Address, a.City, a.Country, a.BaseCurrency, a.TimeZone, a.IsActive,
+    };
+
+    private static object Node(BusinessUnit u) => new { u.Code, u.Name, u.Email, u.Phone, u.Address, u.IsActive };
+
+    private static object Node(Office o) => new { o.Code, o.Name, o.Email, o.Phone, o.Address, o.IsActive };
+
+    private static object Node(Warehouse w, List<Office> offices) =>
+        new { w.Code, w.Name, Office = offices.Find(o => o.Id == w.OfficeId)?.Code, w.Address, w.IsActive };
 
     private static Task<bool> IsUnitAsync(ErpDbContext db, Guid accountId, Guid? unitId, CancellationToken ct) =>
         db.BusinessUnits.AcrossTenants().AnyAsync(b => b.Id == unitId && b.AccountId == accountId, ct);

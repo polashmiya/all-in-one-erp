@@ -27,6 +27,7 @@ const login = (overrides: Partial<ErpLoginResponse> = {}): ErpLoginResponse => (
     accountId: 'a1',
     accountName: 'Demo Pharma Ltd',
     isAccountAdmin: true,
+    baseCurrency: 'BDT',
   },
   businessUnits: [ctg, dhaka],
   lastBusinessUnitId: 'dhk',

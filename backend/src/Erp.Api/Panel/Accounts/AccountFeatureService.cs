@@ -41,4 +41,7 @@ public sealed class AccountFeatureService(ErpDbContext db)
             .OrderBy(af => af.Feature!.Code)
             .Select(af => af.Feature!.Code)
             .ToListAsync(cancellationToken);
+
+    public static List<string> Changed(IReadOnlyCollection<string> before, IReadOnlyCollection<string> after) =>
+        before.Union(after).Where(c => before.Contains(c) != after.Contains(c)).Order().ToList();
 }

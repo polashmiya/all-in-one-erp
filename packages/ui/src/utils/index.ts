@@ -1,6 +1,7 @@
 export {
   API_DATE_FORMAT,
-  CURRENCY_SYMBOL,
+  currencyCode,
+  currencySymbol,
   DATE_FORMAT,
   DATE_TIME_FORMAT,
   formatDate,
@@ -12,6 +13,7 @@ export {
   formatPercent,
   initials,
   pageRange,
+  setCurrency,
   timeOfDay,
 } from './format';
 export type { TimeOfDay } from './format';

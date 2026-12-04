@@ -1,5 +1,6 @@
 import {
   ApartmentOutlined,
+  AuditOutlined,
   BankOutlined,
   BgColorsOutlined,
   EditOutlined,
@@ -244,6 +245,12 @@ export function AccountDetailPage() {
                   label: t('theme.action'),
                   icon: <BgColorsOutlined />,
                   onClick: go(ACCOUNT_PATHS.theme(id)),
+                },
+                {
+                  key: 'approvals',
+                  label: t('workspace.tool.approvals'),
+                  icon: <AuditOutlined />,
+                  onClick: go(ACCOUNT_PATHS.approvals(id)),
                 },
                 {
                   key: 'history',

@@ -54,7 +54,7 @@ internal static class CustomerDueEndpoints
         ErpDbContext db,
         CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = await db.TodayAsync(cancellationToken);
         var deliveries = db.SalesDeliveries.AsNoTracking()
             .Where(d => d.IsActive && d.Status == ApprovalStatus.Approved && d.PendingAmount > 0);
         if (customerId is not null) deliveries = deliveries.Where(d => d.CustomerId == customerId);

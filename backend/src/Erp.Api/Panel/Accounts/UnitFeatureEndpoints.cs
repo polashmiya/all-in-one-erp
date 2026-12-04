@@ -1,4 +1,6 @@
+using Erp.Api.Panel.Configuration;
 using Erp.Api.Panel.ErpUsers;
+using Erp.Core.Domain.Metadata;
 using Erp.Core.Domain.Tenancy;
 using Erp.Core.Validation;
 using Erp.Infrastructure.Persistence;
@@ -52,8 +54,15 @@ public static class UnitFeatureEndpoints
             .ToListAsync(cancellationToken);
         var featureIds = accountFeatures.Select(f => f.FeatureId).ToList();
         var current = await db.BusinessUnitFeatures.AcrossTenants()
+            .Include(x => x.Feature)
             .Where(x => x.AccountId == id && x.BusinessUnitId == unitId)
             .ToListAsync(cancellationToken);
+
+        var offBefore = current.Select(x => x.Feature!.Code).ToList();
+        var offAfter = accountFeatures.Select(f => f.Code).ToList();
+        var changed = AccountFeatureService.Changed(offBefore, offAfter);
+        ConfigurationHistory.Record(db, id, unitId, null, ConfigurationAreas.MenuAccess, ConfigurationAreas.MenuAccess,
+            changed.ToDictionary(c => c, c => !offBefore.Contains(c)), changed.ToDictionary(c => c, c => !offAfter.Contains(c)));
 
         db.BusinessUnitFeatures.RemoveRange(current.Where(x => !featureIds.Contains(x.FeatureId)));
         db.BusinessUnitFeatures.AddRange(featureIds

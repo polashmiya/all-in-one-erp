@@ -9,6 +9,9 @@ public static class ConfigurationAreas
     public const string LookupValue = "lookup-value";
     public const string Theme = "theme";
     public const string Approval = "approval";
+    public const string Account = "account";
+    public const string Structure = "structure";
+    public const string MenuAccess = "menu-access";
 }
 
 public class ConfigurationChange : BaseEntity, IAccountOwned

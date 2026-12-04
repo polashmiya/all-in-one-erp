@@ -74,7 +74,7 @@ internal sealed class DashboardEndpoints : IErpEndpoints
         var granted = await permissions.GetCurrentAsync(ct);
         bool Can(string feature) => granted.Has($"{feature}.{FeatureActions.View}");
 
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = await db.TodayAsync(ct);
         var days = RangeDays(range);
         var from = today.AddDays(1 - days);
         var previousFrom = from.AddDays(-days);

@@ -1,5 +1,5 @@
 import type { AccountTheme } from '@erp/api-client';
-import { buildBrand, resolvePreset, type ThemeMode } from '@erp/ui';
+import { buildBrand, resolvePreset, useSystemMode, type ThemeMode } from '@erp/ui';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -7,7 +7,9 @@ const PREVIEW_ROWS = 3;
 
 export function ThemePreview({ theme }: { theme: AccountTheme }) {
   const { t } = useTranslation();
-  const mode: ThemeMode = theme.mode === 'dark' ? 'dark' : 'light';
+  const system = useSystemMode();
+  const mode: ThemeMode =
+    theme.mode === 'system' ? system : theme.mode === 'dark' ? 'dark' : 'light';
   const brand = buildBrand(
     resolvePreset(theme.preset, theme.customPrimary),
     mode,

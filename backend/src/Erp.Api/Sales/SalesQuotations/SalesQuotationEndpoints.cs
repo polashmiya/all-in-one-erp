@@ -222,7 +222,7 @@ internal static class SalesQuotationEndpoints
             BusinessUnitId = source.BusinessUnitId,
             Code = source.Code,
             Version = await NextVersionAsync(db, source.Code, cancellationToken),
-            VersionDate = DateOnly.FromDateTime(DateTime.Today),
+            VersionDate = await db.TodayAsync(cancellationToken),
             QuotationTypeId = source.QuotationTypeId,
             OfficeId = source.OfficeId,
             CustomerId = source.CustomerId,

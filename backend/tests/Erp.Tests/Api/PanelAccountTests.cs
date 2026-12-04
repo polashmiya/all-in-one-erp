@@ -3,7 +3,10 @@ using System.Net;
 using System.Net.Http.Json;
 using Erp.Api.Auth;
 using Erp.Api.Panel.Accounts;
+using Erp.Api.Panel.Configuration;
+using Erp.Api.Panel.ErpUsers;
 using Erp.Api.Panel.Navigation;
+using Erp.Core.Domain.Metadata;
 using Erp.Core.Domain.Navigation;
 using Erp.Infrastructure.Persistence.Seeding;
 using Erp.Tests.Infrastructure;
@@ -293,9 +296,49 @@ public sealed class PanelAccountTests(ApiFactory factory)
 
         var login = await factory.ErpLoginAsync(email, "Edit@12345");
         Assert.Equal(theme, login.Theme);
+        Assert.Equal("BDT", login.User.BaseCurrency);
 
         Assert.Equal(HttpStatusCode.NoContent, (await client.DeleteAsync($"{path}/theme")).StatusCode);
         Assert.Null((await DetailAsync()).Theme);
+    }
+
+    [Fact]
+    public async Task Profile_structure_and_menu_access_changes_are_kept_in_the_history()
+    {
+        var client = await PanelClientAsync();
+        var code = UniqueCode();
+        var setup = await client.PostAsJsonAsync("/api/panel/accounts/setup", Request(code, $"{code.ToLowerInvariant()}@test.example"));
+        var id = (await setup.Content.ReadFromJsonAsync<AccountSetupResult>())!.AccountId;
+        var path = $"/api/panel/accounts/{id}";
+        async Task<IReadOnlyList<ConfigurationChangeRow>> HistoryAsync(string area) =>
+            (await client.GetFromJsonAsync<ConfigurationChangeList>($"{path}/history?area={area}"))!.Items;
+
+        var info = Request(code, "unused@test.example").Account with { Name = "Renamed Trading" };
+        await client.PutAsJsonAsync(path, new UpdateAccountRequest(info, true));
+        await client.PutAsJsonAsync(path, new UpdateAccountRequest(info, true));
+        var profile = Assert.Single(await HistoryAsync(ConfigurationAreas.Account));
+        Assert.Equal(code, profile.Key);
+        Assert.Equal("Test Trading Ltd", profile.Before!.Value.GetProperty("name").GetString());
+        Assert.Equal("Renamed Trading", profile.After!.Value.GetProperty("name").GetString());
+
+        var north = (await client.GetFromJsonAsync<AccountDetail>(path))!.BusinessUnits.Single(b => b.Code == "NORTH");
+        await client.PostAsJsonAsync($"{path}/structure",
+            new StructureNodeRequest(StructureKinds.Office, north.Id, null, "br9", "Branch Nine", null, null, null, true));
+        var office = Assert.Single(await HistoryAsync(ConfigurationAreas.Structure));
+        Assert.Equal(("BR9", north.Id), (office.Key, office.BusinessUnitId));
+        Assert.Null(office.Before);
+
+        await client.PutAsJsonAsync($"{path}/features", new AccountFeaturesRequest(AllFeatures[..^1]));
+        var menus = Assert.Single(await HistoryAsync(ConfigurationAreas.MenuAccess));
+        Assert.Null(menus.BusinessUnitId);
+        Assert.True(menus.Before!.Value.GetProperty(AllFeatures[^1]).GetBoolean());
+        Assert.False(menus.After!.Value.GetProperty(AllFeatures[^1]).GetBoolean());
+
+        await client.PutAsJsonAsync($"{path}/business-units/{north.Id}/features", new UnitFeaturesDto([AllFeatures[0]]));
+        var unit = (await HistoryAsync(ConfigurationAreas.MenuAccess))[0];
+        Assert.Equal(north.Id, unit.BusinessUnitId);
+        Assert.True(unit.Before!.Value.GetProperty(AllFeatures[0]).GetBoolean());
+        Assert.False(unit.After!.Value.GetProperty(AllFeatures[0]).GetBoolean());
     }
 
     [Fact]

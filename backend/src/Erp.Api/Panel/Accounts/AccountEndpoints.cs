@@ -1,4 +1,6 @@
 using Erp.Api.Auth;
+using Erp.Api.Panel.Configuration;
+using Erp.Core.Domain.Metadata;
 using Erp.Core.Validation;
 using Erp.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -70,6 +72,12 @@ public static class AccountEndpoints
                 [AccountFeatureService.ErrorKey] = [AccountFeatureService.UnknownMessage(unknown)],
             });
         }
+
+        var before = await features.CodesAsync(id, cancellationToken);
+        var after = await db.ErpFeatures.Where(f => featureIds.Contains(f.Id)).Select(f => f.Code).ToListAsync(cancellationToken);
+        var changed = AccountFeatureService.Changed(before, after);
+        ConfigurationHistory.Record(db, id, null, null, ConfigurationAreas.MenuAccess, ConfigurationAreas.MenuAccess,
+            changed.ToDictionary(c => c, before.Contains), changed.ToDictionary(c => c, after.Contains));
 
         await features.ReplaceAsync(id, featureIds, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);

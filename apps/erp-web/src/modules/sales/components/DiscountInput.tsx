@@ -1,4 +1,4 @@
-import { CURRENCY_SYMBOL, usePlaceholder } from '@erp/ui';
+import { currencySymbol, usePlaceholder } from '@erp/ui';
 import { Form, InputNumber, Select, Space } from 'antd';
 import { useTranslation } from 'react-i18next';
 import type { LinePath } from '@/common/documents/line-fields';
@@ -9,8 +9,8 @@ export function DiscountInput({ path, onEdit }: { path: LinePath; onEdit?: () =>
   const placeholder = usePlaceholder();
   const options: { value: DiscountType; label: string }[] = [
     { value: 'percent', label: '%' },
-    { value: 'amount', label: CURRENCY_SYMBOL },
-    { value: 'unit', label: t('sales.lines.perUnit', { symbol: CURRENCY_SYMBOL }) },
+    { value: 'amount', label: currencySymbol() },
+    { value: 'unit', label: t('sales.lines.perUnit', { symbol: currencySymbol() }) },
   ];
 
   return (

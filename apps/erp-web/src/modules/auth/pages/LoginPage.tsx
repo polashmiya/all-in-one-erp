@@ -46,7 +46,7 @@ export function LoginPage() {
           )
         : undefined;
       signIn(login);
-      if (login.theme) applyAccountTheme(login.theme);
+      applyAccountTheme(login.theme);
       if (selection) selectUnit(selection);
     } catch (e) {
       const status = errorStatus(e);

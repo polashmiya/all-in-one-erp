@@ -2,7 +2,27 @@ import dayjs, { type ConfigType } from 'dayjs';
 
 const LOCALE = 'en-IN';
 
-export const CURRENCY_SYMBOL = '৳';
+const DEFAULT_CURRENCY = 'BDT';
+
+const symbolOf = (code: string) =>
+  new Intl.NumberFormat(LOCALE, {
+    style: 'currency',
+    currency: code,
+    currencyDisplay: 'narrowSymbol',
+  })
+    .formatToParts(0)
+    .find((part) => part.type === 'currency')?.value ?? code;
+
+let currency = { code: DEFAULT_CURRENCY, symbol: symbolOf(DEFAULT_CURRENCY) };
+
+export function setCurrency(code: string | null | undefined) {
+  const next = code?.trim() || DEFAULT_CURRENCY;
+  currency = { code: next, symbol: symbolOf(next) };
+}
+
+export const currencyCode = () => currency.code;
+
+export const currencySymbol = () => currency.symbol;
 
 const integerFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 const moneyFormat = new Intl.NumberFormat(LOCALE, {
@@ -29,16 +49,16 @@ export function formatMoney(
 ): string {
   if (!isNumber(value)) return '—';
   const amount = moneyFormat.format(value);
-  return symbol ? `${CURRENCY_SYMBOL} ${amount}` : amount;
+  return symbol ? `${currency.symbol} ${amount}` : amount;
 }
 
 export function formatMoneyCompact(value: number | null | undefined): string {
   if (!isNumber(value)) return '—';
   const abs = Math.abs(value);
   const trim = (n: number) => n.toFixed(2).replace(/\.?0+$/, '');
-  if (abs >= 1e7) return `${CURRENCY_SYMBOL} ${trim(value / 1e7)} Cr`;
-  if (abs >= 1e5) return `${CURRENCY_SYMBOL} ${trim(value / 1e5)} L`;
-  return `${CURRENCY_SYMBOL} ${integerFormat.format(value)}`;
+  if (abs >= 1e7) return `${currency.symbol} ${trim(value / 1e7)} Cr`;
+  if (abs >= 1e5) return `${currency.symbol} ${trim(value / 1e5)} L`;
+  return `${currency.symbol} ${integerFormat.format(value)}`;
 }
 
 export function formatPercent(value: number | null | undefined, fractionDigits = 2): string {

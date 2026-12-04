@@ -5,6 +5,12 @@ export const HISTORY_AREAS = [
   'custom-field',
   'lookup-value',
   'theme',
+  'approval',
+  'account',
+  'structure',
+  'menu-access',
+  'user',
+  'role',
 ];
 
 export const PROPERTY_LABELS: Record<string, string> = {
@@ -42,6 +48,18 @@ export const PROPERTY_LABELS: Record<string, string> = {
   sider: 'shell.sidebarStyle',
   mode: 'theme.mode',
   compact: 'shell.compactMode',
+  name: 'field.unitName',
+  email: 'field.email',
+  phone: 'field.phone',
+  website: 'field.website',
+  industry: 'field.industry',
+  taxId: 'field.taxId',
+  address: 'field.address',
+  city: 'field.city',
+  country: 'field.country',
+  baseCurrency: 'field.baseCurrency',
+  timeZone: 'field.timeZone',
+  office: 'structure.office',
 };
 
 export const CHANGES_TABLE_KEY = 'accounts.history.changes';

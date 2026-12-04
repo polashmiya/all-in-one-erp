@@ -63,13 +63,15 @@ dotnet ef database update      --project backend/src/Erp.Infrastructure --startu
     warehouses (`POST /api/panel/accounts/{id}/structure`, `PUT …/structure/{nodeId}`). Nothing is deleted, and an
     account keeps at least one active business unit.
 - **Screen configuration** (`/configuration`): pick an account, then open Screen settings, Layout, Lookup lists, ERP
-  theme or Change history for it.
+  theme, Approval levels or Change history for it. The account page's **More actions** opens the same tools.
 - **ERP theme per account** (`/accounts/{id}/theme`, `PUT` / `DELETE /api/panel/accounts/{id}/theme`): primary
-  colour (preset or custom), sidebar style, light / dark / system mode and density, with a live preview. Stored as
-  json in `Accounts.Theme`; the ERP login returns it and the ERP applies it at sign-in. Users can still change the
+  colour (preset or custom), sidebar style, light / dark / system mode and density, with a live preview (System
+  follows the viewer's own light or dark setting). Stored as json in `Accounts.Theme`; the ERP login returns it and
+  the ERP applies it at sign-in. With no account theme, sign-in puts the default look back. Users can still change the
   look for themselves from the ERP top bar. Theme changes appear in the change history.
-- **New account setup** (`/accounts/new`) is one page with five steps: account info → business units → offices and
-  branches per unit → warehouses per unit, either at unit level or under an office → ERP admin and review. Nothing is
+- **New account setup** (`/accounts/new`) is one page with six steps: account info → business units → offices and
+  branches per unit → warehouses per unit, either at unit level or under an office → menu access → ERP admin and
+  review. Nothing is
   stored until **Create account**. `POST /api/panel/accounts/setup` then saves the whole tree, the system roles
   (Administrator, Viewer) and a **primary ERP admin** in one transaction. Leave the password empty and a secure one is
   generated, then shown once.
@@ -78,6 +80,10 @@ dotnet ef database update      --project backend/src/Erp.Infrastructure --startu
 - Data model: `Account` (profile, base currency, time zone) → `BusinessUnit` → `Office` → `Warehouse`
   (`Warehouse.OfficeId` is optional). Offices and warehouses are business-unit-owned, so in the ERP they are filtered
   to the selected unit.
+- **Base currency and time zone.** The ERP user (`user.baseCurrency` in the login and session) carries the account's
+  currency; `setCurrency` in `@erp/ui` sets the symbol and code that `formatMoney` and `MoneyInput` show. Nothing is
+  converted. The API takes "today" (document cancel dates, reports, dashboard, quotation versions) from the account's
+  time zone with `db.TodayAsync()`.
 
 ### ERP: Item Management (System Setup)
 
@@ -146,8 +152,9 @@ configuration only shapes the screens.
   form from `GET …/preview`. Tabs and sections come from the manifest; an account cannot add its own. Changes that
   would hide a locked field, or a required field without a default, are rejected.
 - **Panel: History** (Screen settings → History, `/accounts/{id}/history`). Every change to field settings, tabs and
-  sections, the layout, custom fields and lookup values is kept in `ConfigurationChanges` with who, when, the business
-  unit and the before and after values. Filter by screen, business unit and change type; a row shows each changed
+  sections, the layout, custom fields, lookup values, the theme, approval levels, the account profile, the structure,
+  menu access (account and business unit), users and roles is kept in `ConfigurationChanges` with who, when, the
+  business unit and the before and after values. Filter by screen, business unit and change type; a row shows each changed
   setting. API: `GET /api/panel/accounts/{id}/history`.
 - **Custom fields per account.** In Screen settings, **New custom field** adds a field to a screen for one account:
   English and Bangla label, type (text, long text, number, decimal, money, percent, date, yes / no, dropdown), section

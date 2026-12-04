@@ -13,4 +13,5 @@ export interface ErpUserDto {
   accountId: string;
   accountName: string;
   isAccountAdmin: boolean;
+  baseCurrency: string;
 }

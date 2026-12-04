@@ -15,7 +15,8 @@ public sealed record PanelLoginResponse(
     bool MustChangePassword,
     PanelUserDto User);
 
-public sealed record ErpUserDto(Guid Id, string Email, string FullName, Guid AccountId, string AccountName, bool IsAccountAdmin);
+public sealed record ErpUserDto(
+    Guid Id, string Email, string FullName, Guid AccountId, string AccountName, bool IsAccountAdmin, string BaseCurrency);
 
 public sealed record BusinessUnitAccessDto(Guid Id, string Code, string Name, string RoleName);
 

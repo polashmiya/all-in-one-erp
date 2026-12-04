@@ -1,4 +1,5 @@
 import {
+  currencyCode,
   formatDate,
   formatDelta,
   formatMoney,
@@ -7,6 +8,7 @@ import {
   formatPercent,
   initials,
   pageRange,
+  setCurrency,
 } from './format';
 
 describe('number and money formatting', () => {
@@ -22,6 +24,15 @@ describe('number and money formatting', () => {
     expect(formatMoney(undefined)).toBe('—');
     expect(formatPercent(Number.NaN)).toBe('—');
     expect(formatDate('')).toBe('—');
+  });
+
+  it("uses the account's currency and falls back to BDT", () => {
+    setCurrency('USD');
+    expect(formatMoney(12)).toBe('$ 12.00');
+    expect(currencyCode()).toBe('USD');
+    setCurrency(null);
+    expect(formatMoney(12)).toBe('৳ 12.00');
+    expect(currencyCode()).toBe('BDT');
   });
 
   it('abbreviates crore and lakh', () => {

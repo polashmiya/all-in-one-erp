@@ -7,6 +7,7 @@ import {
   type SelectUnitResponse,
   type SessionTokens,
 } from '@erp/api-client';
+import { setCurrency } from '@erp/ui';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -94,6 +95,10 @@ export const useAuthStore = create<AuthState>()(
     { name: 'erp.auth' },
   ),
 );
+
+const applyCurrency = (state: AuthData) => setCurrency(state.user?.baseCurrency);
+applyCurrency(useAuthStore.getState());
+useAuthStore.subscribe(applyCurrency);
 
 export const isSignedIn = (state: AuthData) =>
   isTokenActive(state.refreshToken, state.refreshExpiresAt);

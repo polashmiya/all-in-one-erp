@@ -76,7 +76,7 @@ internal static class PeriodClosingEndpoints
     private static async Task<PeriodClosingReport> Report(ErpDbContext db, CancellationToken cancellationToken)
     {
         var startMonth = await StartMonthAsync(db, cancellationToken);
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = await db.TodayAsync(cancellationToken);
         var first = await db.Journals.Where(j => j.IsActive).MinAsync(j => (DateOnly?)j.JournalDate, cancellationToken) ?? today;
         var closings = await db.PeriodClosings.AsNoTracking().Where(p => p.IsActive).ToListAsync(cancellationToken);
         var users = closings.Select(c => c.CreatedById).OfType<Guid>().ToList();

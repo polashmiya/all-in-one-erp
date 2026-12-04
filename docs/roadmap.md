@@ -60,7 +60,9 @@ In progress: user access and drafts (phases 10–16), see [user-access-plan.md](
 - **Accounts are edited, never deleted.** Profile and structure can change after setup; the account code and the ERP
   admin cannot. Business units, offices and warehouses are deactivated, not deleted (owner, 2026-11-12).
 - **The account theme is a starting point.** The ERP applies it at sign-in; each user can still change the look in
-  the browser afterwards.
+  the browser afterwards. With no account theme, sign-in puts the default look back (2026-12-04).
+- **A business unit's own layout is a full copy.** Once a unit changes its layout, later changes to the account's
+  layout do not reach it until "Use default layout" (by design, kept 2026-12-04).
 - **Drag and drop uses dnd-kit** (`@dnd-kit/core`, `@dnd-kit/sortable`): the Panel layout builder (owner, 2026-11-12) and the shared table column picker in `@erp/ui` (2026-11-30).
 - **A layout save stores only what differs from the level below.** Dragging a field back to its default place removes
   that override again, so an untouched screen keeps no rows.
@@ -692,6 +694,19 @@ Left open, ask the owner: a logo on prints (no logo is stored for an account), p
 - Checked in Chrome with a temporary Playwright spec: 1, 2, 3, 4, 6 and auto on the board, Preview, Item Profile
   form and Item Department modal; drags within a section, to another section, to another tab, sections across tabs
   and tab order.
+
+## Done: gaps found before the demo video (2026-12-04)
+
+- Base currency: `user.baseCurrency` in the ERP login and session; `setCurrency` drives `formatMoney`,
+  `MoneyInput` and the discount type. Time zone: `db.TodayAsync()` replaces the server's `DateTime.Today`.
+- "Use default theme" now resets the look at the next ERP sign-in; the Panel preview of System follows the viewer.
+- History: account profile, structure and menu access (account and business unit) are recorded; the change filter
+  lists every area and approval has its label.
+- Approval levels are in the account page's More actions.
+- The ERP refreshes session and menu when its tab comes back after five minutes or more.
+- The server's screen config cache is keyed by the account feature row, so removing and adding a feature again never
+  serves the old config.
+- README: six setup steps.
 
 ## Done: UX standards pass (2026-12-02)
 

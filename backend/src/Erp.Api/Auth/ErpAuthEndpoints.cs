@@ -152,5 +152,6 @@ public static class ErpAuthEndpoints
         units.Any(u => u.Id == user.LastBusinessUnitId) ? user.LastBusinessUnitId : null;
 
     private static ErpUserDto ToDto(ErpUser user) =>
-        new(user.Id, user.Email, user.FullName, user.AccountId, user.Account?.Name ?? "", user.IsAccountAdmin);
+        new(user.Id, user.Email, user.FullName, user.AccountId, user.Account?.Name ?? "", user.IsAccountAdmin,
+            user.Account?.BaseCurrency ?? "");
 }

@@ -3,6 +3,7 @@ import {
   CUSTOM_PRESET,
   DEFAULT_PRESET,
   DEFAULT_SIDER,
+  defaultAppearance,
   siderStyles,
   themePresets,
   useThemeStore,
@@ -12,7 +13,12 @@ import {
 
 const MODES: ModePreference[] = ['light', 'dark', 'system'];
 
-export function applyAccountTheme(theme: AccountTheme) {
+export function applyAccountTheme(theme: AccountTheme | null) {
+  if (!theme) {
+    const { preset, customPrimary, sider, mode, compact } = defaultAppearance;
+    useThemeStore.setState({ preset, customPrimary, sider, mode, compact });
+    return;
+  }
   const known = theme.preset === CUSTOM_PRESET || themePresets.some((p) => p.key === theme.preset);
   useThemeStore.setState({
     preset: known ? theme.preset : DEFAULT_PRESET,

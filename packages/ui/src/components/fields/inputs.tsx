@@ -1,6 +1,6 @@
 import { InputNumber, Switch, type InputNumberProps } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { CURRENCY_SYMBOL } from '../../utils/format';
+import { currencyCode, currencySymbol } from '../../utils/format';
 
 type NumberProps = Omit<InputNumberProps<number>, 'prefix' | 'suffix'>;
 
@@ -15,11 +15,7 @@ const grouped = (value: number | string | undefined) => {
 
 const ungroup = (value: string | undefined) => (value ?? '').replace(/,/g, '');
 
-export function MoneyInput({
-  currency = 'BDT',
-  compact,
-  ...props
-}: NumberProps & { currency?: string; compact?: boolean }) {
+export function MoneyInput({ compact, ...props }: NumberProps & { compact?: boolean }) {
   return (
     <InputNumber<number>
       min={0}
@@ -27,8 +23,8 @@ export function MoneyInput({
       controls={false}
       formatter={grouped}
       parser={(v) => Number(ungroup(v))}
-      prefix={<span className="erp-affix is-strong">{CURRENCY_SYMBOL}</span>}
-      suffix={compact ? undefined : <span className="erp-affix">{currency}</span>}
+      prefix={<span className="erp-affix is-strong">{currencySymbol()}</span>}
+      suffix={compact ? undefined : <span className="erp-affix">{currencyCode()}</span>}
       className="erp-number is-money"
       {...props}
     />

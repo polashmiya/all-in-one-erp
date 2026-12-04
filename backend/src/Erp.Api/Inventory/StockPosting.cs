@@ -123,7 +123,7 @@ internal static class StockPosting
     public static async Task<ProblemHttpResult?> CancelAsync(
         ErpDbContext db, ICurrentContext current, string feature, int documentId, DateOnly documentDate, CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(DateTime.Today);
+        var today = await db.TodayAsync(cancellationToken);
         var date = documentDate > today ? documentDate : today;
         var original = await db.InventoryTransactions.AsNoTracking().Include(t => t.Lines)
             .SingleOrDefaultAsync(t => t.Feature == feature && t.DocumentId == documentId && !t.IsReversal, cancellationToken);

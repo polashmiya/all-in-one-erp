@@ -32,7 +32,11 @@ export function ShellLayout() {
   );
   const { status } = useSystemStatus();
   const session = useGetErpSession({
-    query: { staleTime: appConfig.sessionStaleMs, refetchInterval: appConfig.sessionStaleMs },
+    query: {
+      staleTime: appConfig.sessionStaleMs,
+      refetchInterval: appConfig.sessionStaleMs,
+      refetchOnWindowFocus: true,
+    },
   });
   const select = useSelectBusinessUnit();
   const navigation = useErpNavigation();

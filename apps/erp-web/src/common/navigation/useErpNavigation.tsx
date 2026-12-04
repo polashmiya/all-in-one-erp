@@ -35,7 +35,11 @@ export function toMenuNodes(modules: ErpMenuModule[]): MenuNode[] {
 
 export function useErpNavigation() {
   const query = useGetErpNavigation({
-    query: { staleTime: appConfig.sessionStaleMs, refetchInterval: appConfig.sessionStaleMs },
+    query: {
+      staleTime: appConfig.sessionStaleMs,
+      refetchInterval: appConfig.sessionStaleMs,
+      refetchOnWindowFocus: true,
+    },
   });
   const modules = useMemo(() => toMenuNodes(query.data ?? []), [query.data]);
   const menu = useMemo(() => [dashboard, ...modules], [modules]);
