@@ -45,9 +45,11 @@ export function AccountHistoryPage() {
   const screenOf = (row: ConfigurationChangeRow) =>
     row.feature
       ? (features.find((f) => f.value === row.feature)?.label ?? row.feature)
-      : (text(lookupTypes.data?.find((type) => type.key === row.key)?.name) ?? row.key);
+      : (text(lookupTypes.data?.find((type) => type.key === row.key)?.name) ?? row.keyName);
   const titleOf = (row: ConfigurationChangeRow) =>
-    `${t(`history.area.${row.area}`)} · ${row.feature ? row.key : screenOf(row)}`;
+    [t(`history.area.${row.area}`), row.feature ? row.key : screenOf(row)]
+      .filter(Boolean)
+      .join(' · ');
 
   const columns: TableColumnsType<ConfigurationChangeRow> = [
     {
@@ -57,7 +59,7 @@ export function AccountHistoryPage() {
         <TitleCell title={formatDateTime(row.at)} subtitle={row.userName ?? '—'} />
       ),
     },
-    { key: 'screen', title: t('config.screen'), render: (_, row) => screenOf(row) },
+    { key: 'screen', title: t('config.screen'), render: (_, row) => screenOf(row) ?? '—' },
     {
       key: 'scope',
       title: t('history.col.scope'),

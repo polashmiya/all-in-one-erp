@@ -6,6 +6,7 @@ using Erp.Api.Panel.Accounts;
 using Erp.Api.Panel.Configuration;
 using Erp.Api.Panel.ErpUsers;
 using Erp.Api.Panel.Navigation;
+using Erp.Api.Users;
 using Erp.Core.Domain.Metadata;
 using Erp.Core.Domain.Navigation;
 using Erp.Infrastructure.Persistence.Seeding;
@@ -325,8 +326,13 @@ public sealed class PanelAccountTests(ApiFactory factory)
         await client.PostAsJsonAsync($"{path}/structure",
             new StructureNodeRequest(StructureKinds.Office, north.Id, null, "br9", "Branch Nine", null, null, null, true));
         var office = Assert.Single(await HistoryAsync(ConfigurationAreas.Structure));
-        Assert.Equal(("BR9", north.Id), (office.Key, office.BusinessUnitId));
+        Assert.Equal(("BR9", "BR9", north.Id), (office.Key, office.KeyName, office.BusinessUnitId));
         Assert.Null(office.Before);
+
+        var admin = (await client.GetFromJsonAsync<AccountDetail>(path))!.Admin!;
+        await client.PostAsync($"/api/panel/erp-users/{admin.Id}/sign-out", null);
+        Assert.Equal("Test Admin", Assert.Single(await HistoryAsync(AccessAreas.User)).KeyName);
+        Assert.Null(profile.KeyName);
 
         await client.PutAsJsonAsync($"{path}/features", new AccountFeaturesRequest(AllFeatures[..^1]));
         var menus = Assert.Single(await HistoryAsync(ConfigurationAreas.MenuAccess));

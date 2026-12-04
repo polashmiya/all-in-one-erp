@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Erp.Api.Users;
 using Erp.Core.Domain.Metadata;
 using Erp.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -16,6 +17,7 @@ public sealed record ConfigurationChangeRow(
     string? BusinessUnitName,
     string Area,
     string Key,
+    string? KeyName,
     JsonElement? Before,
     JsonElement? After);
 
@@ -90,10 +92,22 @@ public static class ConfigurationHistory
             })
             .ToListAsync(ct);
 
+        var ids = rows.Where(r => r.Area is AccessAreas.User or AccessAreas.Role)
+            .Select(r => Guid.TryParse(r.Key, out var keyId) ? keyId : Guid.Empty).ToList();
+        var users = await db.ErpUsers.AcrossTenants().Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.FullName, ct);
+        var roles = await db.Roles.AcrossTenants().Where(r => ids.Contains(r.Id)).ToDictionaryAsync(r => r.Id, r => r.Name, ct);
+        string? KeyName(string area, string key) => area switch
+        {
+            AccessAreas.User => Guid.TryParse(key, out var id) ? users.GetValueOrDefault(id) : null,
+            AccessAreas.Role => Guid.TryParse(key, out var id) ? roles.GetValueOrDefault(id) : null,
+            ConfigurationAreas.Structure => key,
+            _ => null,
+        };
+
         return TypedResults.Ok(new ConfigurationChangeList(
             rows.Select(r => new ConfigurationChangeRow(
                 r.Id, r.CreatedAt, r.UserName, r.Feature, r.BusinessUnitId, r.BusinessUnitName, r.Area, r.Key,
-                Element(r.Before), Element(r.After))).ToList(),
+                KeyName(r.Area, r.Key), Element(r.Before), Element(r.After))).ToList(),
             total));
     }
 

@@ -20,6 +20,8 @@ export interface ConfigurationChangeRow {
   businessUnitName: string | null;
   area: string;
   key: string;
+  /** @nullable */
+  keyName: string | null;
   before: null | JsonElement;
   after: null | JsonElement;
 }
